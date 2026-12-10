@@ -221,3 +221,11 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ROS 2 / colcon
+install/
+log/
+.ros/
+*.db3
+*.mcap
+*.bag
