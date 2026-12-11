@@ -6,7 +6,7 @@ Workspace ROS 2 Jazzy & Gazebo Sim (Harmonic / `ros_gz`) untuk simulasi drone su
 
 - `src/robonika_description` — Model `standard_vtol` (SDF + mesh), URDF/Xacro untuk TF2/RViz2, dan konfigurasi RViz2
 - `src/robonika_gazebo` — World SDF Gazebo (`surveillance.sdf`), konfigurasi `ros_gz_bridge`, dan `gazebo.launch.py`
-- `src/robonika_bringup` — Launch utama (`sim.launch.py`) beserta node Python `lidar_localization.py` dan `lidar_obstacle_avoidance.py`
+- `src/robonika_bringup` — Launch utama (`sim.launch.py`) beserta node Python `lidar_localization.py`, `lidar_obstacle_avoidance.py`, `gps_imu_fusion.py`, dan `gps_waypoint_nav.py`
 
 ## Build
 
@@ -92,4 +92,20 @@ ros2 param set /lidar_obstacle_avoidance target_altitude 3.0
 ros2 param set /lidar_obstacle_avoidance cruise_speed 1.2
 ros2 param set /lidar_obstacle_avoidance stop_distance 4.0
 ros2 param set /lidar_obstacle_avoidance waypoints_flat "[10.0, 4.0, 20.0, 0.0, 0.0, 0.0]"
+```
+
+## Integrasi GPS + IMU & GPS Waypoint
+
+- **Sensor & Bridge**: `navsat_sensor` (`/gps/fix`, `sensor_msgs/msg/NavSatFix`) dan `imu_sensor` (`/imu`, `sensor_msgs/msg/Imu`) terintegrasi dengan `surveillance.sdf` (`gz-sim-navsat-system`, `<spherical_coordinates>`).
+- **Node `gps_imu_fusion.py`**: menggabungkan `/gps/fix` dan `/imu` menjadi estimasi lokal ENU pada `/gps_imu/odom`, `/gps_imu/pose`, `/gps_imu/path`, serta menyimpan titik awal di `/gps_imu/home`.
+- **Node `gps_waypoint_nav.py`**: menavigasi drone berdasarkan daftar waypoint GPS (`waypoints_flat` atau topic `/gps_waypoint`).
+
+Menjalankan simulasi dengan **GPS Waypoint Navigation**:
+```bash
+ros2 launch robonika_bringup sim.launch.py enable_gps_nav:=true enable_avoidance:=false
+```
+
+Mengirim waypoint GPS tambahan saat simulasi berjalan:
+```bash
+ros2 topic pub --once /gps_waypoint sensor_msgs/msg/NavSatFix "{latitude: -7.79545, longitude: 110.36965, altitude: 105.0}"
 ```

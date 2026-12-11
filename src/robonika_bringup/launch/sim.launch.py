@@ -28,6 +28,16 @@ def generate_launch_description():
         default_value="true",
         description="Enable LiDAR obstacle avoidance and altitude hold",
     )
+    enable_gps_imu_arg = DeclareLaunchArgument(
+        "enable_gps_imu",
+        default_value="true",
+        description="Enable custom GPS+IMU local ENU fusion node",
+    )
+    enable_gps_nav_arg = DeclareLaunchArgument(
+        "enable_gps_nav",
+        default_value="false",
+        description="Enable GPS waypoint navigation (set enable_avoidance:=false when active)",
+    )
 
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -76,15 +86,42 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration("enable_avoidance")),
     )
 
+    gps_imu_fusion = Node(
+        package="robonika_bringup",
+        executable="gps_imu_fusion.py",
+        name="gps_imu_fusion",
+        output="screen",
+        parameters=[{"use_sim_time": True}],
+        condition=IfCondition(LaunchConfiguration("enable_gps_imu")),
+    )
+
+    gps_waypoint_nav = Node(
+        package="robonika_bringup",
+        executable="gps_waypoint_nav.py",
+        name="gps_waypoint_nav",
+        output="screen",
+        parameters=[
+            {
+                "use_sim_time": True,
+                "enabled": LaunchConfiguration("enable_gps_nav"),
+            }
+        ],
+        condition=IfCondition(LaunchConfiguration("enable_gps_nav")),
+    )
+
     return LaunchDescription(
         [
             use_rviz_arg,
             headless_arg,
             enable_localization_arg,
             enable_avoidance_arg,
+            enable_gps_imu_arg,
+            enable_gps_nav_arg,
             gazebo_launch,
             lidar_localization,
             lidar_avoidance,
+            gps_imu_fusion,
+            gps_waypoint_nav,
             rviz2,
         ]
     )
