@@ -230,3 +230,5 @@ log/
 *.db3
 *.mcap
 *.bag
+frames_*.gv
+frames_*.pdf
