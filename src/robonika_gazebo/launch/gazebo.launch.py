@@ -1,5 +1,10 @@
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import (
+    AppendEnvironmentVariable,
+    DeclareLaunchArgument,
+    IncludeLaunchDescription,
+)
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
@@ -11,11 +16,22 @@ def generate_launch_description():
     world_arg = DeclareLaunchArgument(
         "world",
         default_value=PathJoinSubstitution(
-            [FindPackageShare("robonika_gazebo"), "worlds", "empty.sdf"]
+            [FindPackageShare("robonika_gazebo"), "worlds", "surveillance.sdf"]
         ),
         description="Full path to Gazebo SDF world file",
     )
+    headless_arg = DeclareLaunchArgument(
+        "headless",
+        default_value="false",
+        description="Run Gazebo Sim server only (headless) if true",
+    )
 
+    model_path = PathJoinSubstitution(
+        [FindPackageShare("robonika_description"), "models"]
+    )
+    vtol_path = PathJoinSubstitution(
+        [FindPackageShare("robonika_description"), "models", "standard_vtol", "model.sdf"]
+    )
     urdf_path = PathJoinSubstitution(
         [FindPackageShare("robonika_description"), "urdf", "robot.urdf.xacro"]
     )
@@ -37,7 +53,7 @@ def generate_launch_description():
         ],
     )
 
-    gazebo = IncludeLaunchDescription(
+    gazebo_gui = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
                 [FindPackageShare("ros_gz_sim"), "launch", "gz_sim.launch.py"]
@@ -47,18 +63,32 @@ def generate_launch_description():
             "gz_args": ["-r ", LaunchConfiguration("world")],
             "on_exit_shutdown": "true",
         }.items(),
+        condition=UnlessCondition(LaunchConfiguration("headless")),
+    )
+
+    gazebo_headless = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            PathJoinSubstitution(
+                [FindPackageShare("ros_gz_sim"), "launch", "gz_sim.launch.py"]
+            )
+        ),
+        launch_arguments={
+            "gz_args": ["-s -r ", LaunchConfiguration("world")],
+            "on_exit_shutdown": "true",
+        }.items(),
+        condition=IfCondition(LaunchConfiguration("headless")),
     )
 
     spawn_entity = Node(
         package="ros_gz_sim",
         executable="create",
         arguments=[
-            "-topic",
-            "/robot_description",
+            "-file",
+            vtol_path,
             "-name",
-            "robonika",
+            "standard_vtol",
             "-z",
-            "0.05",
+            "0.35",
         ],
         output="screen",
     )
@@ -73,8 +103,11 @@ def generate_launch_description():
     return LaunchDescription(
         [
             world_arg,
+            headless_arg,
+            AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", model_path),
             robot_state_publisher,
-            gazebo,
+            gazebo_gui,
+            gazebo_headless,
             spawn_entity,
             ros_gz_bridge,
         ]
