@@ -73,6 +73,7 @@ def generate_launch_description():
                 "enabled": LaunchConfiguration("enable_avoidance"),
             }
         ],
+        condition=IfCondition(LaunchConfiguration("enable_avoidance")),
     )
 
     return LaunchDescription(

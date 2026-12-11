@@ -16,16 +16,17 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-## Sistem LiDAR (Lokalisasi & Obstacle Avoidance)
+## Sistem LiDAR 3D (Lokalisasi & Obstacle Avoidance)
 
-Model `standard_vtol` telah disesuaikan untuk berjalan di Gazebo Sim + ROS 2:
+Model `standard_vtol` telah dimodifikasi untuk simulasi ROS 2 + Gazebo Sim:
 
-- **LiDAR 360°** (`gpu_lidar`) pada `lidar_link` (`/scan`, 720 sampel, jangkauan 0.30–30.0 m, 10 Hz).
+- **LiDAR 3D Multi-Layer** (`lidar_link`, terpasang pada tiang fisik `lidar_mast_visual` di atas badan pesawat `z = 0.225 m` agar bebas dari *winglet* `x8_wing`): 180 sampel horizontal (360°) × 16 channel vertikal (`-50°` ke bawah hingga `+15°` ke atas), jangkauan `0.20–35.0 m`, 10 Hz, mempublikasikan `/scan/points` (`sensor_msgs/PointCloud2`) dan `/scan`.
+- **Downward Belly LiDAR** (`down_lidar_link`, menempel langsung di bawah perut pesawat `z = -0.082 m` menghadap lurus ke bawah `-Z`): sapuan kerucut `±25°` (16×16 channel), jangkauan `0.12–40.0 m`, 15 Hz, mempublikasikan `/down_scan/points` dan `/down_scan` untuk mendeteksi objek, gedung, tank, dan permukaan tanah tepat di bawah drone.
 - **IMU & Odometry Gazebo**: sensor `imu_sensor` (`/imu`) dan plugin `OdometryPublisher` (`/odom`, TF `odom -> base_link`).
-- **Controller Terstabilisasi**: plugin `gz::sim::systems::MulticopterVelocityControl` pada `standard_vtol` yang mengendalikan 4 rotor VTOL (`rotor_0`–`rotor_3`) melalui `/cmd_vel` (`geometry_msgs/Twist`) dan `/drone_enable` (`std_msgs/Bool`).
-- **TF2 Tree (REP-105)**: `map -> odom` (`lidar_localization`) -> `base_link` (Gazebo `OdometryPublisher`) -> `lidar_link` (`robot_state_publisher`).
-- **Node `lidar_localization.py`**: melakukan *correlative scan-to-map matching* dan pemetaan *log-odds OccupancyGrid* (`/map`), mempublikasikan TF `map -> odom`, `/localized_pose`, dan `/drone_path`.
-- **Node `lidar_obstacle_avoidance.py`**: membaca `/scan` (dengan `qos_profile_sensor_data`) dan pose terlokalisasi (`TF2 map -> base_link`) untuk lepas landas ke `target_altitude`, patroli waypoint, dan menghindar halangan multi-sektor secara reaktif melalui `/cmd_vel`.
+- **Controller Terstabilisasi**: plugin `gz::sim::systems::MulticopterVelocityControl` pada `standard_vtol` yang mengendalikan `rotor_0`–`rotor_3` via `/cmd_vel` (`geometry_msgs/Twist`) dan `/drone_enable` (`std_msgs/Bool`). *(Plugin `LiftDrag` sayap tetap dan `MulticopterMotorModel` pada `rotor_puller` dinonaktifkan sementara selama mode hover/multicopter.)*
+- **TF2 Tree (REP-105)**: `map -> odom` (`lidar_localization`) -> `base_link` (`OdometryPublisher`) -> `lidar_link` & `down_lidar_link` (`robot_state_publisher`).
+- **Node `lidar_localization.py`**: memisahkan titik tanah dan objek 3D dari `/scan/points` + `/down_scan/points`, membangun peta voxel 3D (`/map_3d`) serta *OccupancyGrid* 2D (`/map`), menjalankan *correlative scan-to-map matching* berbasis *Euclidean Distance Transform*, lalu mempublikasikan TF `map -> odom`, `/localized_pose`, dan `/drone_path`.
+- **Node `lidar_obstacle_avoidance.py`**: melakukan *3D obstacle avoidance* — memeriksa halangan di *vertical collision slab* (`±vertical_clearance`), koridor selebar sayap, tolakan 360°, serta *vertical clearance* di bawah (`min_under_clearance`) dan atas (`min_above_clearance`) sambil bernavigasi antar *waypoint*.
 
 ## Menjalankan
 
@@ -39,7 +40,7 @@ Model `standard_vtol` telah disesuaikan untuk berjalan di Gazebo Sim + ROS 2:
    ros2 launch robonika_gazebo gazebo.launch.py
    ```
 
-3. **Simulasi lengkap (Gazebo + LiDAR SLAM + Obstacle Avoidance + RViz2):**
+3. **Simulasi lengkap (Gazebo + LiDAR 3D SLAM + 3D Obstacle Avoidance + RViz2):**
    ```bash
    ros2 launch robonika_bringup sim.launch.py
    ```
@@ -49,30 +50,46 @@ Model `standard_vtol` telah disesuaikan untuk berjalan di Gazebo Sim + ROS 2:
    ros2 launch robonika_bringup sim.launch.py headless:=true use_rviz:=false
    ```
 
-5. **Simulasi tanpa controller otomatis (untuk pengujian manual):**
+5. **Kontrol Manual dengan Keyboard (`teleop_twist_keyboard`):**
+
+   Jalankan simulasi dengan controller otomatis dimatikan (Terminal 1):
    ```bash
+   source /opt/ros/jazzy/setup.bash
+   source install/setup.bash
    ros2 launch robonika_bringup sim.launch.py enable_avoidance:=false
    ```
 
-6. **Periksa sensor, map, dan TF2:**
+   Jalankan teleop keyboard di Terminal 2 (pastikan jendela Terminal 2 aktif/fokus):
    ```bash
-   ros2 topic echo /scan --once
+   source /opt/ros/jazzy/setup.bash
+   ros2 run teleop_twist_keyboard teleop_twist_keyboard
+   ```
+
+   Tombol kontrol `teleop_twist_keyboard`:
+   - `t` / `b` : naik (`+z`) / turun (`-z`) — tekan `t` untuk *takeoff*
+   - `i` / `,` : maju (`+x`) / mundur (`-x`)
+   - `j` / `l` : putar yaw ke kiri (`+angular.z`) / ke kanan (`-angular.z`)
+   - `u` / `o` / `m` / `.` : maju/mundur sambil berbelok kiri/kanan
+   - `Shift` + `J` / `L` (dan `U`/`I`/`O`/`M`/`<`/`>`) : mode *strafing* geser samping kiri/kanan (`+y` / `-y`)
+   - `k` (atau tombol lain) : berhenti / *hover* (`0`)
+   - `q` / `z` : naikkan / turunkan kecepatan maksimum 10% (`w`/`x` hanya linear, `e`/`c` hanya angular)
+
+6. **Periksa sensor, map 3D, dan TF2:**
+   ```bash
+   ros2 topic echo /scan/points --once
+   ros2 topic echo /down_scan/points --once
    ros2 topic echo /localized_pose --once
    ros2 run tf2_ros tf2_echo map base_link
    ros2 run tf2_tools view_frames
    ```
 
-7. **Kirim perintah manual ke controller Gazebo:**
-   ```bash
-   ros2 topic pub --once /drone_enable std_msgs/msg/Bool "{data: true}"
-   ros2 topic pub --once /cmd_vel geometry_msgs/msg/Twist \
-     "{linear: {x: 0.8, z: 0.4}, angular: {z: 0.0}}"
-   ```
+## Parameter Runtime
 
-Parameter utama node avoidance dapat diubah saat runtime, misalnya:
+Parameter node *avoidance* dapat diubah saat simulasi berjalan:
 
 ```bash
-ros2 param set /lidar_obstacle_avoidance stop_distance 3.5
-ros2 param set /lidar_obstacle_avoidance cruise_speed 1.0
-ros2 param set /lidar_obstacle_avoidance target_altitude 1.8
+ros2 param set /lidar_obstacle_avoidance target_altitude 3.0
+ros2 param set /lidar_obstacle_avoidance cruise_speed 1.2
+ros2 param set /lidar_obstacle_avoidance stop_distance 4.0
+ros2 param set /lidar_obstacle_avoidance waypoints_flat "[10.0, 4.0, 20.0, 0.0, 0.0, 0.0]"
 ```

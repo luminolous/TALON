@@ -1,23 +1,31 @@
 #!/usr/bin/env python3
-"""LiDAR-based obstacle avoidance and localized waypoint navigation node.
+"""3D LiDAR obstacle avoidance and localized waypoint navigation node.
 
 Uses:
-  - /scan (LaserScan) for swept-corridor braking and 360-degree close-obstacle
-    potential-field repulsion (accounting for standard_vtol's 2.14 m wingspan)
-  - TF2 (`map -> base_link`) & /odom (Odometry) for localized 3D pose & altitude hold
+  - /scan/points (PointCloud2) from 3D multi-layer LiDAR (-50°..+15°)
+  - /down_scan/points (PointCloud2) from belly downward LiDAR (±25° cone)
+  - TF2 (`map -> base_link`) & /odom (Odometry) for 3D pose & altitude control
   - /cmd_vel (Twist) + /drone_enable (Bool) to command Gazebo MulticopterVelocityControl
+
+Performs 3D obstacle avoidance:
+  - Vertical slab check (|dz| <= vertical_clearance) for swept-corridor & sector steering
+  - 360-degree lateral potential-field repulsion around the 2.14 m wingspan
+  - Downward obstacle/terrain clearance check (+vz climb boost when flying over objects)
+  - Overhead clearance check (prevents climbing into overhangs)
 """
 
 import math
 from typing import Optional
 
+import numpy as np
 import rclpy
+import sensor_msgs_py.point_cloud2 as pc2
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from rclpy.duration import Duration
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import PointCloud2
 from std_msgs.msg import Bool
 from tf2_ros import Buffer, TransformException, TransformListener
 
@@ -30,70 +38,38 @@ def wrap_angle(angle: float) -> float:
     return math.atan2(math.sin(angle), math.cos(angle))
 
 
-def yaw_from_quaternion(q) -> float:
-    return math.atan2(
-        2.0 * (q.w * q.z + q.x * q.y),
-        1.0 - 2.0 * (q.y * q.y + q.z * q.z),
-    )
+def quaternion_to_euler(q) -> tuple[float, float, float]:
+    sinr_cosp = 2.0 * (q.w * q.x + q.y * q.z)
+    cosr_cosp = 1.0 - 2.0 * (q.x * q.x + q.y * q.y)
+    roll = math.atan2(sinr_cosp, cosr_cosp)
+
+    sinp = 2.0 * (q.w * q.y - q.z * q.x)
+    pitch = math.copysign(math.pi / 2.0, sinp) if abs(sinp) >= 1.0 else math.asin(sinp)
+
+    siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
+    cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
+    yaw = math.atan2(siny_cosp, cosy_cosp)
+    return roll, pitch, yaw
 
 
-def extract_base_points(
-    scan: LaserScan, lidar_offset_x: float
-) -> list[tuple[float, float, float, float]]:
-    """Return (angle_lidar, dist_lidar, x_base, y_base) excluding airframe self-hits."""
-    points: list[tuple[float, float, float, float]] = []
-    for index, distance in enumerate(scan.ranges):
-        if math.isfinite(distance) and scan.range_min <= distance <= scan.range_max:
-            angle = wrap_angle(scan.angle_min + index * scan.angle_increment)
-            xb = distance * math.cos(angle) + lidar_offset_x
-            yb = distance * math.sin(angle)
-            if -0.65 <= xb <= 0.55 and abs(yb) <= 1.20:
-                continue
-            points.append((angle, distance, xb, yb))
-    return points
+def rotation_roll_pitch(roll: float, pitch: float) -> np.ndarray:
+    cr, sr = math.cos(roll), math.sin(roll)
+    cp, sp = math.cos(pitch), math.sin(pitch)
+    rx = np.array([[1.0, 0.0, 0.0], [0.0, cr, -sr], [0.0, sr, cr]], dtype=np.float32)
+    ry = np.array([[cp, 0.0, sp], [0.0, 1.0, 0.0], [-sp, 0.0, cp]], dtype=np.float32)
+    return ry @ rx
 
 
-def sector_min(
-    points: list[tuple[float, float, float, float]],
-    angle_low: float,
-    angle_high: float,
-    default: float,
-) -> float:
-    values = [d for a, d, _, _ in points if angle_low <= a <= angle_high]
-    return min(values) if values else default
-
-
-def corridor_front_min(
-    points: list[tuple[float, float, float, float]],
-    corridor_half_width: float,
-    default: float,
-) -> float:
-    """Closest forward distance in base_link within the swept wingspan corridor."""
-    closest = default
-    for _, _, xb, yb in points:
-        if xb > 0.1 and abs(yb) <= corridor_half_width and xb < closest:
-            closest = xb
-    return closest
-
-
-def closest_obstacle_360(
-    points: list[tuple[float, float, float, float]],
-) -> tuple[float, float, float]:
-    """Return (min_dist, obs_x_base, obs_y_base) from base_link center."""
-    best_dist = float("inf")
-    best_x = 0.0
-    best_y = 0.0
-    for _, _, xb, yb in points:
-        d = math.hypot(xb, yb)
-        if d < best_dist:
-            best_dist = d
-            best_x = xb
-            best_y = yb
-    return best_dist, best_x, best_y
+def cloud_to_xyz(msg: PointCloud2) -> np.ndarray:
+    pts = pc2.read_points_numpy(msg, field_names=("x", "y", "z"), skip_nans=True)
+    if pts.size == 0:
+        return np.empty((0, 3), dtype=np.float32)
+    arr = np.asarray(pts, dtype=np.float32).reshape(-1, 3)
+    return arr[np.all(np.isfinite(arr), axis=1)]
 
 
 class LidarObstacleAvoidance(Node):
-    """Reactive LiDAR obstacle avoidance with TF2-localized waypoint navigation."""
+    """3D LiDAR obstacle avoidance with TF2-localized waypoint navigation."""
 
     def __init__(self) -> None:
         super().__init__("lidar_obstacle_avoidance")
@@ -104,7 +80,13 @@ class LidarObstacleAvoidance(Node):
         self.declare_parameter("stop_distance", 4.2)
         self.declare_parameter("safety_radius", 2.8)
         self.declare_parameter("corridor_half_width", 1.65)
-        self.declare_parameter("lidar_offset_x", 0.32)
+        self.declare_parameter("vertical_clearance", 0.75)
+        self.declare_parameter("min_under_clearance", 1.2)
+        self.declare_parameter("min_above_clearance", 1.0)
+        self.declare_parameter("ground_height_threshold", 0.25)
+        self.declare_parameter("lidar_offset_xyz", [0.32, 0.0, 0.225])
+        self.declare_parameter("down_lidar_offset_xyz", [0.20, 0.0, -0.082])
+        self.declare_parameter("max_sensor_range", 35.0)
         self.declare_parameter("turn_speed", 0.65)
         self.declare_parameter("target_altitude", 1.6)
         self.declare_parameter("altitude_gain", 0.9)
@@ -115,56 +97,84 @@ class LidarObstacleAvoidance(Node):
             "waypoints_flat", [12.0, 0.0, 20.0, 0.0, 17.0, -5.0, 0.0, 0.0]
         )
 
+        self._lidar_offset = np.array(
+            self.get_parameter("lidar_offset_xyz").value, dtype=np.float32
+        )
+        self._down_offset = np.array(
+            self.get_parameter("down_lidar_offset_xyz").value, dtype=np.float32
+        )
+
         self._tf_buffer = Buffer()
         self._tf_listener = TransformListener(self._tf_buffer, self)
 
         self.create_subscription(
-            LaserScan, "/scan", self.scan_callback, qos_profile_sensor_data
+            PointCloud2, "/scan/points", self.top_cloud_callback, qos_profile_sensor_data
+        )
+        self.create_subscription(
+            PointCloud2,
+            "/down_scan/points",
+            self.down_cloud_callback,
+            qos_profile_sensor_data,
         )
         self.create_subscription(Odometry, "/odom", self.odom_callback, 10)
 
         self._cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
         self._enable_pub = self.create_publisher(Bool, "/drone_enable", 10)
 
-        self._scan: Optional[LaserScan] = None
+        self._top_pts: Optional[np.ndarray] = None
+        self._down_pts: Optional[np.ndarray] = None
         self._odom: Optional[Odometry] = None
         self._last_scan_time = self.get_clock().now()
-        self._turn_direction = 1.0  # +1 left, -1 right (hysteresis)
+        self._turn_direction = 1.0
         self._waypoint_idx = 0
         self._takeoff_complete = False
+        self._was_enabled = True
 
         self.create_timer(0.1, self.control_loop)
         self.create_timer(1.0, self._publish_enable)
 
     def _publish_enable(self) -> None:
         msg = Bool()
-        msg.data = bool(self.get_parameter("enabled").value)
+        msg.data = True
         self._enable_pub.publish(msg)
 
     def odom_callback(self, msg: Odometry) -> None:
         self._odom = msg
 
-    def scan_callback(self, scan: LaserScan) -> None:
-        if self._scan is None:
-            self.get_logger().info("First LiDAR scan received.")
-        self._scan = scan
+    def top_cloud_callback(self, msg: PointCloud2) -> None:
+        pts = cloud_to_xyz(msg)
+        if self._top_pts is None:
+            self.get_logger().info("First 3D LiDAR point cloud received.")
+        self._top_pts = pts + self._lidar_offset if pts.size else np.empty((0, 3), dtype=np.float32)
         self._last_scan_time = self.get_clock().now()
 
-    def _get_localized_pose(self) -> Optional[tuple[float, float, float, float]]:
-        """Query (x, y, z, yaw) in `map` frame via TF2, falling back to /odom."""
+    def down_cloud_callback(self, msg: PointCloud2) -> None:
+        pts = cloud_to_xyz(msg)
+        if pts.size == 0:
+            self._down_pts = None
+            return
+        bx = pts[:, 2] + self._down_offset[0]
+        by = pts[:, 1] + self._down_offset[1]
+        bz = -pts[:, 0] + self._down_offset[2]
+        self._down_pts = np.stack((bx, by, bz), axis=1)
+
+    def _get_localized_pose(self) -> Optional[tuple[float, float, float, float, float, float]]:
+        """Return (x, y, z, roll, pitch, yaw) using TF2 `map -> base_link` + /odom attitude."""
+        if self._odom is None:
+            return None
+        q_odom = self._odom.pose.pose.orientation
+        roll, pitch, odom_yaw = quaternion_to_euler(q_odom)
+        p_odom = self._odom.pose.pose.position
+
         try:
             tf = self._tf_buffer.lookup_transform(
                 "map", "base_link", rclpy.time.Time(), timeout=Duration(seconds=0.02)
             )
             t = tf.transform.translation
-            r = tf.transform.rotation
-            return (t.x, t.y, t.z, yaw_from_quaternion(r))
+            _, _, map_yaw = quaternion_to_euler(tf.transform.rotation)
+            return (t.x, t.y, t.z, roll, pitch, map_yaw)
         except TransformException:
-            if self._odom is None:
-                return None
-            p = self._odom.pose.pose.position
-            q = self._odom.pose.pose.orientation
-            return (p.x, p.y, p.z, yaw_from_quaternion(q))
+            return (p_odom.x, p_odom.y, p_odom.z, roll, pitch, odom_yaw)
 
     def _get_waypoints(self) -> list[tuple[float, float]]:
         flat = list(self.get_parameter("waypoints_flat").value)
@@ -172,64 +182,101 @@ class LidarObstacleAvoidance(Node):
 
     def control_loop(self) -> None:
         command = Twist()
-        if not self.get_parameter("enabled").value:
-            self._cmd_pub.publish(command)
+        enabled = bool(self.get_parameter("enabled").value)
+        if not enabled:
+            if self._was_enabled:
+                self._cmd_pub.publish(command)
+                self._was_enabled = False
             return
+        self._was_enabled = True
 
         pose = self._get_localized_pose()
         if pose is None:
             self._cmd_pub.publish(command)
             return
 
-        x, y, z, yaw = pose
+        x, y, z, roll, pitch, yaw = pose
         target_alt = float(self.get_parameter("target_altitude").value)
-        alt_error = target_alt - z
-        command.linear.z = clamp(
-            alt_error * float(self.get_parameter("altitude_gain").value),
-            -float(self.get_parameter("max_vertical_speed").value),
-            float(self.get_parameter("max_vertical_speed").value),
-        )
+        alt_gain = float(self.get_parameter("altitude_gain").value)
+        max_vz = float(self.get_parameter("max_vertical_speed").value)
+        command.linear.z = clamp((target_alt - z) * alt_gain, -max_vz, max_vz)
 
-        # Climb to safe cruise altitude before horizontal flight
         if not self._takeoff_complete:
             if z >= target_alt - 0.25:
                 self._takeoff_complete = True
                 self.get_logger().info(
-                    f"Target altitude reached ({z:.2f} m); starting autonomous flight."
+                    f"Target altitude reached ({z:.2f} m); starting 3D autonomous flight."
                 )
             else:
                 self._cmd_pub.publish(command)
                 return
 
         scan_age = (self.get_clock().now() - self._last_scan_time).nanoseconds / 1e9
-        if self._scan is None or scan_age > 1.0:
+        if self._top_pts is None or scan_age > 1.0:
             self._cmd_pub.publish(command)
             self.get_logger().warning(
-                "No recent LiDAR scan; hovering in place.", throttle_duration_sec=2.0
+                "No recent 3D LiDAR data; hovering in place.", throttle_duration_sec=2.0
             )
             return
 
-        lidar_ox = float(self.get_parameter("lidar_offset_x").value)
-        points = extract_base_points(self._scan, lidar_ox)
-        if not points:
+        if self._down_pts is not None and self._down_pts.shape[0] > 0:
+            pts_base = np.vstack((self._top_pts, self._down_pts))
+        else:
+            pts_base = self._top_pts
+
+        if pts_base.shape[0] == 0:
             self._cmd_pub.publish(command)
-            self.get_logger().warning(
-                "LiDAR scan has no valid ranges; hovering.", throttle_duration_sec=2.0
-            )
             return
 
-        rmax = self._scan.range_max
-        corridor_hw = float(self.get_parameter("corridor_half_width").value)
-        front_corridor = corridor_front_min(points, corridor_hw, rmax)
-        front_cone = sector_min(points, math.radians(-48.0), math.radians(48.0), rmax)
-        front = min(front_corridor, front_cone)
+        # Exclude drone's own airframe returns
+        airframe = (
+            (pts_base[:, 0] >= -0.65)
+            & (pts_base[:, 0] <= 0.55)
+            & (np.abs(pts_base[:, 1]) <= 1.20)
+            & (np.abs(pts_base[:, 2]) <= 0.35)
+        )
+        pts_base = pts_base[~airframe]
+        if pts_base.shape[0] == 0:
+            self._cmd_pub.publish(command)
+            return
 
-        front_left = sector_min(points, math.radians(30.0), math.radians(105.0), rmax)
-        front_right = sector_min(points, math.radians(-105.0), math.radians(-30.0), rmax)
+        r_rp = rotation_roll_pitch(roll, pitch)
+        pts_level = (r_rp @ pts_base.T).T
+        z_world = pts_level[:, 2] + z
+        ground_thresh = float(self.get_parameter("ground_height_threshold").value)
+        vert_clear = float(self.get_parameter("vertical_clearance").value)
+        rmax = float(self.get_parameter("max_sensor_range").value)
+
+        # 1) Downward / overhead 3D vertical clearance
+        horiz_r = np.hypot(pts_level[:, 0], pts_level[:, 1])
+        under_mask = (horiz_r <= 1.55) & (pts_level[:, 2] < -0.15)
+        min_under = (
+            float(np.min(-pts_level[under_mask, 2])) if np.any(under_mask) else rmax
+        )
+        above_mask = (horiz_r <= 1.55) & (pts_level[:, 2] > 0.15)
+        min_above = (
+            float(np.min(pts_level[above_mask, 2])) if np.any(above_mask) else rmax
+        )
+
+        min_under_req = float(self.get_parameter("min_under_clearance").value)
+        min_above_req = float(self.get_parameter("min_above_clearance").value)
+        if min_under < min_under_req:
+            climb_boost = clamp((min_under_req - min_under) * 1.1, 0.0, max_vz)
+            command.linear.z = clamp(max(command.linear.z, climb_boost), -max_vz, max_vz)
+        if min_above < min_above_req:
+            command.linear.z = min(command.linear.z, -0.25)
+
+        # 2) Horizontal obstacle checks inside the drone's 3D vertical collision slab
+        slab_mask = (
+            (np.abs(pts_level[:, 2]) <= vert_clear)
+            & (z_world > ground_thresh)
+        )
+        slab = pts_level[slab_mask]
 
         stop_dist = float(self.get_parameter("stop_distance").value)
         warn_dist = float(self.get_parameter("warning_distance").value)
         safety_radius = float(self.get_parameter("safety_radius").value)
+        corridor_hw = float(self.get_parameter("corridor_half_width").value)
         cruise_speed = float(self.get_parameter("cruise_speed").value)
         turn_speed = float(self.get_parameter("turn_speed").value)
 
@@ -249,6 +296,29 @@ class LidarObstacleAvoidance(Node):
                 heading_err = wrap_angle(goal_heading - yaw)
                 desired_yaw_rate = clamp(heading_err * 0.85, -turn_speed, turn_speed)
 
+        if slab.shape[0] == 0:
+            command.linear.x = cruise_speed
+            command.angular.z = desired_yaw_rate
+            self._cmd_pub.publish(command)
+            return
+
+        sx = slab[:, 0]
+        sy = slab[:, 1]
+        s_dist = np.hypot(sx, sy)
+        s_ang = np.arctan2(sy, sx)
+
+        corridor_mask = (sx > 0.1) & (np.abs(sy) <= corridor_hw)
+        front_corridor = float(np.min(sx[corridor_mask])) if np.any(corridor_mask) else rmax
+
+        front_cone_mask = np.abs(s_ang) <= math.radians(48.0)
+        front_cone = float(np.min(s_dist[front_cone_mask])) if np.any(front_cone_mask) else rmax
+        front = min(front_corridor, front_cone)
+
+        fl_mask = (s_ang >= math.radians(30.0)) & (s_ang <= math.radians(105.0))
+        fr_mask = (s_ang <= math.radians(-30.0)) & (s_ang >= math.radians(-105.0))
+        front_left = float(np.min(s_dist[fl_mask])) if np.any(fl_mask) else rmax
+        front_right = float(np.min(s_dist[fr_mask])) if np.any(fr_mask) else rmax
+
         if front < stop_dist:
             command.linear.x = 0.0
             if abs(front_left - front_right) > 0.5:
@@ -266,9 +336,12 @@ class LidarObstacleAvoidance(Node):
             command.linear.x = cruise_speed
             command.angular.z = desired_yaw_rate
 
-        # 360-degree potential-field repulsion when any obstacle nears the wingspan
-        min_obs_dist, obs_xb, obs_yb = closest_obstacle_360(points)
+        # 3) 360-degree potential-field repulsion in the drone's 3D collision slab
+        min_idx = int(np.argmin(s_dist))
+        min_obs_dist = float(s_dist[min_idx])
         if min_obs_dist < safety_radius and min_obs_dist > 1e-3:
+            obs_xb = float(sx[min_idx])
+            obs_yb = float(sy[min_idx])
             rep_mag = 0.85 * (safety_radius - min_obs_dist) / safety_radius
             ux = -obs_xb / min_obs_dist
             uy = -obs_yb / min_obs_dist

@@ -1,10 +1,19 @@
 #!/usr/bin/env python3
-"""2D LiDAR SLAM & Localization node for standard_vtol in ROS 2 / Gazebo.
+"""3D LiDAR SLAM & Localization node for standard_vtol in ROS 2 / Gazebo.
 
-Subscribes to /scan (LaserScan) and /odom (Odometry), builds a 2D log-odds
-OccupancyGrid map via raycasting, computes a Gaussian-smoothed likelihood field,
-performs bounded correlative scan-to-map matching, and broadcasts the REP-105
-`map -> odom` TF transform alongside `/map`, `/localized_pose`, and `/drone_path`.
+Subscribes to:
+  - /scan/points (PointCloud2) from the 3D multi-layer top LiDAR (-50°..+15°)
+  - /down_scan/points (PointCloud2) from the belly downward LiDAR
+  - /odom (Odometry)
+
+Builds:
+  - 3D voxel obstacle map (/map_3d, PointCloud2)
+  - 2D projected log-odds OccupancyGrid (/map) for fast EDT scan matching
+
+Publishes:
+  - TF `map -> odom` (REP-105)
+  - /localized_pose (PoseStamped in `map` frame)
+  - /drone_path (Path in `map` frame)
 """
 
 import math
@@ -12,6 +21,7 @@ from typing import Optional
 
 import numpy as np
 import rclpy
+import sensor_msgs_py.point_cloud2 as pc2
 from geometry_msgs.msg import PoseStamped, TransformStamped
 from nav_msgs.msg import OccupancyGrid, Odometry, Path
 from rclpy.node import Node
@@ -22,7 +32,7 @@ from rclpy.qos import (
     qos_profile_sensor_data,
 )
 from scipy.ndimage import distance_transform_edt
-from sensor_msgs.msg import LaserScan
+from sensor_msgs.msg import PointCloud2
 from tf2_ros import TransformBroadcaster
 
 
@@ -50,6 +60,15 @@ def yaw_to_quaternion(yaw: float) -> tuple[float, float, float, float]:
     return (0.0, 0.0, math.sin(half), math.cos(half))
 
 
+def rotation_roll_pitch(roll: float, pitch: float) -> np.ndarray:
+    """Return 3x3 rotation matrix R_y(pitch) @ R_x(roll) to level base_link."""
+    cr, sr = math.cos(roll), math.sin(roll)
+    cp, sp = math.cos(pitch), math.sin(pitch)
+    rx = np.array([[1.0, 0.0, 0.0], [0.0, cr, -sr], [0.0, sr, cr]], dtype=np.float32)
+    ry = np.array([[cp, 0.0, sp], [0.0, 1.0, 0.0], [-sp, 0.0, cp]], dtype=np.float32)
+    return ry @ rx
+
+
 def bresenham_cells(x0: int, y0: int, x1: int, y1: int) -> tuple[list[int], list[int]]:
     """Return grid cells along the ray from (x0, y0) to (x1, y1) excluding endpoint."""
     xs: list[int] = []
@@ -74,8 +93,18 @@ def bresenham_cells(x0: int, y0: int, x1: int, y1: int) -> tuple[list[int], list
     return xs, ys
 
 
+def cloud_to_xyz(msg: PointCloud2) -> np.ndarray:
+    """Extract finite (N, 3) float32 XYZ array from PointCloud2."""
+    pts = pc2.read_points_numpy(msg, field_names=("x", "y", "z"), skip_nans=True)
+    if pts.size == 0:
+        return np.empty((0, 3), dtype=np.float32)
+    arr = np.asarray(pts, dtype=np.float32).reshape(-1, 3)
+    finite = np.all(np.isfinite(arr), axis=1)
+    return arr[finite]
+
+
 class LidarLocalizationNode(Node):
-    """Correlative scan-matching localization + 2D OccupancyGrid mapping."""
+    """3D PointCloud2 LiDAR localization + 3D voxel & 2D OccupancyGrid mapping."""
 
     def __init__(self) -> None:
         super().__init__("lidar_localization")
@@ -84,30 +113,38 @@ class LidarLocalizationNode(Node):
         self.declare_parameter("odom_frame", "odom")
         self.declare_parameter("base_frame", "base_link")
         self.declare_parameter("map_resolution", 0.25)
+        self.declare_parameter("voxel_resolution", 0.35)
         self.declare_parameter("map_width_m", 100.0)
         self.declare_parameter("map_height_m", 100.0)
-        self.declare_parameter("lidar_offset_x", 0.32)
-        self.declare_parameter("lidar_offset_y", 0.0)
-        self.declare_parameter("min_flight_altitude", 0.9)
-        self.declare_parameter("max_tilt_rad", 0.30)
+        self.declare_parameter("lidar_offset_xyz", [0.32, 0.0, 0.225])
+        self.declare_parameter("down_lidar_offset_xyz", [0.20, 0.0, -0.082])
+        self.declare_parameter("ground_height_threshold", 0.30)
+        self.declare_parameter("min_flight_altitude", 0.85)
+        self.declare_parameter("max_tilt_rad", 0.35)
         self.declare_parameter("min_update_dist", 0.25)
         self.declare_parameter("min_update_yaw", 0.12)
-        self.declare_parameter("max_scan_points", 180)
+        self.declare_parameter("max_match_points", 240)
         self.declare_parameter("min_map_cells_for_matching", 40)
 
         self._map_frame = str(self.get_parameter("map_frame").value)
         self._odom_frame = str(self.get_parameter("odom_frame").value)
         self._base_frame = str(self.get_parameter("base_frame").value)
         self._res = float(self.get_parameter("map_resolution").value)
+        self._voxel_res = float(self.get_parameter("voxel_resolution").value)
         width_m = float(self.get_parameter("map_width_m").value)
         height_m = float(self.get_parameter("map_height_m").value)
-        self._lidar_ox = float(self.get_parameter("lidar_offset_x").value)
-        self._lidar_oy = float(self.get_parameter("lidar_offset_y").value)
+        self._lidar_offset = np.array(
+            self.get_parameter("lidar_offset_xyz").value, dtype=np.float32
+        )
+        self._down_offset = np.array(
+            self.get_parameter("down_lidar_offset_xyz").value, dtype=np.float32
+        )
+        self._ground_z = float(self.get_parameter("ground_height_threshold").value)
         self._min_alt = float(self.get_parameter("min_flight_altitude").value)
         self._max_tilt = float(self.get_parameter("max_tilt_rad").value)
         self._min_update_dist = float(self.get_parameter("min_update_dist").value)
         self._min_update_yaw = float(self.get_parameter("min_update_yaw").value)
-        self._max_scan_pts = int(self.get_parameter("max_scan_points").value)
+        self._max_match_pts = int(self.get_parameter("max_match_points").value)
         self._min_match_cells = int(
             self.get_parameter("min_map_cells_for_matching").value
         )
@@ -120,49 +157,71 @@ class LidarLocalizationNode(Node):
         self._log_odds = np.zeros((self._height, self._width), dtype=np.float32)
         self._likelihood = np.zeros((self._height, self._width), dtype=np.float32)
         self._hit_log_odds = 0.85
-        self._miss_log_odds = -0.35
+        self._miss_log_odds = -0.30
         self._min_log_odds = -4.0
         self._max_log_odds = 4.0
 
-        # Current map -> odom correction (x, y, yaw)
-        self._map_to_odom = (0.0, 0.0, 0.0)
+        self._voxels: set[tuple[int, int, int]] = set()
+        self._max_voxels = 25000
+
+        # Current map -> odom correction (x, y, z, yaw)
+        self._map_to_odom = (0.0, 0.0, 0.0, 0.0)
         self._last_odom: Optional[Odometry] = None
+        self._last_down_pts: Optional[np.ndarray] = None
         self._last_map_pose: Optional[tuple[float, float, float]] = None
-        self._last_path_pose: Optional[tuple[float, float]] = None
+        self._last_path_pose: Optional[tuple[float, float, float]] = None
 
         self._path = Path()
         self._path.header.frame_id = self._map_frame
 
-        map_qos = QoSProfile(
+        latched_qos = QoSProfile(
             depth=1,
             reliability=ReliabilityPolicy.RELIABLE,
             durability=DurabilityPolicy.TRANSIENT_LOCAL,
         )
-        self._map_pub = self.create_publisher(OccupancyGrid, "/map", map_qos)
+        self._map_pub = self.create_publisher(OccupancyGrid, "/map", latched_qos)
+        self._map3d_pub = self.create_publisher(PointCloud2, "/map_3d", latched_qos)
         self._pose_pub = self.create_publisher(PoseStamped, "/localized_pose", 10)
         self._path_pub = self.create_publisher(Path, "/drone_path", 10)
         self._tf_broadcaster = TransformBroadcaster(self)
 
         self.create_subscription(
-            LaserScan, "/scan", self._scan_callback, qos_profile_sensor_data
+            PointCloud2, "/scan/points", self._cloud_callback, qos_profile_sensor_data
+        )
+        self.create_subscription(
+            PointCloud2,
+            "/down_scan/points",
+            self._down_cloud_callback,
+            qos_profile_sensor_data,
         )
         self.create_subscription(Odometry, "/odom", self._odom_callback, 20)
 
         self.create_timer(0.05, self._tf_timer_callback)
-        self.create_timer(1.0, self._publish_map)
+        self.create_timer(1.0, self._publish_maps)
         self.get_logger().info(
-            f"LiDAR Localization initialized ({self._width}x{self._height} @ {self._res}m)"
+            f"3D LiDAR Localization initialized (2D {self._width}x{self._height}@{self._res}m, 3D voxel@{self._voxel_res}m)"
         )
 
     def _odom_callback(self, msg: Odometry) -> None:
         self._last_odom = msg
 
+    def _down_cloud_callback(self, msg: PointCloud2) -> None:
+        pts = cloud_to_xyz(msg)
+        if pts.size == 0:
+            self._last_down_pts = None
+            return
+        # down_lidar_link has pitch=+pi/2 relative to base_link:
+        # R_y(+pi/2) @ [sx, sy, sz]^T = [sz, sy, -sx]^T
+        bx = pts[:, 2] + self._down_offset[0]
+        by = pts[:, 1] + self._down_offset[1]
+        bz = -pts[:, 0] + self._down_offset[2]
+        self._last_down_pts = np.stack((bx, by, bz), axis=1)
+
     def _tf_timer_callback(self) -> None:
-        """Keep map -> odom TF fresh between scans."""
         stamp = self.get_clock().now().to_msg()
         self._broadcast_map_to_odom(stamp)
 
-    def _scan_callback(self, scan: LaserScan) -> None:
+    def _cloud_callback(self, msg: PointCloud2) -> None:
         if self._last_odom is None:
             return
 
@@ -171,102 +230,110 @@ class LidarLocalizationNode(Node):
         roll, pitch, odom_yaw = quaternion_to_euler(odom_ori)
         odom_x, odom_y, odom_z = odom_pos.x, odom_pos.y, odom_pos.z
 
-        pred_x, pred_y, pred_yaw = self._compose_pose(
-            self._map_to_odom, (odom_x, odom_y, odom_yaw)
+        pred_x, pred_y, pred_yaw = self._compose_pose_2d(
+            (self._map_to_odom[0], self._map_to_odom[1], self._map_to_odom[3]),
+            (odom_x, odom_y, odom_yaw),
         )
+        pred_z = odom_z + self._map_to_odom[2]
 
-        # Before reaching cruise altitude or during steep tilt, rely on odom prediction
         if (
             odom_z < self._min_alt
             or abs(roll) > self._max_tilt
             or abs(pitch) > self._max_tilt
         ):
-            self._broadcast_map_to_odom(scan.header.stamp)
+            self._broadcast_map_to_odom(msg.header.stamp)
             self._publish_localized_pose(
-                scan.header.stamp, pred_x, pred_y, odom_z, pred_yaw
+                msg.header.stamp, pred_x, pred_y, pred_z, pred_yaw
             )
             return
 
-        pts_base = self._extract_base_points(scan, roll, pitch)
-        if pts_base.shape[0] < 10:
-            self._broadcast_map_to_odom(scan.header.stamp)
-            self._publish_localized_pose(
-                scan.header.stamp, pred_x, pred_y, odom_z, pred_yaw
-            )
+        raw_top = cloud_to_xyz(msg)
+        if raw_top.shape[0] == 0:
+            self._broadcast_map_to_odom(msg.header.stamp)
             return
 
-        occupied_count = int(np.count_nonzero(self._log_odds > 0.7))
-        if occupied_count >= self._min_match_cells:
-            est_x, est_y, est_yaw, improved = self._match_scan_to_map(
-                pts_base, pred_x, pred_y, pred_yaw
-            )
-            if improved:
-                dx = max(-0.08, min(0.08, est_x - pred_x))
-                dy = max(-0.08, min(0.08, est_y - pred_y))
-                dyaw = max(-0.03, min(0.03, wrap_angle(est_yaw - pred_yaw)))
-                map_x = pred_x + 0.5 * dx
-                map_y = pred_y + 0.5 * dy
-                map_yaw = wrap_angle(pred_yaw + 0.5 * dyaw)
-                self._map_to_odom = self._compute_map_to_odom(
-                    (map_x, map_y, map_yaw), (odom_x, odom_y, odom_yaw)
+        # Transform top LiDAR points into base_link, filter out drone airframe
+        top_base = raw_top + self._lidar_offset
+        if self._last_down_pts is not None and self._last_down_pts.shape[0] > 0:
+            pts_base = np.vstack((top_base, self._last_down_pts))
+        else:
+            pts_base = top_base
+
+        airframe = (
+            (pts_base[:, 0] >= -0.65)
+            & (pts_base[:, 0] <= 0.55)
+            & (np.abs(pts_base[:, 1]) <= 1.20)
+            & (np.abs(pts_base[:, 2]) <= 0.35)
+        )
+        pts_base = pts_base[~airframe]
+        if pts_base.shape[0] < 15:
+            self._broadcast_map_to_odom(msg.header.stamp)
+            return
+
+        # Level into horizontal/vertical frame aligned with base yaw
+        r_rp = rotation_roll_pitch(roll, pitch)
+        pts_level = (r_rp @ pts_base.T).T
+        z_world = pts_level[:, 2] + pred_z
+
+        # Separate 3D obstacle points above ground from ground-plane points
+        obs_mask = (z_world > self._ground_z) & (z_world < 25.0)
+        obs_level = pts_level[obs_mask]
+        obs_z_world = z_world[obs_mask]
+
+        # Use clean structural points (above ground clutter/tanks) for 2D scan matching
+        struct_mask = (z_world > 0.75) & (z_world < 25.0) & (np.abs(pts_level[:, 2]) <= 1.2)
+        struct_xy = pts_level[struct_mask, :2]
+
+        if struct_xy.shape[0] >= 12:
+            match_pts = struct_xy
+            if match_pts.shape[0] > self._max_match_pts:
+                step = max(1, match_pts.shape[0] // self._max_match_pts)
+                match_pts = match_pts[::step]
+
+            occupied_count = int(np.count_nonzero(self._log_odds > 0.7))
+            if occupied_count >= self._min_match_cells:
+                est_x, est_y, est_yaw, improved = self._match_scan_to_map(
+                    match_pts, pred_x, pred_y, pred_yaw
                 )
+                if improved:
+                    dx = max(-0.08, min(0.08, est_x - pred_x))
+                    dy = max(-0.08, min(0.08, est_y - pred_y))
+                    dyaw = max(-0.03, min(0.03, wrap_angle(est_yaw - pred_yaw)))
+                    map_x = pred_x + 0.5 * dx
+                    map_y = pred_y + 0.5 * dy
+                    map_yaw = wrap_angle(pred_yaw + 0.5 * dyaw)
+                else:
+                    map_x, map_y, map_yaw = pred_x, pred_y, pred_yaw
             else:
                 map_x, map_y, map_yaw = pred_x, pred_y, pred_yaw
         else:
             map_x, map_y, map_yaw = pred_x, pred_y, pred_yaw
 
-        self._broadcast_map_to_odom(scan.header.stamp)
+        tx, ty, dyaw = self._compute_map_to_odom(
+            (map_x, map_y, map_yaw), (odom_x, odom_y, odom_yaw)
+        )
+        self._map_to_odom = (tx, ty, 0.0, dyaw)
+        map_z = odom_z
+
+        self._broadcast_map_to_odom(msg.header.stamp)
         self._publish_localized_pose(
-            scan.header.stamp, map_x, map_y, odom_z, map_yaw
+            msg.header.stamp, map_x, map_y, map_z, map_yaw
         )
 
-        if self._should_update_map(map_x, map_y, map_yaw):
-            self._update_occupancy_grid(pts_base, map_x, map_y, map_yaw)
+        if obs_level.shape[0] >= 10 and self._should_update_map(map_x, map_y, map_yaw):
+            map_2d_xy = struct_xy if struct_xy.shape[0] >= 10 else obs_level[:, :2]
+            self._update_maps(map_2d_xy, obs_level[:, :2], obs_z_world, map_x, map_y, map_yaw)
             self._last_map_pose = (map_x, map_y, map_yaw)
 
-    def _extract_base_points(
-        self, scan: LaserScan, roll: float, pitch: float
-    ) -> np.ndarray:
-        """Convert LaserScan ranges to 2D points in base_link XY plane."""
-        ranges = np.asarray(scan.ranges, dtype=np.float32)
-        n = ranges.shape[0]
-        if n == 0:
-            return np.empty((0, 2), dtype=np.float32)
-
-        angles = scan.angle_min + np.arange(n, dtype=np.float32) * scan.angle_increment
-        # Exclude near-max-range returns so slight range noise is not treated as hits
-        valid = (
-            np.isfinite(ranges)
-            & (ranges >= scan.range_min)
-            & (ranges <= scan.range_max - 0.5)
-        )
-        if not np.any(valid):
-            return np.empty((0, 2), dtype=np.float32)
-
-        r = ranges[valid]
-        a = angles[valid]
-        if r.shape[0] > self._max_scan_pts:
-            step = max(1, r.shape[0] // self._max_scan_pts)
-            r = r[::step]
-            a = a[::step]
-
-        cos_tilt = max(0.7, math.cos(roll) * math.cos(pitch))
-        px = r * np.cos(a) * cos_tilt + self._lidar_ox
-        py = r * np.sin(a) * cos_tilt + self._lidar_oy
-        # Filter out any returns inside the standard_vtol airframe footprint
-        airframe = (px >= -0.65) & (px <= 0.55) & (np.abs(py) <= 1.20)
-        px = px[~airframe]
-        py = py[~airframe]
-        return np.stack((px, py), axis=1)
-
     def _match_scan_to_map(
-        self, pts_base: np.ndarray, init_x: float, init_y: float, init_yaw: float
+        self, pts_xy: np.ndarray, init_x: float, init_y: float, init_yaw: float
     ) -> tuple[float, float, float, bool]:
         """Two-stage correlative scan matcher against EDT likelihood field."""
-        init_score = self._score_pose(pts_base, init_x, init_y, init_yaw, init_x, init_y, init_yaw)
-
+        init_score = self._score_pose(
+            pts_xy, init_x, init_y, init_yaw, init_x, init_y, init_yaw
+        )
         best_x, best_y, best_yaw, _ = self._correlative_search(
-            pts_base,
+            pts_xy,
             init_x,
             init_y,
             init_yaw,
@@ -276,9 +343,8 @@ class LidarLocalizationNode(Node):
             prior_y=init_y,
             prior_yaw=init_yaw,
         )
-
         best_x, best_y, best_yaw, best_score = self._correlative_search(
-            pts_base,
+            pts_xy,
             best_x,
             best_y,
             best_yaw,
@@ -293,7 +359,7 @@ class LidarLocalizationNode(Node):
 
     def _score_pose(
         self,
-        pts_base: np.ndarray,
+        pts_xy: np.ndarray,
         wx: float,
         wy: float,
         yaw: float,
@@ -304,15 +370,15 @@ class LidarLocalizationNode(Node):
         inv_res = 1.0 / self._res
         c = math.cos(yaw)
         s = math.sin(yaw)
-        rx = pts_base[:, 0] * c - pts_base[:, 1] * s
-        ry = pts_base[:, 0] * s + pts_base[:, 1] * c
+        rx = pts_xy[:, 0] * c - pts_xy[:, 1] * s
+        ry = pts_xy[:, 0] * s + pts_xy[:, 1] * c
         gx = np.rint((wx + rx - self._origin_x) * inv_res).astype(np.int32)
         gy = np.rint((wy + ry - self._origin_y) * inv_res).astype(np.int32)
         mask = (gx >= 0) & (gx < self._width) & (gy >= 0) & (gy < self._height)
         if not np.any(mask):
             return -1e9
         avg_likelihood = float(np.sum(self._likelihood[gy[mask], gx[mask]])) / max(
-            1, pts_base.shape[0]
+            1, pts_xy.shape[0]
         )
         prior_pen = (
             2.0 * ((wx - prior_x) ** 2 + (wy - prior_y) ** 2)
@@ -322,7 +388,7 @@ class LidarLocalizationNode(Node):
 
     def _correlative_search(
         self,
-        pts_base: np.ndarray,
+        pts_xy: np.ndarray,
         cx: float,
         cy: float,
         cyaw: float,
@@ -332,9 +398,9 @@ class LidarLocalizationNode(Node):
         prior_y: float,
         prior_yaw: float,
     ) -> tuple[float, float, float, float]:
-        bx = pts_base[:, 0]
-        by = pts_base[:, 1]
-        n_pts = max(1, pts_base.shape[0])
+        bx = pts_xy[:, 0]
+        by = pts_xy[:, 1]
+        n_pts = max(1, pts_xy.shape[0])
         best_score = -1e9
         best_pose = (cx, cy, cyaw, best_score)
         inv_res = 1.0 / self._res
@@ -378,25 +444,50 @@ class LidarLocalizationNode(Node):
         dyaw = abs(wrap_angle(yaw - lyaw))
         return dist >= self._min_update_dist or dyaw >= self._min_update_yaw
 
-    def _update_occupancy_grid(
-        self, pts_base: np.ndarray, map_x: float, map_y: float, map_yaw: float
+    def _update_maps(
+        self,
+        map_2d_xy: np.ndarray,
+        obs_xy: np.ndarray,
+        obs_z_world: np.ndarray,
+        map_x: float,
+        map_y: float,
+        map_yaw: float,
     ) -> None:
         c = math.cos(map_yaw)
         s = math.sin(map_yaw)
 
-        sx = map_x + self._lidar_ox * c - self._lidar_oy * s
-        sy = map_y + self._lidar_ox * s + self._lidar_oy * c
+        wx_3d = map_x + obs_xy[:, 0] * c - obs_xy[:, 1] * s
+        wy_3d = map_y + obs_xy[:, 0] * s + obs_xy[:, 1] * c
+
+        # Update 3D voxel obstacle map
+        if len(self._voxels) < self._max_voxels:
+            inv_vox = 1.0 / self._voxel_res
+            vx = np.rint(wx_3d * inv_vox).astype(np.int32)
+            vy = np.rint(wy_3d * inv_vox).astype(np.int32)
+            vz = np.rint(obs_z_world * inv_vox).astype(np.int32)
+            for ix, iy, iz in zip(vx.tolist(), vy.tolist(), vz.tolist()):
+                self._voxels.add((ix, iy, iz))
+
+        # Update 2D projected occupancy grid using unique structural hit cells
+        wx = map_x + map_2d_xy[:, 0] * c - map_2d_xy[:, 1] * s
+        wy = map_y + map_2d_xy[:, 0] * s + map_2d_xy[:, 1] * c
+        sx = map_x + float(self._lidar_offset[0]) * c - float(self._lidar_offset[1]) * s
+        sy = map_y + float(self._lidar_offset[0]) * s + float(self._lidar_offset[1]) * c
         sgx, sgy = self._world_to_grid(sx, sy)
         if not self._in_bounds(sgx, sgy):
             return
 
-        wx = map_x + pts_base[:, 0] * c - pts_base[:, 1] * s
-        wy = map_y + pts_base[:, 0] * s + pts_base[:, 1] * c
+        gx_all = np.floor((wx - self._origin_x) / self._res).astype(np.int32)
+        gy_all = np.floor((wy - self._origin_y) / self._res).astype(np.int32)
+        in_b = (
+            (gx_all >= 0)
+            & (gx_all < self._width)
+            & (gy_all >= 0)
+            & (gy_all < self._height)
+        )
+        unique_hits = set(zip(gx_all[in_b].tolist(), gy_all[in_b].tolist()))
 
-        for px, py in zip(wx, wy):
-            gx, gy = self._world_to_grid(float(px), float(py))
-            if not self._in_bounds(gx, gy):
-                continue
+        for gx, gy in unique_hits:
             ray_xs, ray_ys = bresenham_cells(sgx, sgy, gx, gy)
             if ray_xs:
                 self._log_odds[ray_ys, ray_xs] = np.clip(
@@ -426,7 +517,7 @@ class LidarLocalizationNode(Node):
         return 0 <= gx < self._width and 0 <= gy < self._height
 
     @staticmethod
-    def _compose_pose(
+    def _compose_pose_2d(
         a: tuple[float, float, float], b: tuple[float, float, float]
     ) -> tuple[float, float, float]:
         ax, ay, ayaw = a
@@ -458,10 +549,10 @@ class LidarLocalizationNode(Node):
         tf_msg.header.stamp = stamp
         tf_msg.header.frame_id = self._map_frame
         tf_msg.child_frame_id = self._odom_frame
-        tx, ty, tyaw = self._map_to_odom
+        tx, ty, tz, tyaw = self._map_to_odom
         tf_msg.transform.translation.x = float(tx)
         tf_msg.transform.translation.y = float(ty)
-        tf_msg.transform.translation.z = 0.0
+        tf_msg.transform.translation.z = float(tz)
         qx, qy, qz, qw = yaw_to_quaternion(tyaw)
         tf_msg.transform.rotation.x = qx
         tf_msg.transform.rotation.y = qy
@@ -487,18 +578,20 @@ class LidarLocalizationNode(Node):
 
         if (
             self._last_path_pose is None
-            or math.hypot(x - self._last_path_pose[0], y - self._last_path_pose[1]) >= 0.3
+            or math.dist((x, y, z), self._last_path_pose) >= 0.3
         ):
             self._path.header.stamp = stamp
             self._path.poses.append(pose)
             if len(self._path.poses) > 1000:
                 self._path.poses.pop(0)
             self._path_pub.publish(self._path)
-            self._last_path_pose = (x, y)
+            self._last_path_pose = (x, y, z)
 
-    def _publish_map(self) -> None:
+    def _publish_maps(self) -> None:
+        now = self.get_clock().now().to_msg()
+
         grid = OccupancyGrid()
-        grid.header.stamp = self.get_clock().now().to_msg()
+        grid.header.stamp = now
         grid.header.frame_id = self._map_frame
         grid.info.resolution = self._res
         grid.info.width = self._width
@@ -514,6 +607,12 @@ class LidarLocalizationNode(Node):
         data[known] = np.rint(probs * 100.0).astype(np.int8)
         grid.data = data.ravel().tolist()
         self._map_pub.publish(grid)
+
+        if self._voxels:
+            vox_arr = np.array(list(self._voxels), dtype=np.float32) * self._voxel_res
+            header = grid.header
+            cloud_msg = pc2.create_cloud_xyz32(header, vox_arr.tolist())
+            self._map3d_pub.publish(cloud_msg)
 
 
 def main(args=None) -> None:
