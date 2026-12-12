@@ -50,6 +50,18 @@ Model `standard_vtol` telah dimodifikasi untuk simulasi ROS 2 + Gazebo Sim:
 
 ## Menjalankan
 
+### Lihat terrain perbukitan
+
+Buka terminal dari folder repo dan jalankan perintah ini di Gazebo Harmonic.
+
+```bash
+gz sim src/robonika_gazebo/worlds/hillside_terrain.sdf
+```
+
+Terrain berukuran 312 × 312 meter. Bagian tengahnya datar untuk menempatkan aset, dengan bukit landai di sekelilingnya. Mesh dan material tanah ada di folder `hillside_terrain_assets` di samping file SDF.
+
+### Simulasi
+
 1. **Preview model robot di RViz2 saja:**
    ```bash
    ros2 launch robonika_description display.launch.py
