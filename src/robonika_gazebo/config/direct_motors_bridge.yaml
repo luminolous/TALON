@@ -1,0 +1,29 @@
+- ros_topic_name: "/motor_0"
+  gz_topic_name: "/standard_vtol/motor_0"
+  ros_type_name: "actuator_msgs/msg/Actuators"
+  gz_type_name: "gz.msgs.Actuators"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/motor_1"
+  gz_topic_name: "/standard_vtol/motor_1"
+  ros_type_name: "actuator_msgs/msg/Actuators"
+  gz_type_name: "gz.msgs.Actuators"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/motor_2"
+  gz_topic_name: "/standard_vtol/motor_2"
+  ros_type_name: "actuator_msgs/msg/Actuators"
+  gz_type_name: "gz.msgs.Actuators"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/motor_3"
+  gz_topic_name: "/standard_vtol/motor_3"
+  ros_type_name: "actuator_msgs/msg/Actuators"
+  gz_type_name: "gz.msgs.Actuators"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/motor_4"
+  gz_topic_name: "/standard_vtol/motor_4"
+  ros_type_name: "actuator_msgs/msg/Actuators"
+  gz_type_name: "gz.msgs.Actuators"
+  direction: ROS_TO_GZ

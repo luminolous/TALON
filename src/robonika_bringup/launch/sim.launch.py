@@ -29,6 +29,12 @@ def generate_launch_description():
         description="Enable LiDAR obstacle avoidance and altitude hold",
     )
 
+    direct_motors_arg = DeclareLaunchArgument(
+        "direct_motors",
+        default_value="false",
+        description="Command each motor on /motor_0../motor_4 instead of using /cmd_vel",
+    )
+
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
@@ -37,6 +43,7 @@ def generate_launch_description():
         ),
         launch_arguments={
             "headless": LaunchConfiguration("headless"),
+            "direct_motors": LaunchConfiguration("direct_motors"),
         }.items(),
     )
 
@@ -82,6 +89,7 @@ def generate_launch_description():
             headless_arg,
             enable_localization_arg,
             enable_avoidance_arg,
+            direct_motors_arg,
             gazebo_launch,
             lidar_localization,
             lidar_avoidance,

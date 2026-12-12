@@ -1,8 +1,11 @@
+import xml.etree.ElementTree as ET
+
 from launch import LaunchDescription
 from launch.actions import (
     AppendEnvironmentVariable,
     DeclareLaunchArgument,
     IncludeLaunchDescription,
+    OpaqueFunction,
 )
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
@@ -10,6 +13,42 @@ from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitut
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
+
+
+CONTROLLER_PLUGINS = {
+    "gz::sim::systems::MulticopterMotorModel",
+    "gz::sim::systems::MulticopterVelocityControl",
+}
+
+
+def spawn_direct_motors(context, vtol_path, motors_path):
+    """Spawn the VTOL with one command topic per motor and no velocity controller.
+
+    While MulticopterVelocityControl is loaded, the motor plugins ignore commands
+    arriving on their own topics, so it has to be left out of the model.
+    """
+    tree = ET.parse(vtol_path.perform(context))
+    model = tree.getroot().find("model")
+    for plugin in model.findall("plugin"):
+        if plugin.get("name") in CONTROLLER_PLUGINS:
+            model.remove(plugin)
+    model.extend(ET.parse(motors_path.perform(context)).getroot())
+
+    return [
+        Node(
+            package="ros_gz_sim",
+            executable="create",
+            arguments=[
+                "-string",
+                ET.tostring(tree.getroot(), encoding="unicode"),
+                "-name",
+                "standard_vtol",
+                "-z",
+                "0.35",
+            ],
+            output="screen",
+        )
+    ]
 
 
 def generate_launch_description():
@@ -24,6 +63,12 @@ def generate_launch_description():
         "headless",
         default_value="false",
         description="Run Gazebo Sim server only (headless) if true",
+    )
+
+    direct_motors_arg = DeclareLaunchArgument(
+        "direct_motors",
+        default_value="false",
+        description="Command each motor on /motor_0../motor_4 instead of using /cmd_vel",
     )
 
     model_path = PathJoinSubstitution(
@@ -91,6 +136,37 @@ def generate_launch_description():
             "0.35",
         ],
         output="screen",
+        condition=UnlessCondition(LaunchConfiguration("direct_motors")),
+    )
+
+    spawn_entity_direct = OpaqueFunction(
+        function=spawn_direct_motors,
+        args=[
+            vtol_path,
+            PathJoinSubstitution(
+                [FindPackageShare("robonika_gazebo"), "config", "direct_motors.sdf"]
+            ),
+        ],
+        condition=IfCondition(LaunchConfiguration("direct_motors")),
+    )
+
+    direct_motors_bridge = Node(
+        package="ros_gz_bridge",
+        executable="parameter_bridge",
+        name="direct_motors_bridge",
+        parameters=[
+            {
+                "config_file": PathJoinSubstitution(
+                    [
+                        FindPackageShare("robonika_gazebo"),
+                        "config",
+                        "direct_motors_bridge.yaml",
+                    ]
+                )
+            }
+        ],
+        output="screen",
+        condition=IfCondition(LaunchConfiguration("direct_motors")),
     )
 
     ros_gz_bridge = Node(
@@ -104,11 +180,14 @@ def generate_launch_description():
         [
             world_arg,
             headless_arg,
+            direct_motors_arg,
             AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", model_path),
             robot_state_publisher,
             gazebo_gui,
             gazebo_headless,
             spawn_entity,
+            spawn_entity_direct,
             ros_gz_bridge,
+            direct_motors_bridge,
         ]
     )
