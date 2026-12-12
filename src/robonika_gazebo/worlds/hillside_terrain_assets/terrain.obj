@@ -1,5 +1,5 @@
 # Original hillside environment geometry, Z up, metres
-mtllib environment.mtl
+mtllib terrain.mtl
 o terrain
 
 v -156.0000 -156.0000 0.0000

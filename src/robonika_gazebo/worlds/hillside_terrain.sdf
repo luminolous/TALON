@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <sdf version="1.8">
-  <world name="hillside_environment">
+  <world name="hillside_terrain">
     <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
     <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
     <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
@@ -49,36 +49,13 @@
       <direction>0.40 0.25 -0.88</direction>
     </light>
 
-    <model name="hillside_terrain">
+    <model name="terrain">
       <static>true</static>
       <link name="ground">
         <visual name="hillside">
           <geometry>
             <mesh>
-              <uri>hillside_environment_assets/terrain.obj</uri>
-            </mesh>
-          </geometry>
-        </visual>
-        <visual name="paths_and_vegetation">
-          <geometry>
-            <mesh>
-              <uri>hillside_environment_assets/landscape.obj</uri>
-            </mesh>
-          </geometry>
-        </visual>
-      </link>
-    </model>
-
-    <model name="gray_house_diorama">
-      <static>true</static>
-      <!-- Rotate the source glTF from Y up to Z up and centre the diorama in the valley. -->
-      <pose>32.9842 -0.0574 0.18 1.57079632679 0 0</pose>
-      <link name="diorama">
-        <visual name="diorama">
-          <geometry>
-            <mesh>
-              <uri>hillside_environment_assets/gray_house/scene.gltf</uri>
-              <scale>0.004 0.004 0.004</scale>
+              <uri>hillside_terrain_assets/terrain.obj</uri>
             </mesh>
           </geometry>
         </visual>

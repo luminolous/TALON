@@ -30,19 +30,15 @@ Model `standard_vtol` telah dimodifikasi untuk simulasi ROS 2 + Gazebo Sim:
 
 ## Menjalankan
 
-### Lihat environment Gray House
+### Lihat terrain perbukitan
 
 Buka terminal dari folder repo dan jalankan perintah ini di Gazebo Harmonic.
 
 ```bash
-gz sim src/robonika_gazebo/worlds/hillside_environment.sdf
+gz sim src/robonika_gazebo/worlds/hillside_terrain.sdf
 ```
 
-Gray House ada di tengah lembah, dengan bukit, pepohonan, dan jalan masuk di sekelilingnya. Semua mesh dan tekstur ada di folder `hillside_environment_assets` di samping file SDF.
-
-Kalau dioramanya perlu digeser atau diubah ukurannya, atur `<pose>` dan `<scale>` di model `gray_house_diorama`. Terrain memakai satuan meter dengan sumbu Z ke atas.
-
-*The House, In Which... (The Gray House)* dibuat oleh Konstantin (burunduk) dan dirilis dengan lisensi CC BY 4.0. Deskripsi model juga mengkreditkan Denis Loginovskiy untuk model bertekstur. Pratinjau ini mengubah skala dan orientasi diorama dan menambahkan terrain di sekitarnya. [Model sumber](https://sketchfab.com/3d-models/the-house-in-which-the-gray-house-ff5836706fd74b30adff32d355c99b82) · [Lisensi aset](src/robonika_gazebo/worlds/hillside_environment_assets/gray_house/license.txt) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+Terrain berukuran 312 × 312 meter. Bagian tengahnya datar untuk menempatkan aset, dengan bukit landai di sekelilingnya. Mesh dan material tanah ada di folder `hillside_terrain_assets` di samping file SDF.
 
 ### Simulasi
 
