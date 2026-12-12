@@ -231,7 +231,7 @@ ros2 param get /gps_waypoint_nav waypoints_flat
 ## Sensor Infrared (Targeting)
 
 - **Kamera Thermal (`ir_camera_link`)**: terpasang di bawah perut drone (`x = 0.10 m, z = -0.085 m`) menghadap lurus ke bawah (`pitch = +90°`), resolusi `320×240` (`L8`, 10 Hz), FOV horizontal default `80°` (`1.396 rad`, dapat diubah di `src/robonika_description/models/standard_vtol/model.sdf`).
-- **Tanda Panas Target**: model tank `leopard2` (`src/robonika_gazebo/models/leopard2/model.sdf`) serta `target_tank_1` & `target_tank_2` (`surveillance.sdf`) dilengkapi plugin `gz::sim::systems::Thermal` bersuhu `355 K` agar kontras terhadap lingkungan (~300 K).
+- **Tanda Panas Target**: model tank `leopard2` (`src/robonika_gazebo/models/leopard2/model.sdf`) serta `target_tank_1` & `target_tank_2` (`surveillance.sdf`) dilengkapi plugin `gz::sim::systems::Thermal` bersuhu `420 K` agar kontras terhadap lingkungan (~300 K).
 - **Bridge**: `/ir_camera/image` (`sensor_msgs/msg/Image`) dan `/ir_camera/camera_info` (`sensor_msgs/msg/CameraInfo`).
 - **Node `ir_target_detector.py`** (aktif secara default lewat `enable_ir:=true` di `sim.launch.py`):
   - `/ir/target_detected` (`std_msgs/Bool`) — `true` jika target panas terdeteksi di FOV kamera.
@@ -245,6 +245,6 @@ Pengujian & tuning parameter saat simulasi berjalan:
 ros2 topic echo /ir/target_detected
 ros2 topic echo /ir/target_locked
 ros2 topic echo /ir/target_offset
-ros2 param set /ir_target_detector intensity_threshold 150
+ros2 param set /ir_target_detector intensity_threshold 180
 ros2 param set /ir_target_detector lock_tolerance 0.15
 ```

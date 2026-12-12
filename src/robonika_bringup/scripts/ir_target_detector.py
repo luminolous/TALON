@@ -110,7 +110,7 @@ class IrTargetDetector(Node):
     def __init__(self) -> None:
         super().__init__("ir_target_detector")
 
-        self.declare_parameter("intensity_threshold", 150)
+        self.declare_parameter("intensity_threshold", 180)
         self.declare_parameter("min_target_pixels", 25)
         self.declare_parameter("lock_tolerance", 0.15)
         self.declare_parameter("publish_debug_image", True)
@@ -223,7 +223,11 @@ class IrTargetDetector(Node):
         centroid_px: Optional[tuple[int, int]],
     ) -> None:
         h, w = gray.shape
-        rgb = self._lut[gray].copy()
+        # Stretch contrast around ambient..hot range so heatmap is vivid in RViz2
+        stretched = np.clip((gray.astype(np.float32) - 120.0) * (255.0 / 110.0), 0.0, 255.0).astype(
+            np.uint8
+        )
+        rgb = self._lut[stretched].copy()
 
         cx = w // 2
         cy = h // 2

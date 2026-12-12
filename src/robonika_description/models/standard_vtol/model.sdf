@@ -431,9 +431,9 @@
         <plugin
           filename='gz-sim-thermal-sensor-system'
           name='gz::sim::systems::ThermalSensor'>
-          <min_temp>280.0</min_temp>
-          <max_temp>370.0</max_temp>
-          <resolution>0.5</resolution>
+          <min_temp>253.15</min_temp>
+          <max_temp>500.0</max_temp>
+          <resolution>2.0</resolution>
         </plugin>
       </sensor>
     </link>
