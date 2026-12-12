@@ -127,11 +127,25 @@
           <diffuse>.175 .175 .175 1.0</diffuse>
         </material>
       </visual>
+      <visual name='lidar_mast_visual'>
+        <pose>0.32 0 0.135 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.14</length>
+            <radius>0.014</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>.15 .15 .17 1.0</ambient>
+          <diffuse>.15 .15 .17 1.0</diffuse>
+        </material>
+      </visual>
       <gravity>1</gravity>
       <velocity_decay />
       <self_collide>0</self_collide>
       <sensor name="imu_sensor" type="imu">
         <gz_frame_id>base_link</gz_frame_id>
+        <topic>imu</topic>
         <always_on>1</always_on>
         <update_rate>250</update_rate>
         <imu>
@@ -234,6 +248,140 @@
         <update_rate>30</update_rate>
       </sensor>
     </link>
+    <link name='lidar_link'>
+      <pose>0.32 0 0.225 0 0 0</pose>
+      <inertial>
+        <mass>0.1</mass>
+        <inertia>
+          <ixx>0.0001</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.0001</iyy>
+          <iyz>0</iyz>
+          <izz>0.0001</izz>
+        </inertia>
+      </inertial>
+      <collision name='lidar_collision'>
+        <geometry>
+          <cylinder>
+            <radius>0.035</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='lidar_visual'>
+        <geometry>
+          <cylinder>
+            <radius>0.035</radius>
+            <length>0.05</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.1 0.7 0.9 1</ambient>
+          <diffuse>0.1 0.7 0.9 1</diffuse>
+        </material>
+      </visual>
+      <sensor name='lidar' type='gpu_lidar'>
+        <gz_frame_id>lidar_link</gz_frame_id>
+        <topic>scan</topic>
+        <update_rate>10</update_rate>
+        <always_on>1</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>180</samples>
+              <resolution>1</resolution>
+              <min_angle>-3.141592653589793</min_angle>
+              <max_angle>3.141592653589793</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>16</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.8726646</min_angle>
+              <max_angle>0.2617994</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.20</min>
+            <max>35.0</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.02</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </link>
+    <joint name='lidar_joint' type='fixed'>
+      <parent>base_link</parent>
+      <child>lidar_link</child>
+    </joint>
+    <link name='down_lidar_link'>
+      <pose>0.20 0 -0.082 0 1.5707963268 0</pose>
+      <inertial>
+        <mass>0.05</mass>
+        <inertia>
+          <ixx>0.00005</ixx>
+          <ixy>0</ixy>
+          <ixz>0</ixz>
+          <iyy>0.00005</iyy>
+          <iyz>0</iyz>
+          <izz>0.00005</izz>
+        </inertia>
+      </inertial>
+      <visual name='down_lidar_visual'>
+        <geometry>
+          <cylinder>
+            <radius>0.025</radius>
+            <length>0.022</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.95 0.45 0.1 1</ambient>
+          <diffuse>0.95 0.45 0.1 1</diffuse>
+        </material>
+      </visual>
+      <sensor name='down_lidar' type='gpu_lidar'>
+        <gz_frame_id>down_lidar_link</gz_frame_id>
+        <topic>down_scan</topic>
+        <update_rate>15</update_rate>
+        <always_on>1</always_on>
+        <visualize>true</visualize>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>16</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.436332</min_angle>
+              <max_angle>0.436332</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>16</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.436332</min_angle>
+              <max_angle>0.436332</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.12</min>
+            <max>40.0</max>
+            <resolution>0.01</resolution>
+          </range>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.015</stddev>
+          </noise>
+        </lidar>
+      </sensor>
+    </link>
+    <joint name='down_lidar_joint' type='fixed'>
+      <parent>base_link</parent>
+      <child>down_lidar_link</child>
+    </joint>
     <link name='rotor_0'>
       <pose>0.35 -0.35 0.07 0 0 0</pose>
       <inertial>
@@ -680,6 +828,8 @@
         </ode>
       </physics>
     </joint>
+    <!-- Fixed-wing LiftDrag plugins disabled for stable multicopter hover/avoidance flight.
+         Re-enable when implementing fixed-wing transition + elevon aerodynamics control.
     <plugin filename="gz-sim-lift-drag-system" name="gz::sim::systems::LiftDrag">
       <a0>0.05984281113</a0>
       <cla>4.752798721</cla>
@@ -698,12 +848,14 @@
       <control_joint_name>servo_0</control_joint_name>
       <control_joint_rad_to_cl>-1.0</control_joint_rad_to_cl>
     </plugin>
+    -->
     <plugin
       filename="gz-sim-joint-position-controller-system"
       name="gz::sim::systems::JointPositionController">
       <joint_name>servo_0</joint_name>
       <sub_topic>servo_0</sub_topic>
     </plugin>
+    <!--
     <plugin filename="gz-sim-lift-drag-system" name="gz::sim::systems::LiftDrag">
       <a0>0.05984281113</a0>
       <cla>4.752798721</cla>
@@ -722,12 +874,14 @@
       <control_joint_name>servo_1</control_joint_name>
       <control_joint_rad_to_cl>-1.0</control_joint_rad_to_cl>
     </plugin>
+    -->
     <plugin
       filename="gz-sim-joint-position-controller-system"
       name="gz::sim::systems::JointPositionController">
       <joint_name>servo_1</joint_name>
       <sub_topic>servo_1</sub_topic>
     </plugin>
+    <!--
     <plugin filename="gz-sim-lift-drag-system" name="gz::sim::systems::LiftDrag">
       <a0>-0.2</a0>
       <cla>4.752798721</cla>
@@ -747,6 +901,7 @@
       <control_joint_name>servo_2</control_joint_name>
       <control_joint_rad_to_cl>-12.0</control_joint_rad_to_cl>
     </plugin>
+    -->
     <plugin
       filename="gz-sim-joint-position-controller-system"
       name="gz::sim::systems::JointPositionController">
@@ -765,6 +920,7 @@
       <momentConstant>0.06</momentConstant>
       <commandSubTopic>command/motor_speed</commandSubTopic>
       <motorNumber>0</motorNumber>
+      <actuator_number>0</actuator_number>
       <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
       <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
@@ -782,6 +938,7 @@
       <momentConstant>0.06</momentConstant>
       <commandSubTopic>command/motor_speed</commandSubTopic>
       <motorNumber>1</motorNumber>
+      <actuator_number>1</actuator_number>
       <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
       <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
@@ -800,6 +957,7 @@
       <momentConstant>0.06</momentConstant>
       <commandSubTopic>command/motor_speed</commandSubTopic>
       <motorNumber>2</motorNumber>
+      <actuator_number>2</actuator_number>
       <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
       <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
@@ -818,11 +976,15 @@
       <momentConstant>0.06</momentConstant>
       <commandSubTopic>command/motor_speed</commandSubTopic>
       <motorNumber>3</motorNumber>
+      <actuator_number>3</actuator_number>
       <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
       <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
       <motorType>velocity</motorType>
     </plugin>
+    <!-- Disabled during multicopter mode because MulticopterMotorModel reads the
+         shared model Actuators component populated by MulticopterVelocityControl.
+         Re-enable in a nested sub-model or custom controller for fixed-wing cruise.
     <plugin
       filename="gz-sim-multicopter-motor-model-system"
       name="gz::sim::systems::MulticopterMotorModel">
@@ -834,12 +996,63 @@
       <maxRotVelocity>3500</maxRotVelocity>
       <motorConstant>8.54858e-06</motorConstant>
       <momentConstant>0.01</momentConstant>
-      <commandSubTopic>command/motor_speed</commandSubTopic>
+      <commandSubTopic>command/puller_motor_speed</commandSubTopic>
       <motorNumber>4</motorNumber>
+      <actuator_number>0</actuator_number>
       <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
       <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
       <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
       <motorType>velocity</motorType>
+    </plugin>
+    -->
+    <plugin
+      filename="gz-sim-multicopter-control-system"
+      name="gz::sim::systems::MulticopterVelocityControl">
+      <robotNamespace>standard_vtol</robotNamespace>
+      <commandSubTopic>cmd_vel</commandSubTopic>
+      <enableSubTopic>enable</enableSubTopic>
+      <comLinkName>base_link</comLinkName>
+      <velocityGain>6.5 6.5 10.0</velocityGain>
+      <attitudeGain>6.0 6.0 2.0</attitudeGain>
+      <angularRateGain>1.2 1.2 0.5</angularRateGain>
+      <maximumLinearAcceleration>1.5 1.5 2.5</maximumLinearAcceleration>
+      <maximumLinearVelocity>2.2 2.2 2.0</maximumLinearVelocity>
+      <maximumAngularVelocity>2.0 2.0 1.5</maximumAngularVelocity>
+      <rotorConfiguration>
+        <rotor>
+          <jointName>rotor_0_joint</jointName>
+          <forceConstant>2e-05</forceConstant>
+          <momentConstant>0.06</momentConstant>
+          <direction>1</direction>
+        </rotor>
+        <rotor>
+          <jointName>rotor_1_joint</jointName>
+          <forceConstant>2e-05</forceConstant>
+          <momentConstant>0.06</momentConstant>
+          <direction>1</direction>
+        </rotor>
+        <rotor>
+          <jointName>rotor_2_joint</jointName>
+          <forceConstant>2e-05</forceConstant>
+          <momentConstant>0.06</momentConstant>
+          <direction>-1</direction>
+        </rotor>
+        <rotor>
+          <jointName>rotor_3_joint</jointName>
+          <forceConstant>2e-05</forceConstant>
+          <momentConstant>0.06</momentConstant>
+          <direction>-1</direction>
+        </rotor>
+      </rotorConfiguration>
+    </plugin>
+    <plugin
+      filename="gz-sim-odometry-publisher-system"
+      name="gz::sim::systems::OdometryPublisher">
+      <odom_frame>odom</odom_frame>
+      <robot_base_frame>base_link</robot_base_frame>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <dimensions>3</dimensions>
     </plugin>
     <static>0</static>
   </model>

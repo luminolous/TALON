@@ -243,3 +243,9 @@ log/
 /unity/**/Assets/Editor/GrayHouse*.cs
 /unity/**/Assets/Editor/GrayHouse*.cs.meta
 /unity/**/Packages/com.coplaydev.unity-mcp/
+frames_*.gv
+frames_*.pdf
+
+# Personal AI agent notes
+AGENTS.md
+CLAUDE.md
