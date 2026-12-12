@@ -230,3 +230,15 @@ log/
 *.db3
 *.mcap
 *.bag
+
+# Unity editor caches and generated builds
+/unity/**/Library/
+/unity/**/Temp/
+/unity/**/Logs/
+/unity/**/UserSettings/
+/unity/**/Builds/
+
+# Local editor automation; generated scenes and assets remain shareable.
+/unity/**/Assets/Editor/GrayHouse*.cs
+/unity/**/Assets/Editor/GrayHouse*.cs.meta
+/unity/**/Packages/com.coplaydev.unity-mcp/
