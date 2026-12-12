@@ -125,7 +125,6 @@ def generate_launch_description():
             spawn_robot_arg,
             headless_arg,
             tank_keyboard_plugin_path,
-            headless_arg,
             AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", model_path),
             robot_state_publisher,
             gazebo_gui,
