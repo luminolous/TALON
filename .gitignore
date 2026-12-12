@@ -232,3 +232,7 @@ log/
 *.bag
 frames_*.gv
 frames_*.pdf
+
+# Personal AI agent notes
+AGENTS.md
+CLAUDE.md
