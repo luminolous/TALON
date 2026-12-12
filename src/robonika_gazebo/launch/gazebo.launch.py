@@ -1,11 +1,11 @@
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import AppendEnvironmentVariable, DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, IfElseSubstitution, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
-from launch_ros.substitutions import FindPackageShare
+from launch_ros.substitutions import FindPackagePrefix, FindPackageShare
 
 
 def generate_launch_description():
@@ -34,6 +34,10 @@ def generate_launch_description():
     )
     bridge_config = PathJoinSubstitution(
         [FindPackageShare("robonika_gazebo"), "config", "ros_gz_bridge.yaml"]
+    )
+    tank_keyboard_plugin_path = AppendEnvironmentVariable(
+        name="GZ_GUI_PLUGIN_PATH",
+        value=PathJoinSubstitution([FindPackagePrefix("robonika_gazebo"), "lib"]),
     )
 
     robot_description = ParameterValue(Command(["xacro ", urdf_path]), value_type=str)
@@ -96,6 +100,7 @@ def generate_launch_description():
             world_arg,
             spawn_robot_arg,
             headless_arg,
+            tank_keyboard_plugin_path,
             robot_state_publisher,
             gazebo,
             spawn_entity,

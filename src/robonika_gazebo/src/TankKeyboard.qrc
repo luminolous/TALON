@@ -1,0 +1,5 @@
+<RCC>
+  <qresource prefix="/TankKeyboard">
+    <file alias="TankKeyboard.qml">TankKeyboard.qml</file>
+  </qresource>
+</RCC>

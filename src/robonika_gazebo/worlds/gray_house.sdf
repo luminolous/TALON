@@ -40,6 +40,20 @@
         <camera_clip><near>0.25</near><far>3500</far></camera_clip>
         <anti_aliasing>4</anti_aliasing>
       </plugin>
+      <plugin filename="TankKeyboard" name="Tank Keyboard">
+        <gz-gui>
+          <title>Tank Control</title>
+          <property type="bool" key="showTitleBar">true</property>
+          <property type="string" key="state">floating</property>
+          <property type="double" key="width">280</property>
+          <property type="double" key="height">195</property>
+          <property type="double" key="z">2</property>
+          <anchors target="3D View">
+            <line own="right" target="right"/>
+            <line own="top" target="top"/>
+          </anchors>
+        </gz-gui>
+      </plugin>
       <plugin filename="GzSceneManager" name="Scene Manager">
         <gz-gui>
           <property type="bool" key="showTitleBar">false</property>

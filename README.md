@@ -76,22 +76,31 @@ nama `Small Object` atau `Large Object`.
 
 ### Kendali tank simulasi
 
-World Gray House menyertakan target Leopard2 dengan roda tersembunyi dan kendali
-diferensial. Di terminal lain yang sudah `source install/setup.bash`, jalankan:
+World Gray House menyertakan plugin kendali keyboard di GUI Gazebo. Klik tombol
+**Arm keyboard** pada panel **Tank Control** untuk mengaktifkan kendali; plugin
+mulai dalam keadaan nonaktif agar tombol tidak mengganggu navigasi GUI atau
+pengetikan. Saat aktif, tahan `W`/`S` untuk maju/mundur dan `A`/`D` untuk
+berbelok; kombinasi tombol, misalnya `W+A` atau `W+D`, mengendalikan gerak
+sekaligus. `Space` berhenti. Lepaskan tombol untuk menghentikan komponen gerak
+terkait, atau nonaktifkan plugin untuk berhenti penuh.
 
-```bash
-ros2 run robonika_gazebo tank_teleop.py
-```
+Kendali hanya menerima tombol ketika plugin aktif dan fokus berada di GUI
+Gazebo; kehilangan fokus otomatis menonaktifkan kendali dan mengirim berhenti.
+Aktifkan hanya satu pengendali tank pada satu waktu. Perintah plugin melewati
+`/tank/keyboard_cmd` → bridge ROS `/tank/cmd_vel` → watchdog tank yang sudah ada
+→ `/tank/drive` → Gazebo `/tank/cmd_vel`. Watchdog tetap menghentikan tank bila
+aliran perintah terputus. Kendali ini terpisah dari command drone `/cmd_vel`;
+odometri tersedia di `/tank/odom`.
 
-Tahan `W`/`S` untuk maju/mundur, `A`/`D` untuk berbelok atau berputar di tempat;
-`Space` berhenti dan `Q` keluar. Fokus harus berada di terminal kontrol.
-Kontrol memakai `/tank/cmd_vel`, terpisah dari `/cmd_vel` drone. Perintah harus
-dikirim terus-menerus; ketika tidak ada perintah selama 0,4 detik, watchdog
-mengirim perintah berhenti. Odometri tersedia di `/tank/odom`.
+Plugin dibangun sebagai `libTankKeyboard.so` terhadap Gazebo GUI 8 dan Qt 5.
+Saat diluncurkan melalui `gazebo.launch.py`, direktori `lib` paket ditambahkan
+ke `GZ_GUI_PLUGIN_PATH` agar Gazebo dapat memuat plugin dari instalasi workspace.
 
 Collision gedung dan objek dekat permukaan memakai kotak perkiraan, bukan
-permukaan mesh presisi. Detail tipis atau melayang tidak semuanya mempunyai
-collision; LiDAR tetap menggunakan mesh visual.
+permukaan mesh presisi. Bagian terpisah dari satu objek dipecah menjadi
+beberapa collider agar ruang di antaranya tidak otomatis tertutup. Detail
+tipis atau melayang tidak semuanya mempunyai collision; LiDAR tetap
+menggunakan mesh visual.
 
 ### LiDAR
 
