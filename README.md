@@ -109,3 +109,25 @@ Mengirim waypoint GPS tambahan saat simulasi berjalan:
 ```bash
 ros2 topic pub --once /gps_waypoint sensor_msgs/msg/NavSatFix "{latitude: -7.79545, longitude: 110.36965, altitude: 105.0}"
 ```
+
+## Membaca Informasi Node, Topic & Parameter
+
+```bash
+# Daftar node aktif dan detail subscriber/publisher
+ros2 node list
+ros2 node info /gps_imu_fusion
+ros2 node info /gps_waypoint_nav
+
+# Stream data sensor & hasil fusion secara live (tekan Ctrl+C untuk berhenti)
+ros2 topic echo /gps/fix
+ros2 topic echo /imu
+ros2 topic echo /gps_imu/odom
+ros2 topic echo /gps_imu/pose
+
+# Cek frekuensi publish topic
+ros2 topic hz /gps/fix /imu /gps_imu/odom
+
+# Cek daftar dan nilai parameter node
+ros2 param list /gps_waypoint_nav
+ros2 param get /gps_waypoint_nav waypoints_flat
+```
