@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="desert_sky">
+    <static>true</static>
+    <link name="sky">
+      <visual name="panorama">
+        <cast_shadows>false</cast_shadows>
+        <geometry>
+          <mesh><uri>model://desert_sky/meshes/dome.obj</uri></mesh>
+        </geometry>
+        <material>
+          <ambient>0 0 0 1</ambient>
+          <diffuse>0 0 0 1</diffuse>
+          <specular>0 0 0 1</specular>
+          <emissive>1 1 1 1</emissive>
+          <pbr>
+            <metal>
+              <roughness>1</roughness>
+              <metalness>0</metalness>
+              <emissive_map>model://desert_sky/textures/kloofendal.jpg</emissive_map>
+            </metal>
+          </pbr>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>

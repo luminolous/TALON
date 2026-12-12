@@ -1,0 +1,1975 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<sdf version="1.8">
+  <model name="gray_house">
+    <static>true</static>
+    <link name="environment">
+      <visual name="city">
+        <geometry>
+          <mesh>
+            <uri>model://gray_house/meshes/city.obj</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="object_0_Concrete_Object_1">
+        <pose>126.81492 52.876926 0.87600005 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.2749038 2.4077904 1.6520004</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_1_Concrete_Object_2">
+        <pose>60.222454 45.322323 0.87600005 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.2749038 2.4077904 1.6520004</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_2_Concrete_Object_3">
+        <pose>61.483357 -39.274262 0.87600005 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.2749038 2.4077904 1.6520004</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_3_Concrete_Object_4">
+        <pose>-17.721346 14.384296 0.34357998 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.0660758 2.3297093 0.68716025</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_4_Wooden_Object_1">
+        <pose>-17.638462 13.294162 2.0329485 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.878464 0.20686163 2.7864995</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_5_Metal_Object_1">
+        <pose>45.027683 13.98204 0.38838154 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.7335275 2.1039815 0.77676308</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_6_Metal_Object_2">
+        <pose>52.053135 3.5616455 0.3883816 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.1645644 1.8514432 0.77676344</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_7_Metal_Object_3">
+        <pose>55.715092 -15.195113 0.3883816 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.8879063 2.1812265 0.77676344</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_8_Metal_Object_4">
+        <pose>46.438206 2.139822 0.24190484 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>5.197731 4.9952254 2.4202228</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_9_Pole_1">
+        <pose>135.46782 -92.935165 -1.4395456 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.79999995 0.80000198 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_10_Pole_2">
+        <pose>135.46782 -106.86727 7.9243021 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.79999995 0.80000198 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_11_Large_Object_1">
+        <pose>93.769524 38.038712 1.9603977 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.8699184 2.0478809 3.7303689</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_12_Pole_3">
+        <pose>142.01379 -92.935165 2.1775932 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.79999995 0.80000198 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_13_Pole_4">
+        <pose>153.32127 -106.86727 2.9649272 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.79999995 0.80000198 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_14_Pole_5">
+        <pose>153.32127 -92.935165 7.9243021 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.79999995 0.80000198 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_15_Concrete_Object_5">
+        <pose>47.053631 -42.333939 0.87600005 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.432173 4.7524223 1.6520004</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_16_Wooden_Object_2">
+        <pose>21.451843 -50.428692 0.29485604 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.86886519 0.62535191 0.58971208</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_17_Wooden_Object_3">
+        <pose>25.916332 -50.393013 0.2948561 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.62535191 0.86886537 0.58971232</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_18_Wooden_Object_4">
+        <pose>27.777279 -50.103924 0.2948561 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.62535191 0.86886537 0.58971232</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_19_Pole_6">
+        <pose>112.97211 72.558762 -1.4395456 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.80000025 0.8000021 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_20_Pole_7">
+        <pose>106.42613 72.558762 2.1775932 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.80000025 0.8000021 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_21_Pole_8">
+        <pose>112.97211 86.490868 7.9243021 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.80000025 0.8000021 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_22_Pole_9">
+        <pose>95.118652 72.558762 7.9243021 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.80000025 0.8000021 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_23_Pole_10">
+        <pose>95.118652 86.490868 2.9649272 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.80000025 0.8000021 15.848604</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_24_Wooden_Object_5">
+        <pose>-5.1980462 -17.764641 0.15625316 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.37348366 1.5522257 0.31250647</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_25_Large_Object_2">
+        <pose>54.996502 -55.476685 1.2953855 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>9.641263 10.474958 2.590771</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_26_Metal_Object_5">
+        <pose>11.235204 -10.143818 0.43069479 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.73128027 1.1396618 0.86138958</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_27_Metal_Object_6">
+        <pose>11.413251 -12.177817 0.43069479 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.73128027 1.1396618 0.86138958</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_28_Wooden_Object_6">
+        <pose>-15.721947 -0.84649068 1.4406424 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.878464 0.20686163 2.7864995</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_29_Wooden_Object_7">
+        <pose>-19.462978 -23.805388 0.2948561 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.62535191 0.86886537 0.58971232</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_30_Road_1">
+        <pose>5.0625525 23.380386 0.080795825 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.5681934 42.241924 0.16159535</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_31_Large_Object_3">
+        <pose>56.33429 28.174051 1.2877471 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.5 4.151742 2.5754948</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_32_Large_Object_4">
+        <pose>229.49382 38.038712 1.9603977 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.8699184 2.0478809 3.7303689</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_33_Large_Object_5">
+        <pose>105.44128 59.532829 1.9603977 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.8699184 2.0478809 3.7303689</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_34_Large_Object_6">
+        <pose>241.73518 59.532829 1.9603977 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.8699184 2.0478809 3.7303689</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_35_Large_Object_7">
+        <pose>41.135971 -32.903805 1.1803765 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.75 2.9014018 2.3607533</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_36_Small_Object_1">
+        <pose>202.93489 35.032452 0.91505021 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.4606131 0.36913419 1.8301004</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_37_Structure_1">
+        <pose>7.8026547 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_38_Large_Object_8">
+        <pose>40.829121 -36.173523 1.1803765 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.75 2.9014018 2.3607533</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_39_Large_Object_9">
+        <pose>41.093494 -41.151794 1.1803765 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.75 2.9014018 2.3607533</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_40_Large_Object_10">
+        <pose>41.093494 -55.887074 1.1803765 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.75 2.9014018 2.3607533</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_41_Large_Object_11">
+        <pose>54.8746 -39.588619 1.2953856 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.7995086 9.7428207 2.5907724</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_42_Large_Object_12">
+        <pose>54.185078 -48.659542 1.1803763 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9847984 3.3043501 2.3607526</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_43_Large_Object_13">
+        <pose>68.371193 -55.910667 1.2953856 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.7995086 9.7428207 2.5907724</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_44_Large_Object_14">
+        <pose>69.203125 -48.689167 1.1803765 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.750001 2.9014018 2.3607533</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_45_Large_Object_15">
+        <pose>69.509972 -45.419453 1.1803765 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.750001 2.9014018 2.3607533</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_46_Large_Object_16">
+        <pose>68.932526 -37.26186 1.1803763 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.3043494 4.984798 2.3607526</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_47_Large_Object_17">
+        <pose>41.58506 -48.001263 1.2953856 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.7995086 9.7428207 2.5907724</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_48_Large_Object_18">
+        <pose>38.454487 -52.80415 1.1439467 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021651 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_49_Large_Object_19">
+        <pose>38.910206 -48.613667 1.0134218 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.2948093 4.1394863 2.3529646</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_50_Large_Object_20">
+        <pose>37.941299 -44.557846 1.1439465 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.88191831 3.9722619 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_51_Large_Object_21">
+        <pose>37.926724 -37.079361 1.1439465 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.53811556 4.0013571 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_52_Large_Object_22">
+        <pose>44.635445 -59.047447 1.1439465 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.8238287 1.5468259 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_53_Large_Object_23">
+        <pose>48.626717 -59.88591 1.1439465 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.0013571 0.5381158 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_54_Large_Object_24">
+        <pose>58.421574 -35.055073 1.1439465 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.0013571 0.5381158 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_55_Large_Object_25">
+        <pose>64.214134 -60.792908 1.1439465 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.0013571 0.5381158 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_56_Large_Object_26">
+        <pose>57.234402 -61.969776 0.43868142 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.7080839 2.4446964 2.7530816</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_57_Small_Object_2">
+        <pose>157.12917 93.041328 0.91505021 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.36913419 1.4606136 1.8301007</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_58_Structure_2">
+        <pose>32.802654 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_59_Structure_3">
+        <pose>57.802654 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_60_Structure_4">
+        <pose>82.802658 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_61_Structure_5">
+        <pose>107.80266 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_62_Structure_6">
+        <pose>132.80266 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_63_Structure_7">
+        <pose>157.80266 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_64_Structure_8">
+        <pose>182.80264 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_65_Structure_9">
+        <pose>207.80264 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_66_Structure_10">
+        <pose>232.80264 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_67_Structure_11">
+        <pose>257.80264 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_68_Structure_12">
+        <pose>282.80264 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_69_Structure_13">
+        <pose>307.80264 48.74432 3.2059405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.39460242 17.638828 7.3421702</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_70_Small_Object_3">
+        <pose>33.046482 16.280018 0.80642068 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.2439275 1.6136546 2.0341485</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_71_Small_Object_4">
+        <pose>42.552342 14.421751 0.48878872 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.0341482 2.0321267 0.97758281</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_72_Small_Object_5">
+        <pose>34.793919 17.589987 0.48878872 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.0341482 2.0321267 0.97758281</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_73_Small_Object_6">
+        <pose>40.391045 2.0366886 0.80642068 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.1850772 2.0550976 2.0341482</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_74_Small_Object_7">
+        <pose>52.96257 1.878089 0.48878872 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.0341482 2.0321267 0.97758281</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_75_Small_Object_8">
+        <pose>53.659546 -16.09923 0.80642068 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.3156061 2.17101 2.0341485</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_76_Small_Object_9">
+        <pose>65.525215 -50.508644 0.80642068 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.3156061 2.17101 2.0341485</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_77_Small_Object_10">
+        <pose>49.63485 -51.158596 0.48878628 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.8211182 1.8184483 0.97758257</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_78_Small_Object_11">
+        <pose>58.905624 -61.649063 0.48878628 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.8211182 1.8184483 0.97758257</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_79_Small_Object_12">
+        <pose>37.524487 -49.432083 0.80642074 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.2159007 1.470225 2.0341482</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_80_Vegetation_1">
+        <pose>63.608215 30.457691 3.205199 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>5.4179068 5.7297082 9.0381022</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_81_Vegetation_2">
+        <pose>67.348038 4.0189199 2.2503285 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.8744288 4.5954375 9.6858435</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_82_Vegetation_3">
+        <pose>80.114052 -65.92276 2.0683839 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.84657 4.6007028 8.5544987</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_83_Vegetation_4">
+        <pose>108.76549 34.719826 3.0738833 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.8543165 4.3447542 7.744566</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_84_Vegetation_5">
+        <pose>134.00632 63.012032 2.8615186 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.4958 4.2579951 7.9465656</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_85_Vegetation_6">
+        <pose>67.731827 72.182831 2.7381868 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.0967813 2.7877789 5.6131115</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_86_Vegetation_7">
+        <pose>44.641117 32.444157 2.0907476 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.5286481 3.0163755 5.4019852</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_87_Vegetation_8">
+        <pose>24.136181 -8.796689 2.3958354 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9180083 4.8454175 8.7976513</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_88_Vegetation_9">
+        <pose>26.954882 -35.54417 1.5859481 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.3472512 4.0934615 7.2635603</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_89_Vegetation_10">
+        <pose>17.301893 -76.801285 2.4431713 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9858313 5.1818547 9.148222</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_90_Vegetation_11">
+        <pose>3.0570018 -15.711191 5.3457837 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>11.893127 11.431075 12.555295</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_91_Vegetation_12">
+        <pose>-33.641834 -6.4006686 1.4369763 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.3828692 3.242017 3.6809068</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_92_Vegetation_13">
+        <pose>-8.2192087 -6.8326421 1.4542282 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.6755099 2.3707907 2.4763241</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_93_Vegetation_14">
+        <pose>-34.638577 0.80601823 1.5746468 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.4593864 2.5677054 2.3900437</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_94_Vegetation_15">
+        <pose>41.752472 -5.5503502 0.87728661 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.8538246 1.9271116 2.1550281</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_95_Vegetation_16">
+        <pose>32.465 -12.642319 0.55232739 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>12.508009 14.360273 2.1785681</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_96_Vegetation_17">
+        <pose>51.680031 13.609925 0.36450869 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.434679 7.7590609 1.7693081</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_97_Vegetation_18">
+        <pose>-45.760891 -87.818703 4.2557526 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9582462 5.2241244 14.416913</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_98_Vegetation_19">
+        <pose>-2.6910491 -113.75002 4.1979399 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.679122 4.882627 14.11969</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_99_Vegetation_20">
+        <pose>39.385063 -136.07877 4.8664637 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.3625302 4.0251236 14.121854</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_100_Vegetation_21">
+        <pose>11.820418 -124.1946 4.714601 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>5.1886416 5.0911913 13.719763</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_101_Vegetation_22">
+        <pose>-8.3554888 -141.42458 4.8415957 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.2950497 5.161799 14.223701</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_102_Vegetation_23">
+        <pose>-17.488682 -116.77685 2.4431713 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9858313 5.1818547 9.148222</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_103_Vegetation_24">
+        <pose>123.42195 -153.77042 2.5262713 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.6005149 4.5888801 6.5285578</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_104_Vegetation_25">
+        <pose>122.34011 -181.09993 5.2226963 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.7295852 5.2464013 14.368907</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_105_Vegetation_26">
+        <pose>190.52596 -191.01692 4.001267 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.6895542 5.5895567 12.630246</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_106_Vegetation_27">
+        <pose>56.899891 -174.30179 4.6517711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.7444363 4.792335 14.654506</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_107_Vegetation_28">
+        <pose>-37.740303 21.103136 6.3494306 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.5932291 4.0901041 16.403095</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_108_Vegetation_29">
+        <pose>10.322386 20.886187 7.5167894 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.1238306 3.742672 15.916283</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_109_Vegetation_30">
+        <pose>-27.210432 -5.5062404 1.3989762 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.8315747 3.0456221 2.8180218</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_110_Vegetation_31">
+        <pose>44.630959 81.481354 3.3704596 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>2.978977 3.8268659 6.7515655</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_111_Vegetation_32">
+        <pose>65.065712 141.12122 6.4956026 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.3307786 5.1133614 19.579382</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_112_Vegetation_33">
+        <pose>50.698956 157.36807 3.2696657 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.1015661 4.6988263 6.854672</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_113_Vegetation_34">
+        <pose>25.481836 173.03641 2.6981149 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.8667319 3.5005088 7.6654906</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_114_Vegetation_35">
+        <pose>-33.592968 128.05809 3.5106766 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.6582439 4.1206336 6.8613048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_115_Figure_1">
+        <pose>-14.793201 16.79187 0.61148781 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.37041798 0.25663599 0.2984761</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_116_Figure_2">
+        <pose>-14.793201 16.784796 0.9438678 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.47804368 0.30274826 0.65887499</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_117_Figure_3">
+        <pose>-14.52571 16.807381 0.73854405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.23789062 0.20874013 0.34805077</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_118_Figure_4">
+        <pose>-15.06419 16.807381 0.73854405 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.23789062 0.20874019 0.3480508</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_119_Figure_5">
+        <pose>-14.541966 16.753479 0.96878475 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.20331177 0.14519307 0.28489405</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_120_Figure_6">
+        <pose>-15.047934 16.753479 0.96878475 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.20331177 0.1451931 0.28489405</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_121_Figure_8">
+        <pose>-14.683814 16.803984 0.16068718 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13375899 0.21727793 0.3229695</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_122_Figure_9">
+        <pose>-14.900617 16.803984 0.16068718 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.13375899 0.21727793 0.3229695</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_123_Figure_10">
+        <pose>-14.687835 16.789774 0.41936645 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.15968606 0.23159537 0.35667083</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_124_Figure_11">
+        <pose>-14.896597 16.789774 0.41936645 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.15968606 0.23159537 0.35667083</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_125_Small_Object_13">
+        <pose>-35.507801 -11.777499 0.18268976 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.75549394 0.55064786 0.36537886</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_126_Small_Object_14">
+        <pose>-28.566855 -11.382097 0.18268976 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.75549394 0.55064786 0.36537886</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_127_Small_Object_15">
+        <pose>-37.239605 -12.122329 0.18268964 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.92960084 0.85462207 0.36537889</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_128_Small_Object_16">
+        <pose>-25.849072 -11.771225 0.18268976 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.83963525 0.67347246 0.36537889</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_129_Small_Object_17">
+        <pose>-34.806469 -19.656052 0.1826888 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.83963525 0.67347235 0.36537889</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_130_Small_Object_18">
+        <pose>-35.776207 -19.415718 0.1826888 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.83963525 0.67347235 0.36537889</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_131_Small_Object_19">
+        <pose>-27.035236 -19.302651 0.1826888 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.87226939 0.72742134 0.36537889</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_132_Large_Object_27">
+        <pose>-43.034107 -25.497124 1.1439437 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_133_Large_Object_28">
+        <pose>-43.034107 -21.497124 1.1439441 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_134_Large_Object_29">
+        <pose>-43.034107 -17.497126 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_135_Large_Object_30">
+        <pose>-43.034107 -13.497129 1.1439449 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_136_Large_Object_31">
+        <pose>-43.034107 -9.4971256 1.1439452 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_137_Large_Object_32">
+        <pose>-43.034107 -5.4971271 1.1439457 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_138_Large_Object_33">
+        <pose>-43.034107 -1.4971267 1.1439461 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_139_Large_Object_34">
+        <pose>-43.034107 2.5028727 1.1439465 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_140_Large_Object_35">
+        <pose>-43.034107 6.5028729 1.1439469 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_141_Large_Object_36">
+        <pose>-43.034107 10.502871 1.1439474 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_142_Large_Object_37">
+        <pose>-43.034107 14.502873 1.143948 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_143_Large_Object_38">
+        <pose>-43.034107 18.502873 1.1439484 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_144_Large_Object_39">
+        <pose>-43.034107 22.502873 1.143949 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_145_Large_Object_40">
+        <pose>10.942064 -27.442013 1.1439449 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_146_Large_Object_41">
+        <pose>6.9420643 -27.442015 1.1439449 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_147_Large_Object_42">
+        <pose>2.9420662 -27.442013 1.1439446 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_148_Large_Object_43">
+        <pose>-1.0579319 -27.442013 1.1439446 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_149_Large_Object_44">
+        <pose>-5.0579333 -27.442013 1.1439445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_150_Large_Object_45">
+        <pose>-9.0579319 -27.442013 1.1439445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_151_Large_Object_46">
+        <pose>-13.057932 -27.442013 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_152_Large_Object_47">
+        <pose>-17.05793 -27.442015 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_153_Large_Object_48">
+        <pose>-21.057926 -27.442013 1.1439443 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_154_Large_Object_49">
+        <pose>-25.057926 -27.442017 1.1439443 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_155_Large_Object_50">
+        <pose>-29.057928 -27.442011 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_156_Large_Object_51">
+        <pose>-33.05793 -27.442011 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_157_Large_Object_52">
+        <pose>-37.057926 -27.442011 1.1439445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_158_Large_Object_53">
+        <pose>-41.057926 -27.442011 1.1439455 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_159_Large_Object_54">
+        <pose>-41.05793 24.494942 1.1439449 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_160_Large_Object_55">
+        <pose>-37.05793 24.494944 1.1439449 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_161_Large_Object_56">
+        <pose>-33.05793 24.494942 1.1439446 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_162_Large_Object_57">
+        <pose>-29.057932 24.494942 1.1439446 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_163_Large_Object_58">
+        <pose>-25.05793 24.494942 1.1439445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_164_Large_Object_59">
+        <pose>-21.057932 24.494942 1.1439445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_165_Large_Object_60">
+        <pose>-17.057932 24.494942 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_166_Large_Object_61">
+        <pose>-13.057935 24.494944 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_167_Large_Object_62">
+        <pose>-9.0579376 24.494942 1.1439443 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_168_Large_Object_63">
+        <pose>-5.0579367 24.494946 1.1439443 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_169_Large_Object_64">
+        <pose>-1.0579348 24.494942 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_170_Large_Object_65">
+        <pose>2.9420643 24.494942 1.1439444 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_171_Large_Object_66">
+        <pose>6.9420643 24.494942 1.1439445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_172_Large_Object_67">
+        <pose>10.942068 24.494942 1.1439455 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4 0.19021647 2.2878931</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_173_Large_Object_68">
+        <pose>12.905566 22.502873 1.1439494 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_174_Large_Object_69">
+        <pose>12.905566 18.502874 1.1439489 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_175_Large_Object_70">
+        <pose>12.905566 14.502873 1.1439482 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_176_Large_Object_71">
+        <pose>12.905566 10.502875 1.1439477 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_177_Large_Object_72">
+        <pose>12.905566 6.5028744 1.1439471 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_178_Large_Object_73">
+        <pose>12.905566 2.5028746 1.1439467 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_179_Large_Object_74">
+        <pose>12.905566 -1.4971253 1.1439461 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_180_Large_Object_75">
+        <pose>12.905566 -5.4971242 1.1439456 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_181_Large_Object_76">
+        <pose>12.905566 -9.4971247 1.143945 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_182_Large_Object_77">
+        <pose>12.905566 -13.497124 1.1439445 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_183_Large_Object_78">
+        <pose>12.905566 -17.497126 1.1439441 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_184_Large_Object_79">
+        <pose>12.905566 -21.497124 1.1439437 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_185_Large_Object_80">
+        <pose>12.905566 -25.497124 1.1439433 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.19021647 4.000001 2.2878938</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_186_Metal_Object_28">
+        <pose>81.785751 -51.660896 0.795039 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9948888 15.719835 0.039999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_187_Metal_Object_29">
+        <pose>81.785751 -51.660896 0.6135546 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9948888 15.719835 0.039999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_188_Metal_Object_30">
+        <pose>81.785751 -51.660896 0.43207026 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9948888 15.719835 0.039999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_189_Metal_Object_31">
+        <pose>81.785751 -51.660896 0.25058588 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.9948888 15.719835 0.039999999</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_190_Large_Object_81">
+        <pose>202.33632 52.867348 1.4345721 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.1505914 2.4678738 2.8849235</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_191_Large_Object_82">
+        <pose>20.110872 -80.474144 0.42195514 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>7.8929515 5.8941355 3.9233024</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_192_Small_Object_21">
+        <pose>36.865315 3.1478682 0.1034449 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.8904432 1.6195992 0.71839017</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_193_Small_Object_22">
+        <pose>53.954136 27.598242 0.16375598 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.80257404 2.062623 0.6043703</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_194_Large_Object_84">
+        <pose>86.233116 -58.808384 0.64511371 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.8437719 1.556262 3.0314326</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_195_Large_Object_85">
+        <pose>101.91097 -29.98295 0.72503781 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>1.565608 3.9623539 2.934895</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_196_Road_2">
+        <pose>96.357056 48.853222 0.025000002 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>420.28308 16.000002 0.050001912</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_197_Sidewalk_1">
+        <pose>57.491493 39.709854 0.099999905 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>105.23554 2.2867301 0.20000029</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_198_Sidewalk_2">
+        <pose>57.491505 57.996586 0.10000017 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>105.23557 2.2867301 0.20000029</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="object_199_Concrete_Object_9">
+        <pose>-17.757198 16.157166 0.35999441 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>3.9503806 1.7142861 0.72000021</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_0_Building_1">
+        <pose>75.024986 -79.410118 0.96497309 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>6.3848863 5.2097635 4.6939359</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_1_Building_2">
+        <pose>95.555679 -22.068924 2.7910106 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>16.109819 13.649099 7.9579811</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_2_Building_3">
+        <pose>2.7406008 -3.0266943 4.0144458 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10.578 12.465705 8.0288906</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_3_Tall_Building_1">
+        <pose>122.90779 -46.355293 9.0949926 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>13.053289 49.925259 18.190809</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_4_Tall_Building_2">
+        <pose>171.75525 126.32962 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.951609 31.559723 43.295048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_5_Tall_Building_3">
+        <pose>165.08252 -38.836514 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>31.559713 14.951609 43.29504</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_6_Tall_Building_4">
+        <pose>155.26248 74.847092 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>31.559713 14.951609 43.29504</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_7_Tall_Building_5">
+        <pose>163.18073 17.718487 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>31.559713 14.951609 43.29504</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_8_Tall_Building_6">
+        <pose>123.99599 9.1219435 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.951609 31.559723 43.295048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_9_Tall_Building_7">
+        <pose>241.77882 17.523317 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.951612 31.559723 43.295048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_10_Tall_Building_8">
+        <pose>145.10547 190.32924 9.0949917 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>49.925247 13.053289 18.190802</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_11_Tall_Building_9">
+        <pose>193.07544 -16.241327 9.0949917 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>49.925247 13.053289 18.190802</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_12_Tall_Building_10">
+        <pose>241.77882 -37.391998 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.951612 31.559723 43.295048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_13_Tall_Building_11">
+        <pose>207.8714 159.70207 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>31.559713 14.951609 43.29504</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_14_Tall_Building_12">
+        <pose>156.44957 161.92865 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>31.559713 14.951609 43.29504</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_15_Building_4">
+        <pose>-17 5.5060997 6.8674231 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>36.900002 15.36926 13.734847</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_16_Building_5">
+        <pose>158.22176 -8.7569723 2.0755162 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>6.5774217 10.989844 4.1510339</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_17_Building_6">
+        <pose>217.7711 -34.172962 2.075516 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10.989842 6.5774202 4.151032</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_18_Building_7">
+        <pose>162.40968 99.476753 2.0755162 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>6.5774202 10.989844 4.1510339</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_19_Building_8">
+        <pose>233.08994 138.52762 2.075516 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10.989842 6.5774202 4.151032</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_20_Building_9">
+        <pose>120.95892 166.38178 2.075516 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10.989842 6.5774202 4.151032</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_21_Building_10">
+        <pose>64.221245 194.59448 2.0755162 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>6.5774202 10.989844 4.1510339</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_22_Building_11">
+        <pose>76.392029 194.59448 2.0755162 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>6.5774202 10.989844 4.1510339</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_23_Building_12">
+        <pose>217.7711 -46.022186 2.075516 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>10.989842 6.5774202 4.151032</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_24_Tall_Building_13">
+        <pose>143.61044 126.32962 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.951609 31.559727 43.295048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_25_Tall_Building_14">
+        <pose>114.31512 126.32962 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.951609 31.559723 43.295048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_26_Tall_Building_15">
+        <pose>231.00851 92.633209 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.951609 31.559723 43.295048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_27_Tall_Building_16">
+        <pose>210.72464 17.523317 21.64711 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.951612 31.559723 43.295048</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_28_Tall_Building_17">
+        <pose>179.237 -68.010429 9.5433836 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>76.348526 15.474733 19.086767</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_29_Tall_Building_18">
+        <pose>88.371468 118.2474 9.5433846 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>15.474733 25.449026 19.086773</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_30_Tall_Building_19">
+        <pose>88.371468 162.99596 9.5433846 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>15.474733 25.449026 19.086773</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_31_Building_13">
+        <pose>88.260597 -52.244354 3.3850005 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>8.44273 14.635627 6.7700038</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_32_Building_14">
+        <pose>57.223991 13.140978 -0.41909912 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>17.709995 18.274616 14.038665</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_33_Tall_Building_20">
+        <pose>39.514629 -13.988411 -3.3489447 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>14.705175 11.186097 16.097765</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_34_Tall_Building_21">
+        <pose>201.6803 104.95256 9.5433874 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>15.474733 76.348541 19.086779</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_35_Building_15">
+        <pose>192.26444 -104.20974 3.0133557 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>13.39697 22.656336 6.0267115</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_36_Building_16">
+        <pose>99.600647 208.21492 3.0133562 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>22.656336 13.396973 6.0267139</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_37_Building_17">
+        <pose>5.7211623 -63.853436 2.0899012 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>5.9122834 5.2012758 4.1840935</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_38_Building_18">
+        <pose>-55.845661 -71.39119 2.0899012 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>5.2012749 5.9122834 4.1840944</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_39_Building_19">
+        <pose>78.406426 -94.355759 3.1703343 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>13.108032 12.277976 6.3406687</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_40_Building_20">
+        <pose>-12.640796 -59.831337 2.5428858 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>6.4397006 5.1154342 5.0937738</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_41_Building_21">
+        <pose>56.754677 90.716408 3.5104539 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>15.84571 25.000004 7.0209117</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_42_Building_22">
+        <pose>-64.966492 -106.56543 2.8012741 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>6.0835547 6.8608742 5.6025491</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_43_Building_23">
+        <pose>92.515953 -122.00644 2.8012741 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>4.879415 6.0616884 5.6025481</size>
+          </box>
+        </geometry>
+      </collision>
+      <collision name="building_44_Building_24">
+        <pose>105.56529 43.886337 1.4640031 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>9.2335253 2.7386172 3.0127039</size>
+          </box>
+        </geometry>
+      </collision>
+    </link>
+  </model>
+</sdf>

@@ -4,8 +4,11 @@ project(robonika_gazebo)
 find_package(ament_cmake REQUIRED)
 
 install(
-  DIRECTORY config launch worlds
+  DIRECTORY config launch worlds models
   DESTINATION share/${PROJECT_NAME}
 )
+
+install(PROGRAMS scripts/tank_teleop.py scripts/tank_command_guard.py
+  DESTINATION lib/${PROJECT_NAME})
 
 ament_package()

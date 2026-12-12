@@ -1,7 +1,8 @@
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import Command, IfElseSubstitution, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -15,6 +16,18 @@ def generate_launch_description():
         ),
         description="Full path to Gazebo SDF world file",
     )
+    spawn_robot_arg = DeclareLaunchArgument(
+        "spawn_robot",
+        default_value="true",
+        description="Spawn the default Robonika model; disable to inspect the world only",
+    )
+    spawn_robot = LaunchConfiguration("spawn_robot")
+    headless_arg = DeclareLaunchArgument(
+        "headless",
+        default_value="false",
+        description="Run the Gazebo server without its GUI",
+    )
+    server_mode = IfElseSubstitution(LaunchConfiguration("headless"), if_value="-s ")
 
     urdf_path = PathJoinSubstitution(
         [FindPackageShare("robonika_description"), "urdf", "robot.urdf.xacro"]
@@ -29,6 +42,7 @@ def generate_launch_description():
         package="robot_state_publisher",
         executable="robot_state_publisher",
         output="screen",
+        condition=IfCondition(spawn_robot),
         parameters=[
             {
                 "robot_description": robot_description,
@@ -44,7 +58,7 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            "gz_args": ["-r ", LaunchConfiguration("world")],
+            "gz_args": ["-r ", server_mode, '"', LaunchConfiguration("world"), '"'],
             "on_exit_shutdown": "true",
         }.items(),
     )
@@ -61,6 +75,13 @@ def generate_launch_description():
             "0.05",
         ],
         output="screen",
+        condition=IfCondition(spawn_robot),
+    )
+
+    tank_command_guard = Node(
+        package="robonika_gazebo",
+        executable="tank_command_guard.py",
+        output="screen",
     )
 
     ros_gz_bridge = Node(
@@ -73,9 +94,12 @@ def generate_launch_description():
     return LaunchDescription(
         [
             world_arg,
+            spawn_robot_arg,
+            headless_arg,
             robot_state_publisher,
             gazebo,
             spawn_entity,
             ros_gz_bridge,
+            tank_command_guard,
         ]
     )
