@@ -104,6 +104,7 @@ def generate_launch_description():
                 "lidar_navigation": LaunchConfiguration("enable_avoidance"),
                 "gps_navigation": LaunchConfiguration("enable_gps_nav"),
                 "use_fused_odom": LaunchConfiguration("use_fused_odom"),
+                "world_file": LaunchConfiguration("world"),
             },
         ],
         condition=IfCondition(LaunchConfiguration("direct_motors")),

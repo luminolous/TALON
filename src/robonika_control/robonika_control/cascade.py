@@ -16,6 +16,11 @@ class State:
     def valid(self):
         return all(map(math.isfinite, self.position + self.velocity + self.angles + self.rates))
 
+    @property
+    def yaw_rate(self):
+        roll, pitch, _ = self.angles
+        return (self.rates[1]*math.sin(roll) + self.rates[2]*math.cos(roll)) / max(1e-6, math.cos(pitch))
+
 
 def quaternion_state(q, velocity):
     """Convert normalized base_link orientation and body velocity to RPY and ENU."""

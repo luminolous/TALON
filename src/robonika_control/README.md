@@ -2,6 +2,8 @@
 
 Package ini mengendalikan `standard_vtol` dalam simulasi Gazebo Harmonic dengan ROS 2 Jazzy. Mode multicopter memakai empat rotor vertikal. Motor pendorong kelima tetap diam. Transisi ke penerbangan sayap tetap dan penggunaan pada perangkat fisik berada di luar cakupan pengujian.
 
+Versi 0.2 menambahkan pengereman sebelum hover, koreksi estimasi GPS–IMU serta pendaratan ketika data utama terputus dan cadangan masih valid. Lihat [grafik, hasil pengukuran, dan batas pengujian](docs/hasil-v02.md).
+
 ## Demo dari Windows
 
 Buka PowerShell di root repo `robonika`. Perintah ini memakai Ubuntu 24.04 di WSL, ROS 2 Jazzy, Gazebo, `rsync` dan dependensi build project yang sudah terpasang.
@@ -11,6 +13,12 @@ wsl.exe -d Ubuntu-24.04 --exec bash tools/run_pid_wsl.sh use_rviz:=false
 ```
 
 Skrip menyalin `src/` ke cache Linux terpisah berdasarkan lokasi repo, membangun keempat package lalu membuka Gazebo dengan navigasi LiDAR. Edit file di repo asli, lalu jalankan ulang skrip untuk menyinkronkan perubahan. Lokasi build dicetak saat skrip mulai. Gunakan satu sesi simulasi per ROS domain. Hentikan dengan Ctrl+C.
+
+Untuk pengujian otomatis di arena datar, jalankan perintah berikut dari PowerShell. Skrip menjalankan tes Python dan tujuh sesi Gazebo tanpa GUI, lalu mencetak lokasi rekaman CSV dan log. Skrip berhenti jika sebuah tes gagal.
+
+```powershell
+wsl.exe -d Ubuntu-24.04 --exec bash tools/run_pid_wsl.sh --check-control
+```
 
 ## Pilihan mode di Ubuntu
 
@@ -62,7 +70,7 @@ Setelah perintah berakhir, drone mengerem dan menahan posisi. Periksa urutan `LA
 
 1. [Launch utama](../robonika_bringup/launch/sim.launch.py) menolak kombinasi GPS waypoint dan penghindaran LiDAR yang keduanya menulis ke `/cmd_vel`. GPS–IMU fusion boleh tetap aktif untuk estimasi. Jika ada lebih dari satu penerbit `/cmd_vel` saat terbang, node mengabaikan perintah tersebut dan menahan posisi.
 2. [Launch Gazebo](../robonika_gazebo/launch/gazebo.launch.py) memasang konfigurasi motor dari `feat/direct-motors` saat model dibuat. File SDF asli tetap utuh. Mode PID menghilangkan plugin `MulticopterVelocityControl` dari model yang dijalankan. Jalankan melalui `sim.launch.py` agar node PID ikut aktif.
-3. [Flight](robonika_control/flight.py) mengatur mode, menyimpan titik hover, serta mengubah target gerak horizontal yang relatif terhadap arah hadap menjadi target kecepatan dunia. Navigasi sudah mengatur ketinggian dengan `linear.z`, jadi controller mengikuti perintah vertikal itu. Saat kecepatan kembali nol, posisi terakhir menjadi referensi.
+3. [Flight](robonika_control/flight.py) mengubah perintah maju dan kiri ke koordinat dunia. Navigasi tetap mengatur kecepatan vertikal melalui `linear.z`. Saat perintah berhenti, controller meminta kecepatan nol terlebih dahulu. Titik tahan horizontal, tinggi, dan arah hadap dikunci secara terpisah setelah laju turun ke 0,045 m/s atau 0,04 rad/s. Batas 1,5 detik mencegah drone terus bergeser jika ada gangguan yang menetap.
 4. [Cascade](robonika_control/cascade.py) membandingkan kecepatan target dan terukur. PID kecepatan memberi target percepatan, yang diubah menjadi gaya angkat serta target roll dan pitch. Pengendali proporsional orientasi memberi target laju rotasi. PID laju rotasi membandingkannya dengan giroskop IMU untuk menghasilkan momen koreksi.
 5. [MotorAllocator](robonika_control/motor_allocator.py) membaca massa, titik berat, posisi rotor, arah putaran, dan konstanta motor dari SDF. Saat batas motor tercapai, alokasi mempertahankan gaya angkat dan mengecilkan koreksi momen secara seragam. Tiap kanal menggunakan `actuator_msgs/msg/Actuators.velocity[0]` dalam rad/s.
 6. [PID](robonika_control/pid.py) memakai turunan pengukuran dengan filter dan membatasi akumulasi integral saat saturasi. [Parameter YAML](config/controller.yaml) dibaca saat node dimulai. Ubah konfigurasi lalu jalankan ulang simulasi untuk menguji parameter lain.
@@ -75,15 +83,29 @@ Setelah perintah berakhir, drone mengerem dan menahan posisi. Periksa urutan `LA
 | `/drone_enable` | Nilai true mengizinkan perintah naik. Nilai false saat terbang meminta pendaratan |
 | `/odom`, `/imu` | Posisi, orientasi, kecepatan, dan laju rotasi untuk umpan balik |
 | `/controller/takeoff`, `/controller/land` | Layanan `std_srvs/srv/Trigger` untuk lepas landas manual dan mendarat |
-| `/controller/status` | DISARMED, READY, TAKEOFF, HOVER, MANUAL, AUTONOMOUS, LANDING, atau FAULT |
+| `/controller/status` | DISARMED, READY, TAKEOFF, BRAKING, HOVER, MANUAL, AUTONOMOUS, LANDING, atau FAULT |
 | `/controller/setpoint`, `/controller/error` | Kecepatan referensi dan selisih referensi terhadap pengukuran di kerangka dunia, beserta laju yaw |
 | `/controller/diagnostics` | Kesiapan data, konflik perintah, saturasi, atau penyebab fault |
 
-Secara default, controller menerima kecepatan lokal badan dari `/odom` dan mengubahnya ke kerangka dunia. Opsi `use_fused_odom:=true` memilih estimasi `/gps_imu/odom` yang dihitung dalam koordinat ENU oleh node fusion repo ini. Aktifkan `enable_gps_imu` dan gunakan world dengan GPS jika memilih opsi ini. Estimasi fusion bergantung pada sensor dan titik awalnya. Angka uji hover di bawah memakai `/odom`.
+Secara default, controller menerima kecepatan lokal badan dari `/odom` dan mengubahnya ke kerangka dunia. Opsi `use_fused_odom:=true` memilih estimasi `/gps_imu/odom` dalam koordinat ENU. Aktifkan `enable_gps_imu` dan gunakan world dengan GPS jika memilih opsi ini. Dalam [node fusion](../robonika_bringup/scripts/gps_imu_fusion.py), `vel_damping` kini menyatakan fraksi kecepatan yang dipertahankan dalam satu detik. Faktor yang diterapkan pada satu sampel adalah `vel_damping ** dt`. Stempel waktu estimasi mengikuti masukan tertua di antara GPS dan IMU.
 
-**Perilaku saat data hilang.** Perintah yang berumur lebih dari 0,5 detik simulasi memicu hover saat mengikuti kecepatan. Saat data IMU atau odometri kedaluwarsa lebih dari 0,3 detik dalam penerbangan, waktu mundur, data tidak valid, atau kemiringan berlebihan, mode FAULT mengunci keluaran motor di nol hingga simulasi dimulai ulang. Drone virtual dapat jatuh saat FAULT. Jeda waktu simulasi tidak menambah integral PID. Setelah mendarat, sinyal aktif berkala dari navigator tidak dapat langsung menerbangkan drone lagi.
+### Jika perintah atau sensor terputus
 
-## Hasil uji Gazebo
+[Feedback](robonika_control/feedback.py) memeriksa usia pesan berdasarkan waktu simulasi. Saat di tanah, controller mengukur selisih titik awal kedua sumber posisi agar ketinggian tetap konsisten ketika berganti sumber. Keduanya diasumsikan memakai sumbu ENU sejajar di arena datar.
+
+| Kondisi | Tindakan |
+|---|---|
+| Perintah gerak terakhir berumur lebih dari 0,50 detik | Mengerem lalu menahan posisi. Jika sudah diam, langsung hover |
+| IMU tertunda lebih dari 0,04 detik | Selama data masih valid, gunakan sikap dan laju rotasi dari `/odom` bila lebih baru. Kembali ke IMU saat pulih |
+| IMU melewati 0,30 detik atau laju rotasi tidak valid | Mendarat memakai data simulasi `/odom` jika tersedia dan valid |
+| Sumber posisi utama kedaluwarsa atau rusak | Mendarat memakai sumber alternatif yang valid dan telah dikalibrasi di tanah. Estimasi GPS–IMU memerlukan IMU yang berfungsi |
+| Data untuk mendarat tidak tersedia, kontrol melewati batas waktu, jam mundur, atau kemiringan berlebihan | Masuk `FAULT` dan kunci motor di nol. Jika sedang terbang, minta Gazebo menjeda world sebelum menerbitkan nilai nol |
+
+Pendaratan yang sudah dimulai tetap berjalan meskipun sensor pulih. Sinyal aktif berkala dari navigator tidak dapat langsung menerbangkan drone lagi. Saat `FAULT`, periksa `/controller/diagnostics` dan mulai ulang simulasi. Jeda otomatis menggunakan layanan `/world/<nama>/control` dari world yang diberikan ke launch. Jika layanan tidak merespons atau simulasi dilanjutkan dalam kondisi `FAULT`, drone virtual bisa jatuh.
+
+## Hasil versi awal sebagai pembanding
+
+Data di bagian ini berasal dari commit `ff4819a`. Untuk versi 0.2 gunakan [laporan terbaru](docs/hasil-v02.md).
 
 ![Perbandingan respons pada empat tahap pengujian](docs/control.png)
 

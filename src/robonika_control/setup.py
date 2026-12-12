@@ -4,7 +4,7 @@ package = "robonika_control"
 
 setup(
     name=package,
-    version="0.1.0",
+    version="0.2.0",
     packages=[package],
     data_files=[
         ("share/ament_index/resource_index/packages", ["resource/" + package]),
@@ -12,7 +12,7 @@ setup(
         ("share/" + package + "/config", ["config/controller.yaml"]),
         ("share/" + package + "/tools", [
             "tools/flight_test.py", "tools/check_cycles.py", "tools/check_navigation.py",
-            "tools/compare.py",
+            "tools/compare.py", "tools/stress_test.py", "tools/stress_report.py",
         ]),
     ],
     install_requires=["setuptools"],

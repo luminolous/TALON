@@ -17,6 +17,7 @@ class Flight:
         self.tracking_mode = "AUTONOMOUS" if autonomous else "MANUAL"
         self.mode = "DISARMED"
         self.reason = ""
+        self.interrupted = False
         self.enabled = False
         self.locked = False
         self.last_command = -math.inf
@@ -26,12 +27,16 @@ class Flight:
         self.touchdown = 0.0
         self.settled = 0.0
         self.xy = self.height = self.heading = None
+        self.xy_brake = self.z_brake = self.yaw_brake = 0.0
 
     @property
     def airborne(self):
-        return self.mode in {"TAKEOFF", "HOVER", "MANUAL", "AUTONOMOUS", "LANDING"}
+        return self.mode in {"TAKEOFF", "HOVER", "BRAKING", "MANUAL", "AUTONOMOUS", "LANDING"}
 
     def fault(self, reason):
+        if self.mode == "FAULT":
+            return STOPPED
+        self.interrupted = self.airborne
         self.mode, self.reason = "FAULT", reason
         self.reference = ZERO
         self.cascade.reset()
@@ -50,18 +55,20 @@ class Flight:
         self.enabled = value
 
     def receive(self, command, now):
-        if not all(map(math.isfinite, command)):
+        if self.mode in ("LANDING", "FAULT"):
+            return
+        if not math.isfinite(now) or not all(map(math.isfinite, command)):
             self.fault("Non-finite velocity command")
             return
-        if self.mode not in ("LANDING", "FAULT"):
-            self.command = command
-            self.last_command = now
+        self.command = command
+        self.last_command = now
 
     def _start(self, state):
         self.cascade.reset()
         self.xy = state.position[:2]
         self.height = state.position[2]
         self.heading = state.angles[2]
+        self.xy_brake = self.z_brake = self.yaw_brake = 0.0
         self.enabled = True
         self.locked = False
 
@@ -80,6 +87,7 @@ class Flight:
         if self.mode != "LANDING":
             self.mode = "LANDING"
             self.xy = self.heading = None
+            self.xy_brake = self.yaw_brake = 0.0
             self.touchdown = 0.0
         return True
 
@@ -93,6 +101,7 @@ class Flight:
         cmd = self.command if 0 <= now - self.last_command <= self.cfg.command_timeout else ZERO
         if not self.airborne:
             # Initial spawn is above the floor. Wait for the vehicle to settle.
+            grounded = self.ground is not None
             if abs(state.velocity[2]) < 0.05:
                 self.settled += dt
                 if self.settled >= 0.15:
@@ -100,7 +109,9 @@ class Flight:
             else:
                 self.settled = 0
                 self.ground = None
-            if not self.enabled or self.locked or self.ground is None:
+            # Give feedback one settled frame to align any backup odometry
+            # before an already active climb command can start the flight.
+            if not grounded or not self.enabled or self.locked or self.ground is None:
                 return STOPPED
             self.mode = "READY"
             if cmd[2] <= 0:
@@ -128,35 +139,50 @@ class Flight:
         else:
             self.mode = self.tracking_mode if any(cmd) else "HOVER"
 
-        self.reference = self._setpoint(state, cmd)
+        self.reference = self._setpoint(state, cmd, dt)
+        if self.mode == "HOVER" and None in (self.xy, self.height, self.heading):
+            self.mode = "BRAKING"
         return self.cascade.step(state, self.reference, dt)
 
-    def _setpoint(self, state, command):
-        # Capture horizontal position, height and heading separately on release.
+    def _setpoint(self, state, command, dt):
+        # Slow down first. Capturing at release pulls a moving vehicle backwards.
+        # Each axis has its own deadline so persistent drift cannot disable hold.
         forward, left, vz, wz = command
         x, y, z = state.position
         yaw = state.angles[2]
         forward, left = limit_xy(forward, left, self.cfg.max_horizontal_speed)
         if forward or left:
             self.xy = None
+            self.xy_brake = 0.0
             c, s = math.cos(yaw), math.sin(yaw)
             vx, vy = forward*c - left*s, forward*s + left*c
         else:
+            vx = vy = 0.0
             if self.xy is None:
-                self.xy = x, y
-            vx = (self.xy[0] - x) * self.cfg.position_gain
-            vy = (self.xy[1] - y) * self.cfg.position_gain
+                self.xy_brake += dt
+                if (math.hypot(*state.velocity[:2]) <= self.cfg.capture_speed
+                        or self.xy_brake >= self.cfg.brake_timeout):
+                    self.xy = x, y
+            if self.xy is not None:
+                vx = (self.xy[0] - x) * self.cfg.position_gain
+                vy = (self.xy[1] - y) * self.cfg.position_gain
         if vz:
             self.height = None
-        else:
-            if self.height is None:
+            self.z_brake = 0.0
+        elif self.height is None:
+            self.z_brake += dt
+            if abs(state.velocity[2]) <= self.cfg.capture_speed or self.z_brake >= self.cfg.brake_timeout:
                 self.height = z
+        else:
             vz = (self.height - z) * self.cfg.height_gain
         if wz:
             self.heading = None
-        else:
-            if self.heading is None:
+            self.yaw_brake = 0.0
+        elif self.heading is None:
+            self.yaw_brake += dt
+            if abs(state.yaw_rate) <= self.cfg.capture_yaw_rate or self.yaw_brake >= self.cfg.brake_timeout:
                 self.heading = yaw
+        else:
             wz = self.cfg.yaw_gain * math.remainder(self.heading - yaw, math.tau)
         return (*limit_xy(vx, vy, self.cfg.max_horizontal_speed),
                 clamp(vz, self.cfg.max_vertical_speed), clamp(wz, self.cfg.max_yaw_rate))

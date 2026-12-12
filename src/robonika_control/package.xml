@@ -1,13 +1,15 @@
 <?xml version="1.0"?>
 <package format="3">
   <name>robonika_control</name>
-  <version>0.1.0</version>
+  <version>0.2.0</version>
   <description>Cascaded multicopter controller for the Robonika Gazebo simulation.</description>
   <maintainer email="user@example.com">arkananta</maintainer>
   <license>MIT</license>
   <exec_depend>actuator_msgs</exec_depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>gz_msgs_vendor</exec_depend>
+  <exec_depend>gz_transport_vendor</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>rclpy</exec_depend>

@@ -32,6 +32,10 @@ Tanpa opsi itu, Gazebo memakai controller bawaannya. Pilih satu sumber perintah 
 Untuk GPS, tambahkan `enable_avoidance:=false enable_gps_nav:=true`. Untuk lepas landas
 dan mendarat manual, ikuti [panduan controller](src/robonika_control/README.md).
 
+Untuk menguji pengereman, gangguan samping dan kehilangan sensor tanpa GUI, jalankan
+`wsl.exe -d Ubuntu-24.04 --exec bash tools/run_pid_wsl.sh --check-control`.
+Lihat [hasil pengukuran dan batas pengujian versi 0.2](src/robonika_control/docs/hasil-v02.md).
+
 ## Sistem LiDAR 3D (Lokalisasi & Obstacle Avoidance)
 
 Model `standard_vtol` telah dimodifikasi untuk simulasi ROS 2 + Gazebo Sim:
