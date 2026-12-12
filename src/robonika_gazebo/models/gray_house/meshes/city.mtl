@@ -1,0 +1,102 @@
+newmtl material_0
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+map_Kd sibir_dom_5et3_ef4393ab_2800000.jpeg
+
+newmtl material_1
+Ka 0 0 0
+Kd 0 0 0
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_2
+Ka 0.58556789 0.58556789 0.58556789
+Kd 0.58556789 0.58556789 0.58556789
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_3
+Ka 0.49753285 0.47561026 0.46182448
+Kd 0.49753285 0.47561026 0.46182448
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_4
+Ka 0.45711315 0.38345805 0.34586889
+Kd 0.45711315 0.38345805 0.34586889
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_5
+Ka 0.58902103 0.51423162 0.4376297
+Kd 0.58902103 0.51423162 0.4376297
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_6
+Ka 0.40066278 0.34586889 0.31777948
+Kd 0.40066278 0.34586889 0.31777948
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_7
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+map_Kd Asphalt_04_d23d1bfe_2800000.jpg
+
+newmtl material_8
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+map_Kd 01_-_Default_baseColor_eef6b473_2800000.jpeg
+
+newmtl material_9
+Ka 1 1 1
+Kd 1 1 1
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+map_Kd a320_tualet_d2cdad18_2800000.jpeg
+
+newmtl material_10
+Ka 0.87003416 0.87003416 0.87003416
+Kd 0.87003416 0.87003416 0.87003416
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_11
+Ka 0.44750363 0.48452914 0.41700295
+Kd 0.44750363 0.48452914 0.41700295
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_12
+Ka 0.84468311 0.82499254 0.8000555
+Kd 0.84468311 0.82499254 0.8000555
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+
+newmtl material_13
+Ka 0.61576188 0.58556789 0.53418613
+Kd 0.61576188 0.58556789 0.53418613
+Ks 0.015 0.015 0.015
+Ns 8
+illum 2
+

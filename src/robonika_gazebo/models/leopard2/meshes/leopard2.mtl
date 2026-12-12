@@ -1,0 +1,37 @@
+
+newmtl TankBodyMaterial
+Kd 1 1 1
+Ka 0 0 0
+Ks 0.8 0.8 0.8
+Ke 0 0 0
+Tf 0 0 0
+d 1
+Ns 25
+illum 2
+map_Kd ../textures/TankBodyDiffuseMap.png
+map_bump ../textures/TankBodyNormalMap.png
+
+newmtl RightTrackMaterial
+Kd 1 1 1
+Ka 0 0 0
+Ks 0.01 0.01 0.01
+Ke 0 0 0
+Tf 0 0 0
+d 1
+Ns 3.14256239
+illum 2
+map_Kd ../textures/TankTrackDiffuseMap.png
+map_bump ../textures/TankTrackNormalMap.png
+
+newmtl LeftTrackMaterial
+Kd 1 1 1
+Ka 0 0 0
+Ks 0.01 0.01 0.01
+Ke 0 0 0
+Tf 0 0 0
+d 1
+Ns 3.14256239
+illum 2
+map_Kd ../textures/TankTrackDiffuseMap.png
+map_bump ../textures/TankTrackNormalMap.png
+

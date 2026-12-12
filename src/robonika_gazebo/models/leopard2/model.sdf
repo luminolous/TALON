@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="leopard2">
+    <link name="chassis">
+      <pose>0 0 1.10 0 0 0</pose>
+      <inertial>
+        <mass>18000</mass>
+        <inertia>
+          <ixx>12700</ixx><ixy>0</ixy><ixz>0</ixz>
+          <iyy>52400</iyy><iyz>0</iyz><izz>64500</izz>
+        </inertia>
+      </inertial>
+      <visual name="leopard2_visual">
+        <pose>0 0 -1.02 1.57079632679 0 1.57079632679</pose>
+        <geometry>
+          <mesh>
+            <uri>model://leopard2/meshes/leopard2.obj</uri>
+            <scale>0.01 0.01 0.01</scale>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="armored_hull">
+        <geometry><box><size>5.7 2.7 1.2</size></box></geometry>
+        <surface><friction><ode><mu>1.2</mu><mu2>1.2</mu2></ode></friction></surface>
+      </collision>
+    </link>
+
+    <link name="left_front_wheel">
+      <pose relative_to="chassis">2.55 1.42 -0.58 0 0 0</pose>
+      <inertial><mass>500</mass><inertia><ixx>41.3</ixx><ixy>0</ixy><ixz>0</ixz><iyy>67.6</iyy><iyz>0</iyz><izz>41.3</izz></inertia></inertial>
+      <collision name="wheel"><pose>0 0 0 1.57079632679 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.42</length></cylinder></geometry><surface><friction><ode><mu>1.5</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction></surface></collision>
+    </link>
+    <link name="left_mid_front_wheel">
+      <pose relative_to="chassis">0.85 1.42 -0.58 0 0 0</pose>
+      <inertial><mass>500</mass><inertia><ixx>41.3</ixx><ixy>0</ixy><ixz>0</ixz><iyy>67.6</iyy><iyz>0</iyz><izz>41.3</izz></inertia></inertial>
+      <collision name="wheel"><pose>0 0 0 1.57079632679 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.42</length></cylinder></geometry><surface><friction><ode><mu>1.5</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction></surface></collision>
+    </link>
+    <link name="left_mid_rear_wheel">
+      <pose relative_to="chassis">-0.85 1.42 -0.58 0 0 0</pose>
+      <inertial><mass>500</mass><inertia><ixx>41.3</ixx><ixy>0</ixy><ixz>0</ixz><iyy>67.6</iyy><iyz>0</iyz><izz>41.3</izz></inertia></inertial>
+      <collision name="wheel"><pose>0 0 0 1.57079632679 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.42</length></cylinder></geometry><surface><friction><ode><mu>1.5</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction></surface></collision>
+    </link>
+    <link name="left_rear_wheel">
+      <pose relative_to="chassis">-2.55 1.42 -0.58 0 0 0</pose>
+      <inertial><mass>500</mass><inertia><ixx>41.3</ixx><ixy>0</ixy><ixz>0</ixz><iyy>67.6</iyy><iyz>0</iyz><izz>41.3</izz></inertia></inertial>
+      <collision name="wheel"><pose>0 0 0 1.57079632679 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.42</length></cylinder></geometry><surface><friction><ode><mu>1.5</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction></surface></collision>
+    </link>
+    <link name="right_front_wheel">
+      <pose relative_to="chassis">2.55 -1.42 -0.58 0 0 0</pose>
+      <inertial><mass>500</mass><inertia><ixx>41.3</ixx><ixy>0</ixy><ixz>0</ixz><iyy>67.6</iyy><iyz>0</iyz><izz>41.3</izz></inertia></inertial>
+      <collision name="wheel"><pose>0 0 0 1.57079632679 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.42</length></cylinder></geometry><surface><friction><ode><mu>1.5</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction></surface></collision>
+    </link>
+    <link name="right_mid_front_wheel">
+      <pose relative_to="chassis">0.85 -1.42 -0.58 0 0 0</pose>
+      <inertial><mass>500</mass><inertia><ixx>41.3</ixx><ixy>0</ixy><ixz>0</ixz><iyy>67.6</iyy><iyz>0</iyz><izz>41.3</izz></inertia></inertial>
+      <collision name="wheel"><pose>0 0 0 1.57079632679 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.42</length></cylinder></geometry><surface><friction><ode><mu>1.5</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction></surface></collision>
+    </link>
+    <link name="right_mid_rear_wheel">
+      <pose relative_to="chassis">-0.85 -1.42 -0.58 0 0 0</pose>
+      <inertial><mass>500</mass><inertia><ixx>41.3</ixx><ixy>0</ixy><ixz>0</ixz><iyy>67.6</iyy><iyz>0</iyz><izz>41.3</izz></inertia></inertial>
+      <collision name="wheel"><pose>0 0 0 1.57079632679 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.42</length></cylinder></geometry><surface><friction><ode><mu>1.5</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction></surface></collision>
+    </link>
+    <link name="right_rear_wheel">
+      <pose relative_to="chassis">-2.55 -1.42 -0.58 0 0 0</pose>
+      <inertial><mass>500</mass><inertia><ixx>41.3</ixx><ixy>0</ixy><ixz>0</ixz><iyy>67.6</iyy><iyz>0</iyz><izz>41.3</izz></inertia></inertial>
+      <collision name="wheel"><pose>0 0 0 1.57079632679 0 0</pose><geometry><cylinder><radius>0.52</radius><length>0.42</length></cylinder></geometry><surface><friction><ode><mu>1.5</mu><mu2>0.15</mu2><fdir1>1 0 0</fdir1></ode></friction></surface></collision>
+    </link>
+
+    <joint name="left_front_wheel_joint" type="revolute"><parent>chassis</parent><child>left_front_wheel</child><axis><xyz>0 1 0</xyz><limit><lower>-1.0e16</lower><upper>1.0e16</upper></limit></axis></joint>
+    <joint name="left_mid_front_wheel_joint" type="revolute"><parent>chassis</parent><child>left_mid_front_wheel</child><axis><xyz>0 1 0</xyz><limit><lower>-1.0e16</lower><upper>1.0e16</upper></limit></axis></joint>
+    <joint name="left_mid_rear_wheel_joint" type="revolute"><parent>chassis</parent><child>left_mid_rear_wheel</child><axis><xyz>0 1 0</xyz><limit><lower>-1.0e16</lower><upper>1.0e16</upper></limit></axis></joint>
+    <joint name="left_rear_wheel_joint" type="revolute"><parent>chassis</parent><child>left_rear_wheel</child><axis><xyz>0 1 0</xyz><limit><lower>-1.0e16</lower><upper>1.0e16</upper></limit></axis></joint>
+    <joint name="right_front_wheel_joint" type="revolute"><parent>chassis</parent><child>right_front_wheel</child><axis><xyz>0 1 0</xyz><limit><lower>-1.0e16</lower><upper>1.0e16</upper></limit></axis></joint>
+    <joint name="right_mid_front_wheel_joint" type="revolute"><parent>chassis</parent><child>right_mid_front_wheel</child><axis><xyz>0 1 0</xyz><limit><lower>-1.0e16</lower><upper>1.0e16</upper></limit></axis></joint>
+    <joint name="right_mid_rear_wheel_joint" type="revolute"><parent>chassis</parent><child>right_mid_rear_wheel</child><axis><xyz>0 1 0</xyz><limit><lower>-1.0e16</lower><upper>1.0e16</upper></limit></axis></joint>
+    <joint name="right_rear_wheel_joint" type="revolute"><parent>chassis</parent><child>right_rear_wheel</child><axis><xyz>0 1 0</xyz><limit><lower>-1.0e16</lower><upper>1.0e16</upper></limit></axis></joint>
+
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_front_wheel_joint</left_joint>
+      <left_joint>left_mid_front_wheel_joint</left_joint>
+      <left_joint>left_mid_rear_wheel_joint</left_joint>
+      <left_joint>left_rear_wheel_joint</left_joint>
+      <right_joint>right_front_wheel_joint</right_joint>
+      <right_joint>right_mid_front_wheel_joint</right_joint>
+      <right_joint>right_mid_rear_wheel_joint</right_joint>
+      <right_joint>right_rear_wheel_joint</right_joint>
+      <wheel_separation>2.84</wheel_separation>
+      <wheel_radius>0.52</wheel_radius>
+      <topic>/tank/cmd_vel</topic>
+      <odom_topic>/tank/odom</odom_topic>
+      <odom_publish_frequency>30</odom_publish_frequency>
+      <frame_id>tank/odom</frame_id>
+      <child_frame_id>tank/chassis</child_frame_id>
+      <max_linear_acceleration>6</max_linear_acceleration>
+      <min_linear_acceleration>-6</min_linear_acceleration>
+      <max_angular_acceleration>6</max_angular_acceleration>
+      <min_angular_acceleration>-6</min_angular_acceleration>
+      <max_linear_velocity>3</max_linear_velocity>
+      <min_linear_velocity>-3</min_linear_velocity>
+      <max_angular_velocity>0.8</max_angular_velocity>
+      <min_angular_velocity>-0.8</min_angular_velocity>
+    </plugin>
+  </model>
+</sdf>

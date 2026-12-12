@@ -6,10 +6,10 @@ from launch.actions import (
 )
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import Command, IfElseSubstitution, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
-from launch_ros.substitutions import FindPackageShare
+from launch_ros.substitutions import FindPackagePrefix, FindPackageShare
 
 
 def generate_launch_description():
@@ -20,11 +20,18 @@ def generate_launch_description():
         ),
         description="Full path to Gazebo SDF world file",
     )
+    spawn_robot_arg = DeclareLaunchArgument(
+        "spawn_robot",
+        default_value="true",
+        description="Spawn the default Robonika model; disable to inspect the world only",
+    )
+    spawn_robot = LaunchConfiguration("spawn_robot")
     headless_arg = DeclareLaunchArgument(
         "headless",
         default_value="false",
-        description="Run Gazebo Sim server only (headless) if true",
+        description="Run the Gazebo server without its GUI",
     )
+    server_mode = IfElseSubstitution(LaunchConfiguration("headless"), if_value="-s ")
 
     model_path = PathJoinSubstitution(
         [FindPackageShare("robonika_description"), "models"]
@@ -38,6 +45,10 @@ def generate_launch_description():
     bridge_config = PathJoinSubstitution(
         [FindPackageShare("robonika_gazebo"), "config", "ros_gz_bridge.yaml"]
     )
+    tank_keyboard_plugin_path = AppendEnvironmentVariable(
+        name="GZ_GUI_PLUGIN_PATH",
+        value=PathJoinSubstitution([FindPackagePrefix("robonika_gazebo"), "lib"]),
+    )
 
     robot_description = ParameterValue(Command(["xacro ", urdf_path]), value_type=str)
 
@@ -45,6 +56,7 @@ def generate_launch_description():
         package="robot_state_publisher",
         executable="robot_state_publisher",
         output="screen",
+        condition=IfCondition(spawn_robot),
         parameters=[
             {
                 "robot_description": robot_description,
@@ -60,7 +72,7 @@ def generate_launch_description():
             )
         ),
         launch_arguments={
-            "gz_args": ["-r ", LaunchConfiguration("world")],
+            "gz_args": ["-r ", server_mode, '"', LaunchConfiguration("world"), '"'],
             "on_exit_shutdown": "true",
         }.items(),
         condition=UnlessCondition(LaunchConfiguration("headless")),
@@ -91,6 +103,13 @@ def generate_launch_description():
             "0.35",
         ],
         output="screen",
+        condition=IfCondition(spawn_robot),
+    )
+
+    tank_command_guard = Node(
+        package="robonika_gazebo",
+        executable="tank_command_guard.py",
+        output="screen",
     )
 
     ros_gz_bridge = Node(
@@ -103,6 +122,9 @@ def generate_launch_description():
     return LaunchDescription(
         [
             world_arg,
+            spawn_robot_arg,
+            headless_arg,
+            tank_keyboard_plugin_path,
             headless_arg,
             AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", model_path),
             robot_state_publisher,
@@ -110,5 +132,6 @@ def generate_launch_description():
             gazebo_headless,
             spawn_entity,
             ros_gz_bridge,
+            tank_command_guard,
         ]
     )

@@ -1,0 +1,47 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<sdf version="1.8">
+  <model name="desert_ground">
+    <static>true</static>
+    <link name="terrain">
+      <!--
+        Shared elevation source: 513x513, 2400m x 2400m, from a Unity terrain
+        with 220m vertical range, centered at world (0,0). The PNG is normalized
+        to its observed minimum and maximum; size.z and pos.z encode that range.
+        PNG columns run Gazebo world X from -1200 to
+        +1200; PNG rows are stored top-to-bottom, with row 0 at world +Y and
+        row 512 at world -Y. The Unity raw counterpart reverses those rows:
+        SetHeights[z,x], z ascending from -1200 to +1200, x ascending from
+        -1200 to +1200. Sandy Gravel diffuse and normal maps are by Poly Haven
+        (CC0); the PNG heightmap stores elevation only.
+      -->
+      <collision name="terrain_collision">
+        <geometry>
+          <heightmap>
+            <uri>model://desert_ground/heightmap.png</uri>
+            <size>2400 2400 209.633163</size>
+            <pos>0 0 0</pos>
+          </heightmap>
+        </geometry>
+      </collision>
+      <visual name="terrain_visual">
+        <geometry>
+          <heightmap>
+            <uri>model://desert_ground/heightmap.png</uri>
+            <size>2400 2400 209.633163</size>
+            <pos>0 0 0</pos>
+            <texture>
+              <size>18</size>
+              <diffuse>model://desert_ground/sand.jpg</diffuse>
+              <normal>model://desert_ground/sand_normal.jpg</normal>
+            </texture>
+          </heightmap>
+        </geometry>
+        <material>
+          <ambient>0.48 0.39 0.28 1</ambient>
+          <diffuse>0.72 0.60 0.43 1</diffuse>
+          <specular>0.03 0.03 0.03 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
