@@ -248,3 +248,13 @@ ros2 topic echo /ir/target_offset
 ros2 param set /ir_target_detector intensity_threshold 180
 ros2 param set /ir_target_detector lock_tolerance 0.15
 ```
+
+### Tangkapan Layar IR Targeting
+
+Tampilan RViz2 dengan panel `IRTargeting` mendeteksi tank target beserta peta 3D LiDAR:
+
+![RViz2 IR Targeting](docs/images/rviz_ir_targeting.png)
+
+Output `/ir/debug_image` saat target berada tepat di pusat *lock zone* (`target_locked = true`, bingkai & reticle hijau):
+
+![IR Debug Target Locked](docs/images/ir_debug_locked.png)

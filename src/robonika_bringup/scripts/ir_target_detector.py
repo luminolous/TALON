@@ -128,9 +128,7 @@ class IrTargetDetector(Node):
         self._pub_detected = self.create_publisher(Bool, "/ir/target_detected", 10)
         self._pub_locked = self.create_publisher(Bool, "/ir/target_locked", 10)
         self._pub_offset = self.create_publisher(Point, "/ir/target_offset", 10)
-        self._pub_debug = self.create_publisher(
-            Image, "/ir/debug_image", qos_profile_sensor_data
-        )
+        self._pub_debug = self.create_publisher(Image, "/ir/debug_image", 10)
 
         self.get_logger().info(
             "IR target detector ready (sub: /ir_camera/image -> "
