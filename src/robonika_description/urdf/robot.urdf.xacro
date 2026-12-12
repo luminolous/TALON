@@ -11,6 +11,9 @@
   <material name="down_lidar_orange">
     <color rgba="0.95 0.45 0.1 1.0"/>
   </material>
+  <material name="ir_camera_red">
+    <color rgba="0.85 0.12 0.15 1.0"/>
+  </material>
   <material name="prop_blue">
     <color rgba="0.15 0.45 0.85 1.0"/>
   </material>
@@ -83,6 +86,26 @@
         <cylinder radius="0.025" length="0.022"/>
       </geometry>
       <material name="down_lidar_orange"/>
+    </visual>
+    <inertial>
+      <mass value="0.05"/>
+      <inertia ixx="0.00005" ixy="0.0" ixz="0.0"
+               iyy="0.00005" iyz="0.0" izz="0.00005"/>
+    </inertial>
+  </link>
+
+  <joint name="base_link_to_ir_camera_link" type="fixed">
+    <parent link="base_link"/>
+    <child link="ir_camera_link"/>
+    <origin xyz="0.10 0.0 -0.085" rpy="0.0 1.5707963268 0.0"/>
+  </joint>
+
+  <link name="ir_camera_link">
+    <visual>
+      <geometry>
+        <cylinder radius="0.022" length="0.024"/>
+      </geometry>
+      <material name="ir_camera_red"/>
     </visual>
     <inertial>
       <mass value="0.05"/>

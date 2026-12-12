@@ -6,7 +6,7 @@ Workspace ROS 2 Jazzy & Gazebo Sim (Harmonic / `ros_gz`) untuk simulasi drone su
 
 - `src/robonika_description` — Model `standard_vtol` (SDF + mesh), URDF/Xacro untuk TF2/RViz2, dan konfigurasi RViz2
 - `src/robonika_gazebo` — World SDF Gazebo (`surveillance.sdf`), konfigurasi `ros_gz_bridge`, dan `gazebo.launch.py`
-- `src/robonika_bringup` — Launch utama (`sim.launch.py`) beserta node Python `lidar_localization.py`, `lidar_obstacle_avoidance.py`, `gps_imu_fusion.py`, dan `gps_waypoint_nav.py`
+- `src/robonika_bringup` — Launch utama (`sim.launch.py`) beserta node Python `lidar_localization.py`, `lidar_obstacle_avoidance.py`, `gps_imu_fusion.py`, `gps_waypoint_nav.py`, dan `ir_target_detector.py`
 
 ## Build
 
@@ -227,3 +227,34 @@ ros2 topic hz /gps/fix /imu /gps_imu/odom
 ros2 param list /gps_waypoint_nav
 ros2 param get /gps_waypoint_nav waypoints_flat
 ```
+
+## Sensor Infrared (Targeting)
+
+- **Kamera Thermal (`ir_camera_link`)**: terpasang di bawah perut drone (`x = 0.10 m, z = -0.085 m`) menghadap lurus ke bawah (`pitch = +90°`), resolusi `320×240` (`L8`, 10 Hz), FOV horizontal default `80°` (`1.396 rad`, dapat diubah di `src/robonika_description/models/standard_vtol/model.sdf`).
+- **Tanda Panas Target**: model tank `leopard2` (`src/robonika_gazebo/models/leopard2/model.sdf`) serta `target_tank_1` & `target_tank_2` (`surveillance.sdf`) dilengkapi plugin `gz::sim::systems::Thermal` bersuhu `420 K` agar kontras terhadap lingkungan (~300 K).
+- **Bridge**: `/ir_camera/image` (`sensor_msgs/msg/Image`) dan `/ir_camera/camera_info` (`sensor_msgs/msg/CameraInfo`).
+- **Node `ir_target_detector.py`** (aktif secara default lewat `enable_ir:=true` di `sim.launch.py`):
+  - `/ir/target_detected` (`std_msgs/Bool`) — `true` jika target panas terdeteksi di FOV kamera.
+  - `/ir/target_locked` (`std_msgs/Bool`) — `true` jika centroid target berada di dalam zona tengah (*lock zone*, siap jatuhkan amunisi).
+  - `/ir/target_offset` (`geometry_msgs/Point`) — error ternormalisasi target relatif terhadap pusat drone (`x`: depan/belakang `[-1, 1]`, `y`: kiri/kanan `[-1, 1]`, `z`: rasio luas piksel panas).
+  - `/ir/debug_image` (`sensor_msgs/Image`, `rgb8`) — visualisasi heatmap *ironbow* dengan crosshair, kotak *lock zone*, dan bounding box target (otomatis tampil di panel `IRTargeting` pada RViz2).
+
+Pengujian & tuning parameter saat simulasi berjalan:
+
+```bash
+ros2 topic echo /ir/target_detected
+ros2 topic echo /ir/target_locked
+ros2 topic echo /ir/target_offset
+ros2 param set /ir_target_detector intensity_threshold 180
+ros2 param set /ir_target_detector lock_tolerance 0.15
+```
+
+### Tangkapan Layar IR Targeting
+
+Tampilan RViz2 dengan panel `IRTargeting` mendeteksi tank target beserta peta 3D LiDAR:
+
+![RViz2 IR Targeting](docs/images/rviz_ir_targeting.png)
+
+Output `/ir/debug_image` saat target berada tepat di pusat *lock zone* (`target_locked = true`, bingkai & reticle hijau):
+
+![IR Debug Target Locked](docs/images/ir_debug_locked.png)
