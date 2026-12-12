@@ -32,6 +32,12 @@ EARTH_RADIUS_M = 6378137.0
 GRAVITY_MPS2 = 9.80665
 
 
+def propagate(position, velocity, acceleration, dt, retention):
+    """Retain a fraction of velocity per second, independent of IMU frequency."""
+    next_velocity = velocity * retention**dt + acceleration * dt
+    return position + (velocity + next_velocity) * (0.5 * dt), next_velocity
+
+
 def quaternion_to_rotation_matrix(q: Quaternion) -> np.ndarray:
     """Convert a geometry_msgs Quaternion into a 3x3 rotation matrix."""
     x, y, z, w = q.x, q.y, q.z, q.w
@@ -91,6 +97,8 @@ class GpsImuFusionNode(Node):
         publish_rate = float(self.get_parameter("publish_rate_hz").value)
         self.gps_alpha = float(self.get_parameter("gps_alpha").value)
         self.vel_damping = float(self.get_parameter("vel_damping").value)
+        if not (0.0 < self.vel_damping <= 1.0 and 0.0 < self.gps_alpha <= 1.0):
+            raise ValueError("vel_damping and gps_alpha must be in (0, 1]")
         self.max_path_length = int(self.get_parameter("max_path_length").value)
         self.min_path_step = float(self.get_parameter("min_path_step").value)
 
@@ -106,6 +114,7 @@ class GpsImuFusionNode(Node):
         self.last_imu_time_sec: Optional[float] = None
         self.last_gps_enu: Optional[np.ndarray] = None
         self.last_gps_time_sec: Optional[float] = None
+        self.imu_stamp = self.gps_stamp = None
         self.last_path_pos: Optional[np.ndarray] = None
 
         self.path_msg = Path()
@@ -136,11 +145,12 @@ class GpsImuFusionNode(Node):
 
     def _gps_callback(self, msg: NavSatFix) -> None:
         """Process incoming NavSatFix and blend into local ENU position."""
-        if msg.status.status < 0:
+        now_sec = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        if msg.status.status < 0 or (self.last_gps_time_sec is not None and now_sec <= self.last_gps_time_sec):
             return
         if not (
-            math.isfinite(msg.latitude)
-            and math.isfinite(msg.longitude)
+            -90 <= msg.latitude <= 90
+            and -180 <= msg.longitude <= 180
             and math.isfinite(msg.altitude)
         ):
             return
@@ -162,7 +172,6 @@ class GpsImuFusionNode(Node):
             self.home_fix.altitude,
         )
 
-        now_sec = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
         if self.last_gps_enu is not None and self.last_gps_time_sec is not None:
             dt = now_sec - self.last_gps_time_sec
             if 0.01 < dt < 2.0:
@@ -175,20 +184,27 @@ class GpsImuFusionNode(Node):
         self.position = (1.0 - self.gps_alpha) * self.position + self.gps_alpha * gps_enu
         self.last_gps_enu = gps_enu
         self.last_gps_time_sec = now_sec
+        self.gps_stamp = msg.header.stamp
 
     def _imu_callback(self, msg: Imu) -> None:
         """Propagate velocity and position using IMU orientation and acceleration."""
-        self.orientation = msg.orientation
-        self.angular_velocity = msg.angular_velocity
-
         now_sec = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
+        if self.last_imu_time_sec is not None and now_sec <= self.last_imu_time_sec:
+            return
+        q, a, w = msg.orientation, msg.linear_acceleration, msg.angular_velocity
+        if not (0.5 <= math.hypot(q.x, q.y, q.z, q.w) <= 1.5
+                and all(map(math.isfinite, (a.x, a.y, a.z, w.x, w.y, w.z)))):
+            return
+        self.orientation = q
+        self.angular_velocity = w
+        self.imu_stamp = msg.header.stamp
         if self.last_imu_time_sec is None:
             self.last_imu_time_sec = now_sec
             return
 
         dt = now_sec - self.last_imu_time_sec
         self.last_imu_time_sec = now_sec
-        if dt <= 0.0 or dt > 0.5 or self.home_fix is None:
+        if dt > 0.5 or self.home_fix is None:
             return
 
         rot = quaternion_to_rotation_matrix(msg.orientation)
@@ -203,15 +219,19 @@ class GpsImuFusionNode(Node):
         # Rotate body acceleration to ENU world frame and subtract gravity.
         acc_world = rot @ acc_body - np.array([0.0, 0.0, GRAVITY_MPS2], dtype=np.float64)
 
-        self.velocity = self.velocity * self.vel_damping + acc_world * dt
-        self.position = self.position + self.velocity * dt
+        self.position, self.velocity = propagate(
+            self.position, self.velocity, acc_world, dt, self.vel_damping
+        )
 
     def _publish_state(self) -> None:
         """Publish fused Odometry, PoseStamped, and Path messages."""
-        if self.home_fix is None:
+        if self.imu_stamp is None or self.gps_stamp is None:
             return
 
-        now = self.get_clock().now().to_msg()
+        # A timer must never make stale sensor data appear fresh to the controller.
+        now = self.imu_stamp if self.last_imu_time_sec < self.last_gps_time_sec else self.gps_stamp
+        if self.get_clock().now().nanoseconds * 1e-9 - (now.sec + now.nanosec * 1e-9) > 0.3:
+            return
 
         pose_msg = PoseStamped()
         pose_msg.header.stamp = now
@@ -249,11 +269,11 @@ def main(args=None) -> None:
     node = GpsImuFusionNode()
     try:
         rclpy.spin(node)
-    except KeyboardInterrupt:
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
         pass
     finally:
         node.destroy_node()
-        rclpy.shutdown()
+        rclpy.try_shutdown()
 
 
 if __name__ == "__main__":

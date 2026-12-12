@@ -1,0 +1,3 @@
+# Scripts installed directly by ament must retain a Unix shebang on WSL.
+src/**/scripts/*.py text eol=lf
+tools/*.sh text eol=lf
