@@ -81,15 +81,18 @@ World Gray House menyertakan plugin kendali keyboard di GUI Gazebo. Klik tombol
 mulai dalam keadaan nonaktif agar tombol tidak mengganggu navigasi GUI atau
 pengetikan. Saat aktif, tahan `W`/`S` untuk maju/mundur dan `A`/`D` untuk
 berbelok; kombinasi tombol, misalnya `W+A` atau `W+D`, mengendalikan gerak
-sekaligus. `Space` berhenti. Lepaskan tombol untuk menghentikan komponen gerak
-terkait, atau nonaktifkan plugin untuk berhenti penuh.
+sekaligus. Lepas `W`/`S` untuk memperlambat gerak seperti biasa; `Space`
+mengaktifkan **brake** yang lebih kuat sampai tank berhenti. Setelah mengerem,
+lepaskan lalu tekan ulang tombol arah untuk bergerak lagi. Jarak berhenti tetap
+bergantung pada physics, gesekan, dan permukaan.
 
 Kendali hanya menerima tombol ketika plugin aktif dan fokus berada di GUI
 Gazebo; kehilangan fokus otomatis menonaktifkan kendali dan mengirim berhenti.
 Aktifkan hanya satu pengendali tank pada satu waktu. Perintah plugin melewati
 `/tank/keyboard_cmd` → bridge ROS `/tank/cmd_vel` → watchdog tank yang sudah ada
-→ `/tank/drive` → Gazebo `/tank/cmd_vel`. Watchdog tetap menghentikan tank bila
-aliran perintah terputus. Kendali ini terpisah dari command drone `/cmd_vel`;
+→ `/tank/drive` → Gazebo `/tank/cmd_vel`. Sinyal rem melewati
+`/tank/keyboard_brake` → ROS `/tank/brake`. Watchdog tetap menghentikan tank
+bila aliran perintah terputus. Kendali ini terpisah dari command drone `/cmd_vel`;
 odometri tersedia di `/tank/odom`.
 
 Plugin dibangun sebagai `libTankKeyboard.so` terhadap Gazebo GUI 8 dan Qt 5.

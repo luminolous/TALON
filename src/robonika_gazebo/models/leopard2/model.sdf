@@ -91,10 +91,10 @@
       <odom_publish_frequency>30</odom_publish_frequency>
       <frame_id>tank/odom</frame_id>
       <child_frame_id>tank/chassis</child_frame_id>
-      <max_linear_acceleration>0.8</max_linear_acceleration>
-      <min_linear_acceleration>-0.8</min_linear_acceleration>
-      <max_angular_acceleration>1.2</max_angular_acceleration>
-      <min_angular_acceleration>-1.2</min_angular_acceleration>
+      <max_linear_acceleration>6</max_linear_acceleration>
+      <min_linear_acceleration>-6</min_linear_acceleration>
+      <max_angular_acceleration>6</max_angular_acceleration>
+      <min_angular_acceleration>-6</min_angular_acceleration>
       <max_linear_velocity>3</max_linear_velocity>
       <min_linear_velocity>-3</min_linear_velocity>
       <max_angular_velocity>0.8</max_angular_velocity>

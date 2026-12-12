@@ -16,6 +16,7 @@
 #include <QWidget>
 
 #include <gz/gui/Plugin.hh>
+#include <gz/msgs/boolean.pb.h>
 #include <gz/msgs/twist.pb.h>
 #include <gz/plugin/Register.hh>
 #include <gz/transport/Node.hh>
@@ -29,6 +30,8 @@ class TankKeyboard final : public gz::gui::Plugin
   {
     this->title = "Tank Keyboard";
     this->publisher = this->node.Advertise<gz::msgs::Twist>("/tank/keyboard_cmd");
+    this->brakePublisher =
+        this->node.Advertise<gz::msgs::Boolean>("/tank/keyboard_brake");
     this->timer.setInterval(50);
     QObject::connect(&this->timer, &QTimer::timeout, this, [this]()
     {
@@ -71,6 +74,7 @@ class TankKeyboard final : public gz::gui::Plugin
     else
     {
       this->timer.stop();
+      this->PublishBrake(false);
       this->PublishZero();
       emit this->StateChanged();
     }
@@ -126,8 +130,15 @@ class TankKeyboard final : public gz::gui::Plugin
       if (!keyEvent->isAutoRepeat())
       {
         if (key == Qt::Key_Space)
+        {
           this->heldKeys.clear();
-        this->heldKeys.insert(key);
+          this->heldKeys.insert(key);
+          this->PublishCommand();
+        }
+        else if (!this->heldKeys.contains(Qt::Key_Space))
+        {
+          this->heldKeys.insert(key);
+        }
       }
     }
     else if (!keyEvent->isAutoRepeat())
@@ -167,8 +178,9 @@ class TankKeyboard final : public gz::gui::Plugin
 
   private: void PublishCommand()
   {
-    if (!this->armed || !this->publisher)
+    if (!this->armed)
       return;
+    this->PublishBrake(this->heldKeys.contains(Qt::Key_Space));
     double linear = 0.0;
     double angular = 0.0;
     if (!this->heldKeys.contains(Qt::Key_Space))
@@ -182,7 +194,17 @@ class TankKeyboard final : public gz::gui::Plugin
     gz::msgs::Twist command;
     command.mutable_linear()->set_x(linear);
     command.mutable_angular()->set_z(angular);
-    this->publisher.Publish(command);
+    if (this->publisher)
+      this->publisher.Publish(command);
+  }
+
+  private: void PublishBrake(bool _braking)
+  {
+    if (!this->brakePublisher)
+      return;
+    gz::msgs::Boolean brake;
+    brake.set_data(_braking);
+    this->brakePublisher.Publish(brake);
   }
 
   private: void PublishZero()
@@ -205,6 +227,7 @@ class TankKeyboard final : public gz::gui::Plugin
   private: QTimer timer;
   private: gz::transport::Node node;
   private: gz::transport::Node::Publisher publisher;
+  private: gz::transport::Node::Publisher brakePublisher;
 };
 
 GZ_ADD_PLUGIN(TankKeyboard, gz::gui::Plugin)

@@ -15,7 +15,7 @@ Rectangle {
     spacing: 8
 
     Label {
-      text: "W/S: drive   A/D: turn   Space: stop"
+      text: "W/S: drive   A/D: turn   Space: brake"
       color: "white"
     }
 
