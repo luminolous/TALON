@@ -229,6 +229,9 @@
             <ambient>0.18 0.35 0.14 1</ambient>
             <diffuse>0.18 0.35 0.14 1</diffuse>
           </material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>355.0</temperature>
+          </plugin>
         </visual>
         <visual name="turret">
           <pose>0 0 0.55 0 0 0</pose>
@@ -237,6 +240,9 @@
             <ambient>0.15 0.30 0.12 1</ambient>
             <diffuse>0.15 0.30 0.12 1</diffuse>
           </material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>355.0</temperature>
+          </plugin>
         </visual>
       </link>
     </model>
@@ -254,6 +260,9 @@
             <ambient>0.18 0.35 0.14 1</ambient>
             <diffuse>0.18 0.35 0.14 1</diffuse>
           </material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>355.0</temperature>
+          </plugin>
         </visual>
         <visual name="turret">
           <pose>0 0 0.55 0 0 0</pose>
@@ -262,6 +271,9 @@
             <ambient>0.15 0.30 0.12 1</ambient>
             <diffuse>0.15 0.30 0.12 1</diffuse>
           </material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>355.0</temperature>
+          </plugin>
         </visual>
       </link>
     </model>

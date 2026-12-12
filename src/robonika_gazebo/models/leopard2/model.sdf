@@ -18,6 +18,9 @@
             <scale>0.01 0.01 0.01</scale>
           </mesh>
         </geometry>
+        <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+          <temperature>355.0</temperature>
+        </plugin>
       </visual>
       <collision name="armored_hull">
         <geometry><box><size>5.7 2.7 1.2</size></box></geometry>

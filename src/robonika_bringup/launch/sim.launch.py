@@ -38,6 +38,11 @@ def generate_launch_description():
         default_value="false",
         description="Enable GPS waypoint navigation (set enable_avoidance:=false when active)",
     )
+    enable_ir_arg = DeclareLaunchArgument(
+        "enable_ir",
+        default_value="true",
+        description="Enable infrared (thermal) target detector node",
+    )
 
     gazebo_launch = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -109,6 +114,15 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration("enable_gps_nav")),
     )
 
+    ir_target_detector = Node(
+        package="robonika_bringup",
+        executable="ir_target_detector.py",
+        name="ir_target_detector",
+        output="screen",
+        parameters=[{"use_sim_time": True}],
+        condition=IfCondition(LaunchConfiguration("enable_ir")),
+    )
+
     return LaunchDescription(
         [
             use_rviz_arg,
@@ -117,11 +131,13 @@ def generate_launch_description():
             enable_avoidance_arg,
             enable_gps_imu_arg,
             enable_gps_nav_arg,
+            enable_ir_arg,
             gazebo_launch,
             lidar_localization,
             lidar_avoidance,
             gps_imu_fusion,
             gps_waypoint_nav,
+            ir_target_detector,
             rviz2,
         ]
     )
