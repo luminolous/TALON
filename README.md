@@ -5,6 +5,7 @@ Workspace ROS 2 Jazzy & Gazebo Sim (Harmonic / `ros_gz`) untuk simulasi drone su
 ## Struktur Package
 
 - `src/robonika_description` — Model `standard_vtol` (SDF + mesh), URDF/Xacro untuk TF2/RViz2, dan konfigurasi RViz2
+- [`src/robonika_control`](src/robonika_control/README.md) — Pengendali PID bertingkat untuk mode multicopter, panduan demo, dan hasil pengujian Gazebo.
 - `src/robonika_gazebo` — World SDF Gazebo (`surveillance.sdf`), konfigurasi `ros_gz_bridge`, dan `gazebo.launch.py`
 - `src/robonika_bringup` — Launch utama (`sim.launch.py`) beserta node Python `lidar_localization.py`, `lidar_obstacle_avoidance.py`, `gps_imu_fusion.py`, dan `gps_waypoint_nav.py`
 
@@ -15,6 +16,21 @@ source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install
 source install/setup.bash
 ```
+
+## Controller PID untuk simulasi
+
+Di Windows dengan Ubuntu 24.04 WSL yang sudah dilengkapi ROS 2 Jazzy dan Gazebo Harmonic,
+buka PowerShell dari root repo dan jalankan `wsl.exe -d Ubuntu-24.04 --exec bash tools/run_pid_wsl.sh use_rviz:=false`.
+
+Untuk mencoba controller tim dengan navigasi LiDAR, jalankan dari workspace yang sudah dibangun.
+
+```bash
+ros2 launch robonika_bringup sim.launch.py direct_motors:=true
+```
+
+Tanpa opsi itu, Gazebo memakai controller bawaannya. Pilih satu sumber perintah gerak.
+Untuk GPS, tambahkan `enable_avoidance:=false enable_gps_nav:=true`. Untuk lepas landas
+dan mendarat manual, ikuti [panduan controller](src/robonika_control/README.md).
 
 ## Sistem LiDAR 3D (Lokalisasi & Obstacle Avoidance)
 

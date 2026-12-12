@@ -1,5 +1,11 @@
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.actions import (
+    DeclareLaunchArgument,
+    GroupAction,
+    IncludeLaunchDescription,
+    OpaqueFunction,
+    Shutdown,
+)
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
@@ -7,7 +13,36 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 
+def check_sources(context):
+    lidar = IfCondition(LaunchConfiguration("enable_avoidance")).evaluate(context)
+    gps = IfCondition(LaunchConfiguration("enable_gps_nav")).evaluate(context)
+    direct = IfCondition(LaunchConfiguration("direct_motors")).evaluate(context)
+    fused = IfCondition(LaunchConfiguration("use_fused_odom")).evaluate(context)
+    if lidar and gps:
+        raise RuntimeError("Two /cmd_vel sources: set enable_avoidance:=false for GPS navigation")
+    if fused and not direct:
+        raise RuntimeError("use_fused_odom requires direct_motors:=true")
+    return []
+
+
 def generate_launch_description():
+    direct_motors_arg = DeclareLaunchArgument(
+        "direct_motors",
+        default_value="false",
+        description="Use the Robonika PID node in place of Gazebo velocity control",
+    )
+    fused_arg = DeclareLaunchArgument(
+        "use_fused_odom",
+        default_value="false",
+        description="Use the project's /gps_imu/odom estimate for PID feedback",
+    )
+    world_arg = DeclareLaunchArgument(
+        "world",
+        default_value=PathJoinSubstitution(
+            [FindPackageShare("robonika_gazebo"), "worlds", "surveillance.sdf"]
+        ),
+        description="Gazebo world file",
+    )
     use_rviz_arg = DeclareLaunchArgument(
         "use_rviz",
         default_value="true",
@@ -39,7 +74,7 @@ def generate_launch_description():
         description="Enable GPS waypoint navigation (set enable_avoidance:=false when active)",
     )
 
-    gazebo_launch = IncludeLaunchDescription(
+    gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             PathJoinSubstitution(
                 [FindPackageShare("robonika_gazebo"), "launch", "gazebo.launch.py"]
@@ -47,7 +82,32 @@ def generate_launch_description():
         ),
         launch_arguments={
             "headless": LaunchConfiguration("headless"),
+            "world": LaunchConfiguration("world"),
+            "direct_motors": LaunchConfiguration("direct_motors"),
         }.items(),
+    )
+
+    gazebo_launch = GroupAction(
+        actions=[OpaqueFunction(function=check_sources), gazebo],
+        scoped=False,
+    )
+
+    controller = Node(
+        package="robonika_control",
+        executable="flight_controller",
+        name="flight_controller",
+        output="screen",
+        parameters=[
+            PathJoinSubstitution([FindPackageShare("robonika_control"), "config", "controller.yaml"]),
+            {
+                "use_sim_time": True,
+                "lidar_navigation": LaunchConfiguration("enable_avoidance"),
+                "gps_navigation": LaunchConfiguration("enable_gps_nav"),
+                "use_fused_odom": LaunchConfiguration("use_fused_odom"),
+            },
+        ],
+        condition=IfCondition(LaunchConfiguration("direct_motors")),
+        on_exit=Shutdown(reason="Flight controller exited"),
     )
 
     rviz_config_path = PathJoinSubstitution(
@@ -113,11 +173,15 @@ def generate_launch_description():
         [
             use_rviz_arg,
             headless_arg,
+            direct_motors_arg,
+            fused_arg,
+            world_arg,
             enable_localization_arg,
             enable_avoidance_arg,
             enable_gps_imu_arg,
             enable_gps_nav_arg,
             gazebo_launch,
+            controller,
             lidar_localization,
             lidar_avoidance,
             gps_imu_fusion,

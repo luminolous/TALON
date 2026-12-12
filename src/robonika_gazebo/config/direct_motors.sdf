@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<!-- Motor plugins used when launching with direct_motors:=true.
+     gazebo.launch.py swaps them in for the motor and velocity-controller plugins of
+     standard_vtol/model.sdf. Every motor listens on its own topic and reads element 0
+     of Actuators.velocity (rad/s). -->
+<plugins>
+  <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>standard_vtol</robotNamespace>
+    <jointName>rotor_0_joint</jointName>
+    <linkName>rotor_0</linkName>
+    <turningDirection>ccw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>1500</maxRotVelocity>
+    <motorConstant>2e-05</motorConstant>
+    <momentConstant>0.06</momentConstant>
+    <commandSubTopic>motor_0</commandSubTopic>
+    <motorNumber>0</motorNumber>
+    <actuator_number>0</actuator_number>
+    <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
+  <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>standard_vtol</robotNamespace>
+    <jointName>rotor_1_joint</jointName>
+    <linkName>rotor_1</linkName>
+    <turningDirection>ccw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>1500</maxRotVelocity>
+    <motorConstant>2e-05</motorConstant>
+    <momentConstant>0.06</momentConstant>
+    <commandSubTopic>motor_1</commandSubTopic>
+    <motorNumber>1</motorNumber>
+    <actuator_number>0</actuator_number>
+    <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
+  <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>standard_vtol</robotNamespace>
+    <jointName>rotor_2_joint</jointName>
+    <linkName>rotor_2</linkName>
+    <turningDirection>cw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>1500</maxRotVelocity>
+    <motorConstant>2e-05</motorConstant>
+    <momentConstant>0.06</momentConstant>
+    <commandSubTopic>motor_2</commandSubTopic>
+    <motorNumber>2</motorNumber>
+    <actuator_number>0</actuator_number>
+    <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
+  <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>standard_vtol</robotNamespace>
+    <jointName>rotor_3_joint</jointName>
+    <linkName>rotor_3</linkName>
+    <turningDirection>cw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>1500</maxRotVelocity>
+    <motorConstant>2e-05</motorConstant>
+    <momentConstant>0.06</momentConstant>
+    <commandSubTopic>motor_3</commandSubTopic>
+    <motorNumber>3</motorNumber>
+    <actuator_number>0</actuator_number>
+    <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
+  <plugin filename="gz-sim-multicopter-motor-model-system" name="gz::sim::systems::MulticopterMotorModel">
+    <robotNamespace>standard_vtol</robotNamespace>
+    <jointName>rotor_puller_joint</jointName>
+    <linkName>rotor_puller</linkName>
+    <turningDirection>cw</turningDirection>
+    <timeConstantUp>0.0125</timeConstantUp>
+    <timeConstantDown>0.025</timeConstantDown>
+    <maxRotVelocity>3500</maxRotVelocity>
+    <motorConstant>8.54858e-06</motorConstant>
+    <momentConstant>0.01</momentConstant>
+    <commandSubTopic>motor_4</commandSubTopic>
+    <motorNumber>4</motorNumber>
+    <actuator_number>0</actuator_number>
+    <rotorDragCoefficient>0.000106428</rotorDragCoefficient>
+    <rollingMomentCoefficient>1e-06</rollingMomentCoefficient>
+    <rotorVelocitySlowdownSim>20</rotorVelocitySlowdownSim>
+    <motorType>velocity</motorType>
+  </plugin>
+</plugins>

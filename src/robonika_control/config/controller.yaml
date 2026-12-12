@@ -1,0 +1,21 @@
+flight_controller:
+  ros__parameters:
+    # Angles in radians, time in simulation seconds. Arrays are [Kp, Ki, Kd].
+    rate_hz: 100.0
+    sensor_timeout: 0.30
+    command_timeout: 0.50
+    takeoff_height: 1.6
+    landing_speed: 0.35
+    max_horizontal_speed: 2.2
+    max_vertical_speed: 1.0
+    max_yaw_rate: 1.5
+    max_tilt: 0.32
+    position_gain: 0.75
+    height_gain: 1.3
+    velocity_xy: [2.0, 0.35, 0.04]
+    velocity_z: [4.0, 1.2, 0.05]
+    attitude_gain: 5.0
+    yaw_gain: 2.0
+    rate_roll: [7.0, 3.0, 0.05]
+    rate_pitch: [5.5, 2.5, 0.04]
+    rate_yaw: [6.0, 1.0, 0.01]
