@@ -2,7 +2,13 @@
 
 **TALON · Final Project Robotika · Kelompok 1**
 
-**[Video demo (03:00)](docs/video/talon-demo-3-menit.mp4)** · [Unduh MP4](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/video/talon-demo-3-menit.mp4) · [Lihat presentasi](docs/presentasi/robotika-fp-kelompok-1.pdf) · [Unduh PDF](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB)
+## Video demo
+
+https://github.com/user-attachments/assets/becca8a8-832a-45fb-b2c9-97745afa2f6a
+
+**Durasi 03:00** · Aktifkan suara di pemutar untuk mendengar penjelasan tiap anggota.
+
+[Unduh MP4 (14,9 MB)](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/video/talon-demo-3-menit.mp4) · [Lihat presentasi](docs/presentasi/robotika-fp-kelompok-1.pdf) · [Unduh PDF](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB)
 
 <details>
 <summary>Urutan demo dan waktu mulai</summary>
