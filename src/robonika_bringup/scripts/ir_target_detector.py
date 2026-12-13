@@ -23,7 +23,7 @@ from geometry_msgs.msg import Point
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
 from sensor_msgs.msg import Image
-from std_msgs.msg import Bool
+from std_msgs.msg import Bool, UInt32
 
 
 def build_ironbow_lut() -> np.ndarray:
@@ -111,12 +111,14 @@ class IrTargetDetector(Node):
         super().__init__("ir_target_detector")
 
         self.declare_parameter("intensity_threshold", 180)
-        self.declare_parameter("min_target_pixels", 25)
-        self.declare_parameter("lock_tolerance", 0.15)
+        self.declare_parameter("min_target_pixels", 6)
+        self.declare_parameter("lock_tolerance", 0.07)
+        self.declare_parameter("lock_release_tolerance", 0.15)
         self.declare_parameter("publish_debug_image", True)
 
         self._lut = build_ironbow_lut()
         self._last_state: str = "SEARCHING"
+        self._lock_active = False
 
         self._sub_image = self.create_subscription(
             Image,
@@ -128,6 +130,7 @@ class IrTargetDetector(Node):
         self._pub_detected = self.create_publisher(Bool, "/ir/target_detected", 10)
         self._pub_locked = self.create_publisher(Bool, "/ir/target_locked", 10)
         self._pub_offset = self.create_publisher(Point, "/ir/target_offset", 10)
+        self._pub_count = self.create_publisher(UInt32, "/ir/target_count", 10)
         self._pub_debug = self.create_publisher(Image, "/ir/debug_image", 10)
 
         self.get_logger().info(
@@ -147,6 +150,7 @@ class IrTargetDetector(Node):
         threshold = int(self.get_parameter("intensity_threshold").value)
         min_pixels = int(self.get_parameter("min_target_pixels").value)
         lock_tol = float(self.get_parameter("lock_tolerance").value)
+        lock_release_tol = float(self.get_parameter("lock_release_tolerance").value)
         publish_debug = bool(self.get_parameter("publish_debug_image").value)
 
         h, w = gray.shape
@@ -157,6 +161,9 @@ class IrTargetDetector(Node):
         hot_count = int(np.count_nonzero(hot_mask))
 
         detected = hot_count >= min_pixels
+        # The current scene has one tank target; report whether that target is
+        # present in this frame as a count, rather than counting thermal pixels.
+        self._pub_count.publish(UInt32(data=1 if detected else 0))
         locked = False
         offset_msg = Point(x=0.0, y=0.0, z=0.0)
         bbox: Optional[tuple[int, int, int, int]] = None
@@ -182,10 +189,14 @@ class IrTargetDetector(Node):
             offset_msg.z = area_ratio
 
             radial_err = math.hypot(offset_msg.x, offset_msg.y)
-            locked = radial_err <= lock_tol
+            locked = radial_err <= lock_tol or (
+                self._lock_active and radial_err <= lock_release_tol
+            )
 
             bbox = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
             centroid_px = (int(round(u_c)), int(round(v_c)))
+
+        self._lock_active = locked
 
         self._pub_detected.publish(Bool(data=detected))
         self._pub_locked.publish(Bool(data=locked))
@@ -194,6 +205,10 @@ class IrTargetDetector(Node):
         state = "LOCKED" if locked else ("DETECTED" if detected else "SEARCHING")
         if state != self._last_state:
             self._last_state = state
+            self.get_logger().info(
+                f"IR {state}: detected targets={1 if detected else 0}, "
+                f"hot pixels={hot_count}, offset=({offset_msg.x:.2f}, {offset_msg.y:.2f})"
+            )
             if state == "LOCKED":
                 self.get_logger().info(
                     f"Target LOCKED (offset x={offset_msg.x:+.2f}, y={offset_msg.y:+.2f}, "

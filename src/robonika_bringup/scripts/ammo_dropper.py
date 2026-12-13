@@ -2,10 +2,12 @@
 """Open the simulated payload hatch after an IR lock is held in hover."""
 
 import rclpy
+from rclpy.duration import Duration
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
 from std_msgs.msg import Bool, Empty, Float64, String
+from ros_gz_interfaces.msg import Contacts
 
 
 class AmmoDropper(Node):
@@ -15,6 +17,7 @@ class AmmoDropper(Node):
         self.declare_parameter("hatch_open_time", 0.8)
         self.declare_parameter("hatch_angle", 0.9)
         self.declare_parameter("payload_clear_time", 0.5)
+        self.declare_parameter("impact_timeout", 30.0)
         self.declare_parameter("hover_speed", 0.2)
         self.declare_parameter("hover_yaw_rate", 0.15)
 
@@ -27,16 +30,20 @@ class AmmoDropper(Node):
         self.open_since = None
         self.release_since = None
         self.dropped = False
+        self.impact_result = "WAITING_FOR_RELEASE"
+        self.impact_deadline = None
 
         self.servo_pub = self.create_publisher(Float64, "/servo_3", 10)
         self.release_pub = self.create_publisher(Empty, "/mission/release_payload", 10)
         self.status_pub = self.create_publisher(String, "/mission/drop_status", 10)
         self.dropped_pub = self.create_publisher(Bool, "/mission/ammunition_dropped", 10)
+        self.impact_pub = self.create_publisher(String, "/mission/impact_status", 10)
         self.create_subscription(Bool, "/ir/target_detected", self._detected, 10)
         self.create_subscription(Bool, "/ir/target_locked", self._locked, 10)
         self.create_subscription(String, "/controller/status", self._controller_status, 10)
         self.create_subscription(Odometry, "/odom", self._odometry, 10)
         self.create_subscription(Twist, "/gps/cmd_vel", self._navigation_command, 10)
+        self.create_subscription(Contacts, "/ammo/contact", self._contacts, 10)
         self.create_timer(0.1, self._tick)
         self.get_logger().info("Payload release armed: requires IR lock and stable HOVER.")
 
@@ -55,6 +62,26 @@ class AmmoDropper(Node):
     def _navigation_command(self, msg):
         self.navigation_command = msg
 
+    def _contacts(self, msg):
+        if self.release_since is None or self.impact_result != "WAITING_FOR_RELEASE":
+            return
+        names = [
+            contact.collision1.name + " " + contact.collision2.name
+            for contact in msg.contacts
+        ]
+        names = [name for name in names if "standard_vtol" not in name]
+        if not names:
+            return
+        if any("leopard2" in name for name in names):
+            self.impact_result = "HIT"
+            self.get_logger().info("Impact confirmation: HIT Leopard2 target.")
+        else:
+            self.impact_result = "MISS"
+            self.get_logger().info(
+                f"Impact confirmation: MISS (payload contacted {names[0]})."
+            )
+        self.impact_pub.publish(String(data=self.impact_result))
+
     def _publish_status(self, value):
         self.status_pub.publish(String(data=value))
 
@@ -66,6 +93,17 @@ class AmmoDropper(Node):
             self.servo_pub.publish(closed)
             self.dropped_pub.publish(Bool(data=True))
             self._publish_status("DROPPED")
+            if self.impact_result == "WAITING_FOR_RELEASE":
+                if self.impact_deadline is None:
+                    timeout = float(self.get_parameter("impact_timeout").value)
+                    self.impact_deadline = now + Duration(seconds=timeout)
+                    self.impact_pub.publish(String(data="WAITING_FOR_IMPACT"))
+                elif now >= self.impact_deadline:
+                    self.impact_result = "MISS"
+                    self.impact_pub.publish(String(data="MISS"))
+                    self.get_logger().info(
+                        f"Impact confirmation: MISS (no target contact within {timeout:.0f} seconds)."
+                    )
             return
 
         speed_limit = float(self.get_parameter("hover_speed").value)

@@ -5,12 +5,17 @@ from launch.actions import (
     IncludeLaunchDescription,
     OpaqueFunction,
     Shutdown,
+    SetLaunchConfiguration,
 )
-from launch.conditions import IfCondition
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, PythonExpression
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
+import os
+import tempfile
+import xml.etree.ElementTree as ET
 
 
 def check_sources(context):
@@ -23,6 +28,41 @@ def check_sources(context):
     if fused and not direct:
         raise RuntimeError("use_fused_odom requires direct_motors:=true")
     return []
+
+
+def prepare_world(context):
+    """Create a temporary world with the requested tank and payload positions."""
+    source = LaunchConfiguration("world").perform(context)
+    spawn_x = float(LaunchConfiguration("spawn_x").perform(context))
+    spawn_y = float(LaunchConfiguration("spawn_y").perform(context))
+    spawn_z = float(LaunchConfiguration("spawn_z").perform(context))
+    target_x = float(LaunchConfiguration("target_x").perform(context))
+    target_y = float(LaunchConfiguration("target_y").perform(context))
+
+    root = ET.parse(source).getroot()
+    world = root.find("world")
+    if world is None:
+        return []
+    changed = False
+    for include in world.findall("include"):
+        name = include.findtext("name", default="")
+        if name == "leopard2":
+            pose = include.find("pose")
+            if pose is not None:
+                pose.text = f"{target_x} {target_y} 0.05 0 0 0"
+                changed = True
+        elif name == "ammo_payload":
+            pose = include.find("pose")
+            if pose is not None:
+                # Align the stored round with the VTOL cargo bay at startup.
+                pose.text = f"{spawn_x} {spawn_y} {spawn_z + 0.246} 0 0 0"
+                changed = True
+    if not changed:
+        return []
+    fd, generated = tempfile.mkstemp(prefix="robonika_gray_house_", suffix=".sdf")
+    os.close(fd)
+    ET.ElementTree(root).write(generated, encoding="utf-8", xml_declaration=True)
+    return [SetLaunchConfiguration("world", generated)]
 
 
 def generate_launch_description():
@@ -55,8 +95,8 @@ def generate_launch_description():
     )
     enable_localization_arg = DeclareLaunchArgument(
         "enable_localization",
-        default_value="true",
-        description="Enable 2D LiDAR SLAM localization (map -> odom TF & /map)",
+        default_value="false",
+        description="Enable heavier 2D LiDAR SLAM localization (map -> odom TF & /map)",
     )
     enable_avoidance_arg = DeclareLaunchArgument(
         "enable_avoidance",
@@ -78,6 +118,36 @@ def generate_launch_description():
         default_value="true",
         description="Enable infrared (thermal) target detector node",
     )
+    follow_drone_arg = DeclareLaunchArgument(
+        "follow_drone",
+        default_value="true",
+        description="Follow the VTOL in the Gazebo camera",
+    )
+    spawn_x_arg = DeclareLaunchArgument("spawn_x", default_value="-27.0", description="Drone spawn x (m)")
+    spawn_y_arg = DeclareLaunchArgument("spawn_y", default_value="14.0", description="Drone spawn y (m)")
+    spawn_z_arg = DeclareLaunchArgument("spawn_z", default_value="0.35", description="Drone spawn z (m)")
+    target_x_arg = DeclareLaunchArgument("target_x", default_value="-5.0", description="Leopard2 world x (m)")
+    target_y_arg = DeclareLaunchArgument("target_y", default_value="14.0", description="Leopard2 world y (m)")
+    target_offset_x_arg = DeclareLaunchArgument("target_offset_x", default_value="0.0", description="GPS approach point x offset from tank (m)")
+    target_offset_y_arg = DeclareLaunchArgument("target_offset_y", default_value="0.0", description="GPS approach point y offset from tank (m)")
+    obstacle_waypoint_arg = DeclareLaunchArgument(
+        "demo_obstacle_waypoint", default_value="true",
+        description="Fly to the obstacle-course waypoint before the tank",
+    )
+    obstacle_waypoint_x_arg = DeclareLaunchArgument(
+        "obstacle_waypoint_x", default_value="-10.0",
+        description="Intermediate waypoint x beyond the demo building (m)",
+    )
+    obstacle_waypoint_y_arg = DeclareLaunchArgument(
+        "obstacle_waypoint_y", default_value="14.0",
+        description="Intermediate waypoint y beyond the demo building (m)",
+    )
+    cruise_speed_arg = DeclareLaunchArgument(
+        "cruise_speed", default_value="1.8",
+        description="GPS navigation cruise speed (m/s)",
+    )
+    takeoff_altitude_arg = DeclareLaunchArgument("takeoff_altitude", default_value="4.0", description="Climb height above home GPS (m)")
+    waypoint_altitude_arg = DeclareLaunchArgument("waypoint_altitude", default_value="104.0", description="Target waypoint WGS84 altitude (m)")
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -89,6 +159,10 @@ def generate_launch_description():
             "headless": LaunchConfiguration("headless"),
             "world": LaunchConfiguration("world"),
             "direct_motors": LaunchConfiguration("direct_motors"),
+            "spawn_x": LaunchConfiguration("spawn_x"),
+            "spawn_y": LaunchConfiguration("spawn_y"),
+            "spawn_z": LaunchConfiguration("spawn_z"),
+            "follow_drone": LaunchConfiguration("follow_drone"),
         }.items(),
     )
 
@@ -129,6 +203,24 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration("use_rviz")),
     )
 
+    # Gazebo odometry uses world coordinates in its `odom` frame, while the
+    # GPS path uses a local ENU `map` frame whose origin is the spawn/home.
+    # This fixed transform keeps the moving base_link and GPS path in one RViz view.
+    map_to_odom = Node(
+        package="tf2_ros",
+        executable="static_transform_publisher",
+        name="map_to_odom",
+        arguments=[
+            "--x", PythonExpression(["-1.0 * ", LaunchConfiguration("spawn_x")]),
+            "--y", PythonExpression(["-1.0 * ", LaunchConfiguration("spawn_y")]),
+            "--z", PythonExpression(["-1.0 * ", LaunchConfiguration("spawn_z")]),
+            "--yaw", "0", "--pitch", "0", "--roll", "0",
+            "--frame-id", "map", "--child-frame-id", "odom",
+        ],
+        condition=UnlessCondition(LaunchConfiguration("enable_localization")),
+        output="screen",
+    )
+
     lidar_localization = Node(
         package="robonika_bringup",
         executable="lidar_localization.py",
@@ -148,6 +240,7 @@ def generate_launch_description():
                 "use_sim_time": True,
                 "enabled": LaunchConfiguration("enable_avoidance"),
                 "external_navigation": LaunchConfiguration("enable_gps_nav"),
+                "cruise_speed": ParameterValue(LaunchConfiguration("cruise_speed"), value_type=float),
             }
         ],
         condition=IfCondition(LaunchConfiguration("enable_avoidance")),
@@ -171,6 +264,16 @@ def generate_launch_description():
             {
                 "use_sim_time": True,
                 "enabled": LaunchConfiguration("enable_gps_nav"),
+                "target_world_x": ParameterValue(LaunchConfiguration("target_x"), value_type=float),
+                "target_world_y": ParameterValue(LaunchConfiguration("target_y"), value_type=float),
+                "waypoint_offset_x": ParameterValue(LaunchConfiguration("target_offset_x"), value_type=float),
+                "waypoint_offset_y": ParameterValue(LaunchConfiguration("target_offset_y"), value_type=float),
+                "demo_obstacle_waypoint": LaunchConfiguration("demo_obstacle_waypoint"),
+                "obstacle_waypoint_x": ParameterValue(LaunchConfiguration("obstacle_waypoint_x"), value_type=float),
+                "obstacle_waypoint_y": ParameterValue(LaunchConfiguration("obstacle_waypoint_y"), value_type=float),
+                "cruise_speed": ParameterValue(LaunchConfiguration("cruise_speed"), value_type=float),
+                "takeoff_altitude": ParameterValue(LaunchConfiguration("takeoff_altitude"), value_type=float),
+                "waypoint_altitude": ParameterValue(LaunchConfiguration("waypoint_altitude"), value_type=float),
             }
         ],
         condition=IfCondition(LaunchConfiguration("enable_gps_nav")),
@@ -205,6 +308,21 @@ def generate_launch_description():
             enable_gps_imu_arg,
             enable_gps_nav_arg,
             enable_ir_arg,
+            follow_drone_arg,
+            obstacle_waypoint_arg,
+            obstacle_waypoint_x_arg,
+            obstacle_waypoint_y_arg,
+            cruise_speed_arg,
+            spawn_x_arg,
+            spawn_y_arg,
+            spawn_z_arg,
+            target_x_arg,
+            target_y_arg,
+            target_offset_x_arg,
+            target_offset_y_arg,
+            takeoff_altitude_arg,
+            waypoint_altitude_arg,
+            OpaqueFunction(function=prepare_world),
             gazebo_launch,
             controller,
             lidar_localization,
@@ -214,5 +332,6 @@ def generate_launch_description():
             ir_target_detector,
             ammo_dropper,
             rviz2,
+            map_to_odom,
         ]
     )

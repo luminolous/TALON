@@ -27,6 +27,17 @@
       </geometry>
       <material name="dark_grey"/>
     </visual>
+    <!-- PX4 X8 has two crossbars joining the four rotor motors to the fuselage. -->
+    <visual name="left_motor_column">
+      <origin xyz="0.0 0.35 0.01" rpy="0 0 0"/>
+      <geometry><box size="0.74 0.03 0.03"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <visual name="right_motor_column">
+      <origin xyz="0.0 -0.35 0.01" rpy="0 0 0"/>
+      <geometry><box size="0.74 0.03 0.03"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
     <visual name="lidar_mast">
       <origin xyz="0.32 0.0 0.135" rpy="0.0 0.0 0.0"/>
       <geometry>
@@ -121,6 +132,10 @@
       <origin xyz="${x} ${y} 0.07" rpy="0.0 0.0 0.0"/>
     </joint>
     <link name="${name}">
+      <visual name="${name}_motor_hub">
+        <geometry><cylinder radius="0.02" length="0.035"/></geometry>
+        <material name="dark_grey"/>
+      </visual>
       <visual>
         <geometry>
           <mesh filename="package://robonika_description/models/standard_vtol/meshes/iris_prop_ccw.dae"
@@ -135,5 +150,27 @@
   <xacro:vtol_rotor name="rotor_1" x="-0.35" y="0.35"/>
   <xacro:vtol_rotor name="rotor_2" x="0.35" y="0.35"/>
   <xacro:vtol_rotor name="rotor_3" x="-0.35" y="-0.35"/>
+
+  <!-- Rear-mounted pusher: the fifth VTOL motor present in the Gazebo SDF. -->
+  <joint name="rotor_puller_fixed" type="fixed">
+    <parent link="base_link"/>
+    <child link="rotor_puller"/>
+    <origin xyz="-0.22 0 0" rpy="0 1.5707963268 0"/>
+  </joint>
+  <link name="rotor_puller">
+    <visual name="rotor_puller_motor_hub">
+      <origin xyz="0 0 -0.04" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.018" length="0.035"/></geometry>
+      <material name="dark_grey"/>
+    </visual>
+    <visual name="rotor_puller_propeller">
+      <origin xyz="0 0 -0.04" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://robonika_description/models/standard_vtol/meshes/iris_prop_ccw.dae"
+              scale="0.8 0.8 0.8"/>
+      </geometry>
+      <material name="prop_blue"/>
+    </visual>
+  </link>
 
 </robot>
