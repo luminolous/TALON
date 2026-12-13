@@ -22,9 +22,9 @@ def load_launch(package, name):
 
 
 @pytest.mark.parametrize("lidar,gps,direct,fused,valid", [
-    ("true", "true", "true", "false", False),
+    ("true", "true", "true", "true", True),
     ("true", "false", "true", "false", True),
-    ("false", "true", "true", "true", True),
+    ("false", "true", "true", "true", False),
     ("false", "false", "false", "true", False),
     ("false", "false", "false", "false", True),
 ])

@@ -14,6 +14,7 @@ Performs 3D obstacle avoidance:
   - Overhead clearance check (prevents climbing into overhangs)
 """
 
+import copy
 import math
 from typing import Optional
 
@@ -92,6 +93,7 @@ class LidarObstacleAvoidance(Node):
         self.declare_parameter("altitude_gain", 0.9)
         self.declare_parameter("max_vertical_speed", 0.8)
         self.declare_parameter("use_waypoints", True)
+        self.declare_parameter("external_navigation", False)
         self.declare_parameter("waypoint_tolerance", 2.2)
         self.declare_parameter(
             "waypoints_flat", [12.0, 0.0, 20.0, 0.0, 17.0, -5.0, 0.0, 0.0]
@@ -117,6 +119,7 @@ class LidarObstacleAvoidance(Node):
             qos_profile_sensor_data,
         )
         self.create_subscription(Odometry, "/odom", self.odom_callback, 10)
+        self.create_subscription(Twist, "/gps/cmd_vel", self.navigation_callback, 10)
 
         self._cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
         self._enable_pub = self.create_publisher(Bool, "/drone_enable", 10)
@@ -124,6 +127,8 @@ class LidarObstacleAvoidance(Node):
         self._top_pts: Optional[np.ndarray] = None
         self._down_pts: Optional[np.ndarray] = None
         self._odom: Optional[Odometry] = None
+        self._navigation_command: Optional[Twist] = None
+        self._navigation_command_time = None
         self._last_scan_time = self.get_clock().now()
         self._turn_direction = 1.0
         self._waypoint_idx = 0
@@ -140,6 +145,10 @@ class LidarObstacleAvoidance(Node):
 
     def odom_callback(self, msg: Odometry) -> None:
         self._odom = msg
+
+    def navigation_callback(self, msg: Twist) -> None:
+        self._navigation_command = copy.deepcopy(msg)
+        self._navigation_command_time = self.get_clock().now()
 
     def top_cloud_callback(self, msg: PointCloud2) -> None:
         pts = cloud_to_xyz(msg)
@@ -181,7 +190,14 @@ class LidarObstacleAvoidance(Node):
         return [(float(flat[i]), float(flat[i + 1])) for i in range(0, len(flat) - 1, 2)]
 
     def control_loop(self) -> None:
+        external_navigation = bool(self.get_parameter("external_navigation").value)
         command = Twist()
+        if external_navigation:
+            if (self._navigation_command is None or self._navigation_command_time is None
+                    or (self.get_clock().now() - self._navigation_command_time).nanoseconds > 500_000_000):
+                self._cmd_pub.publish(command)
+                return
+            command = copy.deepcopy(self._navigation_command)
         enabled = bool(self.get_parameter("enabled").value)
         if not enabled:
             if self._was_enabled:
@@ -196,12 +212,13 @@ class LidarObstacleAvoidance(Node):
             return
 
         x, y, z, roll, pitch, yaw = pose
-        target_alt = float(self.get_parameter("target_altitude").value)
-        alt_gain = float(self.get_parameter("altitude_gain").value)
         max_vz = float(self.get_parameter("max_vertical_speed").value)
-        command.linear.z = clamp((target_alt - z) * alt_gain, -max_vz, max_vz)
+        if not external_navigation:
+            target_alt = float(self.get_parameter("target_altitude").value)
+            alt_gain = float(self.get_parameter("altitude_gain").value)
+            command.linear.z = clamp((target_alt - z) * alt_gain, -max_vz, max_vz)
 
-        if not self._takeoff_complete:
+        if not external_navigation and not self._takeoff_complete:
             if z >= target_alt - 0.25:
                 self._takeoff_complete = True
                 self.get_logger().info(
@@ -235,7 +252,14 @@ class LidarObstacleAvoidance(Node):
             & (np.abs(pts_base[:, 1]) <= 1.20)
             & (np.abs(pts_base[:, 2]) <= 0.35)
         )
-        pts_base = pts_base[~airframe]
+        # The top LiDAR sees the belly and rotor hubs at ranges below 0.4 m.
+        # Those self-returns otherwise look like a very close floor/ceiling and
+        # can force an endless climb or descent even in open air.
+        self_echo = (
+            (np.hypot(pts_base[:, 0], pts_base[:, 1]) < 0.75)
+            & (np.abs(pts_base[:, 2]) < 0.75)
+        )
+        pts_base = pts_base[~(airframe | self_echo)]
         if pts_base.shape[0] == 0:
             self._cmd_pub.publish(command)
             return
@@ -280,8 +304,8 @@ class LidarObstacleAvoidance(Node):
         cruise_speed = float(self.get_parameter("cruise_speed").value)
         turn_speed = float(self.get_parameter("turn_speed").value)
 
-        desired_yaw_rate = 0.0
-        if bool(self.get_parameter("use_waypoints").value):
+        desired_yaw_rate = command.angular.z if external_navigation else 0.0
+        if not external_navigation and bool(self.get_parameter("use_waypoints").value):
             waypoints = self._get_waypoints()
             if waypoints:
                 wx, wy = waypoints[self._waypoint_idx]
@@ -297,8 +321,9 @@ class LidarObstacleAvoidance(Node):
                 desired_yaw_rate = clamp(heading_err * 0.85, -turn_speed, turn_speed)
 
         if slab.shape[0] == 0:
-            command.linear.x = cruise_speed
-            command.angular.z = desired_yaw_rate
+            if not external_navigation:
+                command.linear.x = cruise_speed
+                command.angular.z = desired_yaw_rate
             self._cmd_pub.publish(command)
             return
 
@@ -326,15 +351,22 @@ class LidarObstacleAvoidance(Node):
             command.angular.z = self._turn_direction * turn_speed
         elif front < warn_dist:
             ratio = (front - stop_dist) / max(0.1, warn_dist - stop_dist)
-            command.linear.x = cruise_speed * clamp(ratio, 0.15, 1.0)
+            forward_speed = command.linear.x if external_navigation else cruise_speed
+            command.linear.x = forward_speed * clamp(ratio, 0.0, 1.0)
             avoid_bias = (front_left - front_right) / (front_left + front_right + 1e-3)
             avoid_yaw = clamp(avoid_bias * turn_speed * 1.8, -turn_speed, turn_speed)
-            command.angular.z = clamp(
-                0.80 * avoid_yaw + 0.20 * desired_yaw_rate, -turn_speed, turn_speed
-            )
+            if external_navigation:
+                command.angular.z = clamp(
+                    0.65 * desired_yaw_rate + 0.85 * avoid_yaw, -turn_speed, turn_speed
+                )
+            else:
+                command.angular.z = clamp(
+                    0.80 * avoid_yaw + 0.20 * desired_yaw_rate, -turn_speed, turn_speed
+                )
         else:
-            command.linear.x = cruise_speed
-            command.angular.z = desired_yaw_rate
+            if not external_navigation:
+                command.linear.x = cruise_speed
+                command.angular.z = desired_yaw_rate
 
         # 3) 360-degree potential-field repulsion in the drone's 3D collision slab
         min_idx = int(np.argmin(s_dist))

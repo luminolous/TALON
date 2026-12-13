@@ -30,7 +30,7 @@
         <collision name="floor">
           <geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
         </collision>
-        <visual name="floor">
+        <visual name="floor_visual">
           <geometry><plane><normal>0 0 1</normal><size>200 200</size></plane></geometry>
         </visual>
       </link>

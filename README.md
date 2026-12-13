@@ -1,15 +1,84 @@
-# robonika
+# Robonika — Drone Surveillance and Targeting
 
-Workspace ROS 2 Jazzy & Gazebo Sim (Harmonic / `ros_gz`) untuk simulasi drone surveillance (`standard_vtol`).
+## Overview
 
-## Struktur Package
+Robonika adalah proyek simulasi VTOL dengan ROS 2 Jazzy dan Gazebo Harmonic. Satu launch menyatukan environment Gray House yang berasal dari project Unity, drone dengan lima motor, sensor, navigasi, penghindaran obstacle, hatch servo, pelepasan payload, serta RViz2. Seluruh target dan pelepasan payload berjalan di simulasi Gazebo.
 
-- `src/robonika_description` — Model `standard_vtol` (SDF + mesh), URDF/Xacro untuk TF2/RViz2, dan konfigurasi RViz2
-- [`src/robonika_control`](src/robonika_control/README.md) — Pengendali PID bertingkat untuk mode multicopter, panduan demo, dan hasil pengujian Gazebo.
-- `src/robonika_gazebo` — World SDF Gazebo (`surveillance.sdf`), konfigurasi `ros_gz_bridge`, dan `gazebo.launch.py`
-- `src/robonika_bringup` — Launch utama (`sim.launch.py`) beserta node Python `lidar_localization.py`, `lidar_obstacle_avoidance.py`, `gps_imu_fusion.py`, `gps_waypoint_nav.py`, dan `ir_target_detector.py`
+## Objective
 
-## Build
+Menemukan target tank dengan kamera infrared, mencapai area target sambil menghindari obstacle, hover dengan stabil, lalu membuka hatch untuk menjatuhkan payload. Demo kelas dapat menentukan jumlah minimum target dan batas waktu; world saat ini berisi satu Leopard2. Gazebo melaporkan kontak payload dengan target sebagai `HIT` atau kontak selain target / timeout sebagai `MISS`.
+
+## Deskripsi Singkat Proyek
+
+Saat launch, VTOL muncul di pad terbuka, naik, terbang lurus menuju gedung Gray House, menghindari gedung dengan LiDAR, lalu melanjutkan ke waypoint tepat di atas tank. Kamera thermal membantu memusatkan target. GPS dan IMU memberi posisi ENU, orientasi, dan kecepatan untuk kontrol PID. Setelah IR lock dan hover stabil, node dropper membuka hatch servo, melepas payload, lalu menunggu kontak untuk konfirmasi hasil.
+
+## Environment
+
+World utama adalah `src/robonika_gazebo/worlds/gray_house.sdf`, dengan aset Gazebo hasil ekspor dari Unity:
+
+- Terrain pasir dari heightmap dan material di `models/desert_ground`.
+- Kota Gray House bertekstur dari mesh di `models/gray_house`.
+- Sky dome di `models/desert_sky`.
+- Tank Leopard2 demo di `(-5, 14, 0.05)` meter.
+- VTOL demo di `(-27, 14, 0.35)` meter; titik spawn berada di sisi barat gedung pada sekitar `(-17.7, 14.4)`.
+- Waypoint rute di `(-10, 14)` berada di sisi timur gedung; waypoint target default tepat di tengah tank.
+
+Launch membuat salinan sementara world, sehingga posisi tank bisa ditimpa dengan argumen `target_x` dan `target_y` tanpa mengedit world asli. Posisi spawn dapat diatur dengan `spawn_x`, `spawn_y`, dan `spawn_z`. Pastikan koordinat pilihan tetap di atas tanah dan di luar collision kota. Posisi awal sudah dipilih di luar area bangunan; spawn yang diubah perlu diperiksa di Gazebo sebelum demo otonom.
+
+Unity project sumber ada di `unity/Robonika Environmnet`. Gazebo menggunakan salinan hasil ekspor yang tersimpan dalam package `robonika_gazebo`; perubahan di Unity tidak otomatis tersinkron ke Gazebo. Detail collision beberapa objek kota memakai volume sederhana sehingga tidak selalu mengikuti mesh visual dengan presisi.
+
+## Struktur Workspace dan Perannya
+
+| Path | Peran |
+|---|---|
+| `src/robonika_description` | Model VTOL SDF, URDF/Xacro, mesh, TF2, dan konfigurasi RViz. |
+| `src/robonika_gazebo/worlds` | World Gray House, arena kontrol, surveillance, dan empty. |
+| `src/robonika_gazebo/models` | Terrain, kota, sky, Leopard2, dan payload. |
+| `src/robonika_gazebo/config` | Bridge ROS–Gazebo dan konfigurasi lima motor individual. |
+| `src/robonika_gazebo/launch` | Menjalankan Gazebo, spawn VTOL, dan bridge Gazebo. |
+| `src/robonika_bringup/launch/sim.launch.py` | Entry point untuk simulasi terintegrasi dan opsi komponen. |
+| `src/robonika_bringup/scripts` | Fusion GPS–IMU, waypoint navigator, LiDAR avoidance/localization, IR detector, dan dropper. |
+| `src/robonika_control` | Flight controller PID, feedback, allocator motor, parameter, tools, serta hasil pengujian kontrol. |
+| `unity/Robonika Environmnet` | Project Unity sumber environment; tidak dibutuhkan untuk menjalankan Gazebo. |
+| `docs/images` | Gambar dokumentasi IR dan RViz. |
+
+## Arsitektur dan Mekanisme
+
+### 1. Environment
+
+Gazebo memuat terrain, Gray House, Leopard2, serta model VTOL dan payload. Rute demo mengarahkan drone menyeberangi gedung pada lintasan awal, lalu menuju tank. LiDAR mengubah kecepatan/arah saat mendeteksi collision gedung. Waypoint akhir dihitung dari koordinat tank world ditambah `target_offset_x/y`; default `(0, 0)` menaruhnya tepat di atas tank agar demo cepat dan lock IR tidak menunggu pencarian panjang. GPS waypoint memakai koordinat WGS84 dari origin world.
+
+### 2. Sensor
+
+- **LiDAR atas dan bawah** menerbitkan `/scan/points` dan `/down_scan/points`. LiDAR atas dipakai untuk penghindaran obstacle; LiDAR bawah menyediakan clearance/dukungan lokalisasi.
+- **Infrared / thermal camera** menghadap bawah pada `/ir_camera/image`. `ir_target_detector` menerbitkan `/ir/target_detected`, `/ir/target_count`, `/ir/target_locked`, `/ir/target_offset`, dan `/ir/debug_image`.
+- **IMU** menerbitkan sikap, laju sudut, dan percepatan pada `/imu`.
+- **GPS** menerbitkan WGS84 fix pada `/gps/fix`.
+- **GPS–IMU fusion** mengubah fix ke ENU lokal dan menerbitkan `/gps_imu/odom`, `/gps_imu/path`, serta `/gps_imu/home`.
+- **Radar** belum terpasang sebagai sensor aktif. Obstacle avoidance saat ini memakai LiDAR.
+
+### 3. Controller
+
+`gps_waypoint_nav` menerbangkan drone menuju titik pendekatan, memberi status misi, menghitung jarak ke waypoint, lalu memakai offset centroid IR untuk koreksi akhir dan lock. `lidar_obstacle_avoidance` menyaring perintah navigasi sebelum masuk ke `/cmd_vel`; apabila ada obstacle, filter memperlambat atau mengubah perintah dan mengatur clearance.
+
+Flight controller PID bertingkat menggunakan data IMU serta odometry. PID kecepatan menentukan percepatan yang diminta, kendali sikap mengubahnya menjadi target roll/pitch, lalu pengendali laju memakai giroskop untuk koreksi motor. Estimasi posisi dapat memakai `/gps_imu/odom` dengan `use_fused_odom:=true`. Paket controller juga berisi penanganan data sensor/perintah usang, pendaratan, fault, diagnostics, dan tools pengujian; detail serta grafik ada di `src/robonika_control/docs/hasil-v02.md`.
+
+Secara default lokalisasi/pemetaan SLAM LiDAR nonaktif untuk mengurangi beban komputer saat demo. Sensor LiDAR dan obstacle avoidance tetap aktif. Aktifkan pemetaan dengan `enable_localization:=true` bila dibutuhkan; pemetaan menambah beban CPU.
+
+### 4. Aktuator
+
+- **Motor 0–3** adalah rotor pengangkat dan pengendali roll/pitch/yaw.
+- **Motor 4** adalah pusher untuk dorongan maju dan idle saat hover.
+- **Servo 3** mengendalikan `ammo_hatch_joint` lewat `/servo_3`.
+- **Payload** terkunci di bawah hatch oleh plugin Gazebo `DetachableJoint`. Node `ammo_dropper` hanya memulai urutan drop ketika IR target terdeteksi dan terkunci, controller hover, odometry stabil, dan perintah gerak berhenti. Setelah hatch terbuka dan payload dilepas, sensor kontak Gazebo menerbitkan `/ammo/contact`; hasil misi ada pada `/mission/impact_status` (`WAITING_FOR_IMPACT`, `HIT`, atau `MISS`). Status pelepasan mekanis ada di `/mission/drop_status` dan `/mission/ammunition_dropped`.
+
+Allocator membaca parameter fisik model dan menghasilkan perintah untuk lima motor. Keempat rotor utama mengangkat VTOL; motor kelima memberi thrust maju saat diperlukan.
+
+## Cara Menjalankan
+
+### Persiapan dan build
+
+Lingkungan yang digunakan: Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic, `ros_gz`, RViz2, dan Xacro.
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -17,273 +86,146 @@ colcon build --symlink-install
 source install/setup.bash
 ```
 
-## Controller PID untuk simulasi
-
-Setelah workspace dibangun dan `install/setup.bash` di-source, satu perintah berikut
-menjalankan world surveillance, model drone, bridge sensor/aktuator, controller PID,
-node navigasi dan deteksi IR, serta RViz2:
+### Jalankan sistem terintegrasi
 
 ```bash
 ros2 launch robonika_bringup sim.launch.py
 ```
 
-Mode PID dan lima kanal motor aktif secara default. Untuk memakai controller velocity
-bawaan Gazebo sebagai pembanding, jalankan `direct_motors:=false`. Navigasi GPS
-memerlukan `enable_avoidance:=false enable_gps_nav:=true`; hindari mengaktifkan keduanya
-bersamaan karena sama-sama mengirim `/cmd_vel`. Tambahkan `headless:=true use_rviz:=false`
-untuk server-only. Untuk lepas landas dan mendarat manual, ikuti
-[panduan controller](src/robonika_control/README.md).
+Default mengaktifkan Gazebo GUI, RViz2, lima motor, GPS–IMU, GPS waypoint, LiDAR avoidance, kamera IR, controller, dan dropper. Lokalisasi SLAM nonaktif untuk menjaga simulasi lebih responsif.
 
-Workspace saat ini belum memuat sensor radar atau mekanisme servo untuk melepas
-amunisi, dan belum ada node penilaian target/jumlah target dalam batas waktu. Sensor
-LiDAR, kamera IR, IMU, GPS, empat rotor angkat serta motor pendorong kelima sudah ada
-di simulasi; kanal pendorong kelima memang dipertahankan mati dalam mode multicopter.
-Jadi launch gabungan menjalankan stack simulasi dan surveillance yang tersedia, tetapi
-belum menjalankan misi penghancuran target end-to-end.
-
-Untuk menguji pengereman, gangguan samping dan kehilangan sensor tanpa GUI, jalankan
-`wsl.exe -d Ubuntu-24.04 --exec bash tools/run_pid_wsl.sh --check-control`.
-Lihat [hasil pengukuran dan batas pengujian versi 0.2](src/robonika_control/docs/hasil-v02.md).
-
-## Sistem LiDAR 3D (Lokalisasi & Obstacle Avoidance)
-
-Model `standard_vtol` telah dimodifikasi untuk simulasi ROS 2 + Gazebo Sim:
-
-- **LiDAR 3D Multi-Layer** (`lidar_link`, terpasang pada tiang fisik `lidar_mast_visual` di atas badan pesawat `z = 0.225 m` agar bebas dari *winglet* `x8_wing`): 180 sampel horizontal (360°) × 16 channel vertikal (`-50°` ke bawah hingga `+15°` ke atas), jangkauan `0.20–35.0 m`, 10 Hz, mempublikasikan `/scan/points` (`sensor_msgs/PointCloud2`) dan `/scan`.
-- **Downward Belly LiDAR** (`down_lidar_link`, menempel langsung di bawah perut pesawat `z = -0.082 m` menghadap lurus ke bawah `-Z`): sapuan kerucut `±25°` (16×16 channel), jangkauan `0.12–40.0 m`, 15 Hz, mempublikasikan `/down_scan/points` dan `/down_scan` untuk mendeteksi objek, gedung, tank, dan permukaan tanah tepat di bawah drone.
-- **IMU & Odometry Gazebo**: sensor `imu_sensor` (`/imu`) dan plugin `OdometryPublisher` (`/odom`, TF `odom -> base_link`).
-- **Controller Terstabilisasi**: plugin `gz::sim::systems::MulticopterVelocityControl` pada `standard_vtol` yang mengendalikan `rotor_0`–`rotor_3` via `/cmd_vel` (`geometry_msgs/Twist`) dan `/drone_enable` (`std_msgs/Bool`). *(Plugin `LiftDrag` sayap tetap dan `MulticopterMotorModel` pada `rotor_puller` dinonaktifkan sementara selama mode hover/multicopter.)*
-- **TF2 Tree (REP-105)**: `map -> odom` (`lidar_localization`) -> `base_link` (`OdometryPublisher`) -> `lidar_link` & `down_lidar_link` (`robot_state_publisher`).
-- **Node `lidar_localization.py`**: memisahkan titik tanah dan objek 3D dari `/scan/points` + `/down_scan/points`, membangun peta voxel 3D (`/map_3d`) serta *OccupancyGrid* 2D (`/map`), menjalankan *correlative scan-to-map matching* berbasis *Euclidean Distance Transform*, lalu mempublikasikan TF `map -> odom`, `/localized_pose`, dan `/drone_path`.
-- **Node `lidar_obstacle_avoidance.py`**: melakukan *3D obstacle avoidance* — memeriksa halangan di *vertical collision slab* (`±vertical_clearance`), koridor selebar sayap, tolakan 360°, serta *vertical clearance* di bawah (`min_under_clearance`) dan atas (`min_above_clearance`) sambil bernavigasi antar *waypoint*.
-
-## Menjalankan
-
-1. **Preview model robot di RViz2 saja:**
-   ```bash
-   ros2 launch robonika_description display.launch.py
-   ```
-
-2. **Simulasi di Gazebo saja:**
-   ```bash
-   ros2 launch robonika_gazebo gazebo.launch.py
-   ```
-
-3. **Simulasi lengkap (Gazebo + PID + LiDAR localization/avoidance + GPS/IMU + IR + RViz2):**
-   ```bash
-   ros2 launch robonika_bringup sim.launch.py
-   ```
-
-## Environment Gray House
-
-Unity scene `Assets/Scenes/GrayHouse.unity` adalah sumber layout. Model Gazebo
-tersedia di `src/robonika_gazebo/models/gray_house/`. Build paket Gazebo, lalu
-jalankan world tanpa spawn robot:
+Argumen penting:
 
 ```bash
-colcon build --symlink-install --packages-up-to robonika_gazebo
-source install/setup.bash
-ros2 launch robonika_gazebo gazebo.launch.py spawn_robot:=false \
-  world:="$(ros2 pkg prefix --share robonika_gazebo)/worlds/gray_house.sdf"
+# Ubah spawn drone (meter dalam world)
+ros2 launch robonika_bringup sim.launch.py spawn_x:=-27 spawn_y:=14 spawn_z:=0.35
+
+# Ubah posisi tank dan titik approach relatif ke tank
+ros2 launch robonika_bringup sim.launch.py target_x:=-5 target_y:=14 \
+  target_offset_x:=0 target_offset_y:=0
+
+# Demo obstacle course: lurus melewati gedung, lalu ke tank
+ros2 launch robonika_bringup sim.launch.py spawn_x:=-27 spawn_y:=14 \
+  target_x:=-5 target_y:=14 \
+  obstacle_waypoint_x:=-10 obstacle_waypoint_y:=14 \
+  target_offset_x:=0 target_offset_y:=0 cruise_speed:=1.8 \
+  takeoff_altitude:=4 waypoint_altitude:=104
+
+# Aktifkan pemetaan LiDAR (lebih berat)
+ros2 launch robonika_bringup sim.launch.py enable_localization:=true
+
+# Tanpa GUI untuk menghemat resource
+ros2 launch robonika_bringup sim.launch.py headless:=true use_rviz:=false
 ```
 
-Tambahkan `headless:=true` untuk uji server tanpa GUI.
+Demo obstacle course ditargetkan menyelesaikan takeoff hingga kontak target dalam maksimal sekitar 40 detik waktu simulasi: lintasannya pendek, speed 1.8 m/s, dan waypoint akhir tepat di tank. Waktu dinding dapat lebih lama jika komputer menjalankan Gazebo di bawah real-time factor 1; durasi end-to-end tetap bergantung pada respons fisika, deteksi IR, dan keadaan simulator. `obstacle_waypoint_x/y` mengatur titik setelah gedung; `demo_obstacle_waypoint:=false` melewati titik antara. `spawn_z` adalah koordinat world, bukan ketinggian takeoff. `takeoff_altitude` mengatur climb relatif ke GPS home; `waypoint_altitude` adalah altitude WGS84 absolut (default world sekitar 100 m, sehingga `104` berarti sekitar 3.65 m di atas home demo). Untuk memindahkan tank, ubah `target_x/y`; navigator menghitung ulang target waypoint dari lokasi tank.
 
-World Gray House memakai panorama turunan HDRI sebagai latar visual, bukan
-sebagai sumber cahaya. Cahaya dan bayangan berasal dari lampu arah `warm_sun`.
+### Lihat model VTOL saja di RViz
 
-### Terrain Unity dan Gazebo
+Untuk melihat model robot dan TF tanpa Gazebo, jalankan:
 
-`Desert Terrain` adalah Unity Terrain yang dapat dibentuk memakai **Paint
-Terrain → Raise or Lower Terrain**. Ground bawaan model dihapus dari scene;
-terrain yang sama membentuk lantai gurun dan pegunungan di sekeliling kota.
-Gazebo menggunakan heightmap dengan permukaan visual dan collision yang sesuai.
-HDRI hanya menjadi latar langit.
+```bash
+ros2 launch robonika_description display.launch.py use_gui:=false
+```
 
-Terrain Unity dan heightmap Gazebo adalah aset terpisah, bukan sinkronisasi
-runtime. Setelah sculpt ulang di Unity, ekspor ulang heightmap 16-bit ke
-`src/robonika_gazebo/models/desert_ground/heightmap.png`, lalu restart Gazebo.
-Di workstation ini tersedia menu lokal **Robonika → Gray House → Export Terrain
-to Gazebo**; tool editor tersebut tidak disertakan dalam repo. Terrain harus
-tetap beresolusi 513 × 513, ukuran 2400 × 220 × 2400 meter, dan posisi
-`(-1200, 0, -1200)` di Unity. Ekspor lokal menormalisasi tinggi PNG dan
-menyesuaikan `size.z` serta `pos.z` pada SDF agar skala elevasinya cocok.
-Shading kedua engine tidak harus identik; tank
-Unity adalah preview terpisah dari model Gazebo.
+RViz memakai URDF/Xacro dari `robonika_description` dan menampilkan RobotModel, TF, serta grid. Opsi `use_gui:=true` membuka joint-state slider, bukan simulasi penerbangan. Tutup dengan Ctrl+C.
 
-Objek Gray House memakai nama kategori sederhana seperti `Tall Building 1`,
-`Road 1`, dan `Metal Object 1`. Objek yang fungsinya tidak diketahui diberi
-nama `Small Object` atau `Large Object`.
+## Demo dan Tes Sistem
 
-### Kendali tank simulasi
+Jalankan launch default. Buka terminal kedua untuk memantau topik dan status:
 
-World Gray House menyertakan plugin kendali keyboard di GUI Gazebo. Klik tombol
-**Arm keyboard** pada panel **Tank Control** untuk mengaktifkan kendali; plugin
-mulai dalam keadaan nonaktif agar tombol tidak mengganggu navigasi GUI atau
-pengetikan. Saat aktif, tahan `W`/`S` untuk maju/mundur dan `A`/`D` untuk
-berbelok; kombinasi tombol, misalnya `W+A` atau `W+D`, mengendalikan gerak
-sekaligus. Lepas `W`/`S` untuk memperlambat gerak seperti biasa; `Space`
-mengaktifkan **brake** yang lebih kuat sampai tank berhenti. Setelah mengerem,
-lepaskan lalu tekan ulang tombol arah untuk bergerak lagi. Jarak berhenti tetap
-bergantung pada physics, gesekan, dan permukaan.
+```bash
+source /opt/ros/jazzy/setup.bash
+source install/setup.bash
+ros2 topic echo /controller/status
+ros2 topic echo /gps/cmd_vel
+ros2 topic echo /ir/target_count
+ros2 topic echo /ir/target_locked
+ros2 topic echo /mission/drop_status
+ros2 topic echo /mission/impact_status
+```
 
-Kendali hanya menerima tombol ketika plugin aktif dan fokus berada di GUI
-Gazebo; kehilangan fokus otomatis menonaktifkan kendali dan mengirim berhenti.
-Aktifkan hanya satu pengendali tank pada satu waktu. Perintah plugin melewati
-`/tank/keyboard_cmd` → bridge ROS `/tank/cmd_vel` → watchdog tank yang sudah ada
-→ `/tank/drive` → Gazebo `/tank/cmd_vel`. Sinyal rem melewati
-`/tank/keyboard_brake` → ROS `/tank/brake`. Watchdog tetap menghentikan tank
-bila aliran perintah terputus. Kendali ini terpisah dari command drone `/cmd_vel`;
-odometri tersedia di `/tank/odom`.
+Terminal launch menampilkan transisi `SEARCHING`, `APPROACHING`, `HOVERING / WAITING FOR DROP`, lock IR, pelepasan, lalu konfirmasi `HIT`/`MISS`. Log navigator juga memberi jarak ke waypoint terdekat dan jumlah target IR aktif.
 
-Plugin dibangun sebagai `libTankKeyboard.so` terhadap Gazebo GUI 8 dan Qt 5.
-Saat diluncurkan melalui `gazebo.launch.py`, direktori `lib` paket ditambahkan
-ke `GZ_GUI_PLUGIN_PATH` agar Gazebo dapat memuat plugin dari instalasi workspace.
+1. **Environment dan spawn:** Gazebo menampilkan terrain, kota bertekstur, tank, dan drone di area terbuka. View awal diarahkan ke posisi spawn. Jika kamera perlu dikunci ke drone, pilih `standard_vtol` di Entity Tree, klik kanan, lalu pilih **Follow**. RViz juga mengunci view ke frame `base_link`, jadi model tetap terpusat saat terbang.
+2. **Sensor dan integrasi:** pastikan tiap stream menerima data:
 
-Collision gedung dan objek dekat permukaan memakai kotak perkiraan, bukan
-permukaan mesh presisi. Bagian terpisah dari satu objek dipecah menjadi
-beberapa collider agar ruang di antaranya tidak otomatis tertutup. Detail
-tipis atau melayang tidak semuanya mempunyai collision; LiDAR tetap
-menggunakan mesh visual.
-
-### LiDAR
-
-World mengaktifkan sistem sensor `ogre2`. Sensor `gpu_lidar` melihat geometri
-visual Gazebo, sedangkan tabrakan kendaraan memakai elemen collision. Keduanya
-harus ada dan tidak otomatis saling menggantikan. Implementasi drone pada branch
-`lidar_dev` menggunakan `/scan/points` dan `/down_scan/points`, dengan jangkauan
-maksimum masing-masing 35 m dan 40 m. Cabang tersebut belum digabung ke branch
-ini; integrasikan sensor dan bridge-nya dari branch tersebut untuk pemakaian
-bersama. Objek hanya terdeteksi saat berada di jangkauan dan bidang pandang,
-tidak terhalang, dan memiliki geometri visual yang bisa dirender.
-
-FBX dan tekstur Gray House serta paket Kucher disertakan di project Unity.
-
-### Kredit aset
-
-- [The Gray House — Konstantin](https://sketchfab.com/3d-models/the-house-in-which-the-gray-house-ff5836706fd74b30adff32d355c99b82)
-  mencantumkan [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
-  dan kredit aset bertekstur kepada Denis Loginovskiy. Modifikasi Robonika:
-  UV dan material tanah/jalan, export mesh statis, dan collision sederhana.
-- [Sandy Gravel](https://polyhaven.com/a/sandy_gravel),
-  [Asphalt 04](https://polyhaven.com/a/asphalt_04), dan
-  [Kloofendal 43d Clear (Pure Sky)](https://polyhaven.com/a/kloofendal_43d_clear_puresky)
-  oleh Poly Haven, [CC0](https://polyhaven.com/license). Panorama Kloofendal
-  dikonversi ke JPEG untuk sky dome visual Gazebo Harmonic.
-4. **Simulasi headless (tanpa GUI Gazebo & tanpa RViz2):**
-   ```bash
-   ros2 launch robonika_bringup sim.launch.py headless:=true use_rviz:=false
-   ```
-
-5. **Kontrol Manual dengan Keyboard (`teleop_twist_keyboard`):**
-
-   Jalankan simulasi dengan controller otomatis dimatikan (Terminal 1):
-   ```bash
-   source /opt/ros/jazzy/setup.bash
-   source install/setup.bash
-   ros2 launch robonika_bringup sim.launch.py enable_avoidance:=false
-   ```
-
-   Jalankan teleop keyboard di Terminal 2 (pastikan jendela Terminal 2 aktif/fokus):
-   ```bash
-   source /opt/ros/jazzy/setup.bash
-   ros2 run teleop_twist_keyboard teleop_twist_keyboard
-   ```
-
-   Tombol kontrol `teleop_twist_keyboard`:
-   - `t` / `b` : naik (`+z`) / turun (`-z`) — tekan `t` untuk *takeoff*
-   - `i` / `,` : maju (`+x`) / mundur (`-x`)
-   - `j` / `l` : putar yaw ke kiri (`+angular.z`) / ke kanan (`-angular.z`)
-   - `u` / `o` / `m` / `.` : maju/mundur sambil berbelok kiri/kanan
-   - `Shift` + `J` / `L` (dan `U`/`I`/`O`/`M`/`<`/`>`) : mode *strafing* geser samping kiri/kanan (`+y` / `-y`)
-   - `k` (atau tombol lain) : berhenti / *hover* (`0`)
-   - `q` / `z` : naikkan / turunkan kecepatan maksimum 10% (`w`/`x` hanya linear, `e`/`c` hanya angular)
-
-6. **Periksa sensor, map 3D, dan TF2:**
    ```bash
    ros2 topic echo /scan/points --once
    ros2 topic echo /down_scan/points --once
-   ros2 topic echo /localized_pose --once
-   ros2 run tf2_ros tf2_echo map base_link
-   ros2 run tf2_tools view_frames
+   ros2 topic echo /imu --once
+   ros2 topic echo /gps/fix --once
+   ros2 topic echo /gps_imu/odom --once
+   ros2 topic echo /ir_camera/image --once
    ```
 
-## Parameter Runtime
+   Untuk thermal false-color gunakan `rqt_image_view` pada `/ir/debug_image`.
+3. **Terbang dan obstacle avoidance:** drone harus lepas landas, terbang lurus ke gedung, lalu belok/climb saat LiDAR mendeteksi obstacle sebelum lanjut ke tank. Bandingkan `/gps/cmd_vel` sebagai arahan navigator dengan `/cmd_vel` setelah filter LiDAR. Periksa `/controller/diagnostics` serta `/motor_0`…`/motor_4`; rotor 0–3 aktif untuk lift dan motor 4 untuk dorongan maju.
+4. **Uji deteksi IR dari waypoint dekat target:** waypoint target default tepat di atas tank supaya run demo singkat. IR tetap harus berubah dari `SEARCHING` ke `DETECTED` lalu `LOCKED`; lihat `/ir/target_offset` atau `/ir/debug_image` untuk koreksi akhir.
+5. **Uji hover, hatch, dan hasil drop:** setelah lock stabil, status drop bertransisi ke `HATCH_OPENING`, `PAYLOAD_RELEASED_CLEARING_HATCH`, lalu `DROPPED`. Payload jatuh dari bawah hatch. `/mission/impact_status` berakhir `HIT` jika collision mengenai Leopard2; jika menyentuh tanah/objek lain atau tak ada kontak dalam batas waktu, status `MISS`.
+6. **Uji visual navigasi di RViz:** tampilkan `/gps_imu/path`, TF, dan RobotModel. Lokalisasi LiDAR dapat diaktifkan terpisah untuk melihat `/map`, tetapi tidak diperlukan oleh GPS waypoint dan akan memakai resource tambahan.
 
-Parameter node *avoidance* dapat diubah saat simulasi berjalan:
+Topik berguna lainnya: `/gps_imu/path`, `/map` (jika SLAM aktif), `/controller/setpoint`, `/controller/error`, `/controller/diagnostics`, `/mission/ammunition_dropped`, dan `/servo_3`.
 
-```bash
-ros2 param set /lidar_obstacle_avoidance target_altitude 3.0
-ros2 param set /lidar_obstacle_avoidance cruise_speed 1.2
-ros2 param set /lidar_obstacle_avoidance stop_distance 4.0
-ros2 param set /lidar_obstacle_avoidance waypoints_flat "[10.0, 4.0, 20.0, 0.0, 0.0, 0.0]"
-```
+### Mode kontrol manual
 
-## Integrasi GPS + IMU & GPS Waypoint
-
-- **Sensor & Bridge**: `navsat_sensor` (`/gps/fix`, `sensor_msgs/msg/NavSatFix`) dan `imu_sensor` (`/imu`, `sensor_msgs/msg/Imu`) terintegrasi dengan `surveillance.sdf` (`gz-sim-navsat-system`, `<spherical_coordinates>`).
-- **Node `gps_imu_fusion.py`**: menggabungkan `/gps/fix` dan `/imu` menjadi estimasi lokal ENU pada `/gps_imu/odom`, `/gps_imu/pose`, `/gps_imu/path`, serta menyimpan titik awal di `/gps_imu/home`.
-- **Node `gps_waypoint_nav.py`**: menavigasi drone berdasarkan daftar waypoint GPS (`waypoints_flat` atau topic `/gps_waypoint`).
-
-Menjalankan simulasi dengan **GPS Waypoint Navigation**:
-```bash
-ros2 launch robonika_bringup sim.launch.py enable_gps_nav:=true enable_avoidance:=false
-```
-
-Mengirim waypoint GPS tambahan saat simulasi berjalan:
-```bash
-ros2 topic pub --once /gps_waypoint sensor_msgs/msg/NavSatFix "{latitude: -7.79545, longitude: 110.36965, altitude: 105.0}"
-```
-
-## Membaca Informasi Node, Topic & Parameter
+Gunakan satu publisher kendali saja. Untuk pengujian manual, nonaktifkan navigator dan filter LiDAR supaya tidak berebut `/cmd_vel`:
 
 ```bash
-# Daftar node aktif dan detail subscriber/publisher
-ros2 node list
-ros2 node info /gps_imu_fusion
-ros2 node info /gps_waypoint_nav
-
-# Stream data sensor & hasil fusion secara live (tekan Ctrl+C untuk berhenti)
-ros2 topic echo /gps/fix
-ros2 topic echo /imu
-ros2 topic echo /gps_imu/odom
-ros2 topic echo /gps_imu/pose
-
-# Cek frekuensi publish topic
-ros2 topic hz /gps/fix /imu /gps_imu/odom
-
-# Cek daftar dan nilai parameter node
-ros2 param list /gps_waypoint_nav
-ros2 param get /gps_waypoint_nav waypoints_flat
+ros2 launch robonika_bringup sim.launch.py \
+  enable_avoidance:=false enable_gps_nav:=false enable_localization:=false
 ```
 
-## Sensor Infrared (Targeting)
-
-- **Kamera Thermal (`ir_camera_link`)**: terpasang di bawah perut drone (`x = 0.10 m, z = -0.085 m`) menghadap lurus ke bawah (`pitch = +90°`), resolusi `320×240` (`L8`, 10 Hz), FOV horizontal default `80°` (`1.396 rad`, dapat diubah di `src/robonika_description/models/standard_vtol/model.sdf`).
-- **Tanda Panas Target**: model tank `leopard2` (`src/robonika_gazebo/models/leopard2/model.sdf`) serta `target_tank_1` & `target_tank_2` (`surveillance.sdf`) dilengkapi plugin `gz::sim::systems::Thermal` bersuhu `420 K` agar kontras terhadap lingkungan (~300 K).
-- **Bridge**: `/ir_camera/image` (`sensor_msgs/msg/Image`) dan `/ir_camera/camera_info` (`sensor_msgs/msg/CameraInfo`).
-- **Node `ir_target_detector.py`** (aktif secara default lewat `enable_ir:=true` di `sim.launch.py`):
-  - `/ir/target_detected` (`std_msgs/Bool`) — `true` jika target panas terdeteksi di FOV kamera.
-  - `/ir/target_locked` (`std_msgs/Bool`) — `true` jika centroid target berada di dalam zona tengah (*lock zone*, siap jatuhkan amunisi).
-  - `/ir/target_offset` (`geometry_msgs/Point`) — error ternormalisasi target relatif terhadap pusat drone (`x`: depan/belakang `[-1, 1]`, `y`: kiri/kanan `[-1, 1]`, `z`: rasio luas piksel panas).
-  - `/ir/debug_image` (`sensor_msgs/Image`, `rgb8`) — visualisasi heatmap *ironbow* dengan crosshair, kotak *lock zone*, dan bounding box target (otomatis tampil di panel `IRTargeting` pada RViz2).
-
-Pengujian & tuning parameter saat simulasi berjalan:
+Pada terminal kedua, panggil takeoff lalu beri command singkat:
 
 ```bash
-ros2 topic echo /ir/target_detected
-ros2 topic echo /ir/target_locked
-ros2 topic echo /ir/target_offset
-ros2 param set /ir_target_detector intensity_threshold 180
-ros2 param set /ir_target_detector lock_tolerance 0.15
+ros2 service call /controller/takeoff std_srvs/srv/Trigger '{}'
+ros2 topic pub -r 10 --times 20 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0.5}}'
+ros2 service call /controller/land std_srvs/srv/Trigger '{}'
 ```
 
-### Tangkapan Layar IR Targeting
+Hentikan sesi dengan Ctrl+C. Untuk pembandingan atau regresi controller, tools dan data versi 0.2 ada di `src/robonika_control/tools` dan `src/robonika_control/docs/hasil-v02.md`; jalankan hanya pada world kontrol datar dan sesi simulasi baru.
 
-Tampilan RViz2 dengan panel `IRTargeting` mendeteksi tank target beserta peta 3D LiDAR:
+### Kendalikan tank Leopard2
 
-![RViz2 IR Targeting](docs/images/rviz_ir_targeting.png)
+Payload disimpan di dalam badan VTOL dan hatch rata dengan badan saat terbang; setelah servo membuka hatch dan joint melepas payload, amunisi keluar dan jatuh. Launch memuat panel **Tank Control** di Gazebo. Klik **Arm keyboard**, arahkan fokus ke viewport 3D Gazebo, lalu tahan tombol:
 
-Output `/ir/debug_image` saat target berada tepat di pusat *lock zone* (`target_locked = true`, bingkai & reticle hijau):
+- `W` / `S`: maju / mundur.
+- `A` / `D`: belok kiri / kanan.
+- `Space`: rem.
+- Klik **Disarm keyboard** untuk melepas kontrol. Panel otomatis disarm saat fokus aplikasi berpindah.
 
-![IR Debug Target Locked](docs/images/ir_debug_locked.png)
+Jika panel tidak terlihat, buka menu plugin Gazebo dan aktifkan **Tank Keyboard**. Alternatif lewat ROS memakai command watchdog:
+
+```bash
+ros2 topic pub -r 10 --times 20 /tank/cmd_vel geometry_msgs/msg/Twist \
+  '{linear: {x: 0.8}, angular: {z: 0.2}}'
+ros2 topic echo /tank/odom --once
+```
+
+Command berhenti setelah publisher berhenti; rem keyboard menghentikan tank dan menunggu odometry memastikan kecepatannya nol sebelum melepas rem.
+
+### Uji perubahan cruising speed dan target altitude
+
+Parameter navigator bisa diubah saat simulasi berjalan. Contoh turunkan cruising speed dan naikkan altitude waypoint:
+
+```bash
+ros2 param set /gps_waypoint_nav cruise_speed 1.0
+ros2 param set /lidar_obstacle_avoidance cruise_speed 1.0
+ros2 param set /gps_waypoint_nav waypoint_altitude 105.0
+ros2 param get /gps_waypoint_nav cruise_speed
+ros2 param get /lidar_obstacle_avoidance cruise_speed
+ros2 param get /gps_waypoint_nav waypoint_altitude
+```
+
+`waypoint_altitude` langsung memperbarui waypoint aktif. Periksa pengaruhnya melalui perintah navigator, setpoint controller, dan odometry:
+
+```bash
+ros2 topic echo /gps/cmd_vel --once
+ros2 topic echo /cmd_vel --once
+ros2 topic echo /controller/setpoint --once
+ros2 topic echo /gps_imu/odom --once
+ros2 topic echo /controller/status --once
+```
+
+Set `cruise_speed` pada kedua node ke nilai yang sama (maksimum controller 2.2 m/s). Speed terlihat pada komponen `linear.x` di `/gps/cmd_vel` dan `/cmd_vel`; saat obstacle dekat, filter LiDAR memang mengurangi command. Altitude saat ini terlihat pada `/gps_imu/odom.pose.pose.position.z` dalam meter relatif terhadap home. `/controller/setpoint` menunjukkan koreksi kecepatan vertikal yang dipakai untuk mencapai altitude baru.
