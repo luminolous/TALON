@@ -87,16 +87,17 @@ class GpsWaypointNavNode(Node):
         self.declare_parameter("loop_waypoints", False)
         self.declare_parameter("takeoff_altitude", 12.0)
         self.declare_parameter("cruise_speed", 1.0)
-        self.declare_parameter("max_vertical_speed", 1.0)
-        self.declare_parameter("max_yaw_rate", 0.8)
-        # Require a precise GPS arrival before the IR lock is allowed to
-        # authorize a drop; a wide radius can center a distant tank in the
-        # camera while the payload still misses it on the ground.
-        self.declare_parameter("arrival_radius", 0.5)
-        self.declare_parameter("altitude_tolerance", 0.6)
+        self.declare_parameter("max_vertical_speed", 1.5)
+        self.declare_parameter("max_yaw_rate", 1.2)
+        # Require a precise GPS arrival when no IR target is visible; once IR
+        # detects the tank within visual_tracking_radius, track it directly so
+        # moving targets can be followed and centered.
+        self.declare_parameter("arrival_radius", 1.5)
+        self.declare_parameter("visual_tracking_radius", 20.0)
+        self.declare_parameter("altitude_tolerance", 0.8)
         self.declare_parameter("control_rate_hz", 20.0)
-        self.declare_parameter("visual_align_speed_gain", 0.6)
-        self.declare_parameter("visual_align_max_speed", 0.3)
+        self.declare_parameter("visual_align_speed_gain", 1.2)
+        self.declare_parameter("visual_align_max_speed", 1.2)
 
         self.home_fix: Optional[NavSatFix] = None
         self.current_odom: Optional[Odometry] = None
@@ -330,10 +331,11 @@ class GpsWaypointNavNode(Node):
             self._publish_hover()
             return
 
+        visual_radius = float(self.get_parameter("visual_tracking_radius").value)
         if (
             is_final_waypoint
-            and horiz_dist <= arrival_radius
-            and abs(dz) <= alt_tol
+            and horiz_dist <= visual_radius
+            and abs(dz) <= max(alt_tol, 1.5)
             and (self.target_detected or self.target_locked)
         ):
             if not self.target_locked:

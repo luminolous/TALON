@@ -105,23 +105,33 @@ class AmmoDropper(Node):
             2.0 * (q.w * q.z + q.x * q.y),
             1.0 - 2.0 * (q.y * q.y + q.z * q.z),
         )
+        qz = math.sin(0.5 * yaw)
+        qw = math.cos(0.5 * yaw)
+        world_name = str(self.get_parameter("world_name").value)
+        req = (
+            f'sdf_filename: "{self.payload_model}" '
+            f'name: "ammo_payload" '
+            f'allow_renaming: false '
+            f'pose: {{ '
+            f'position: {{ x: {pose.position.x:.4f} y: {pose.position.y:.4f} z: {pose.position.z - 0.20:.4f} }} '
+            f'orientation: {{ x: 0.0 y: 0.0 z: {qz:.6f} w: {qw:.6f} }} '
+            f'}}'
+        )
+        # Call Gazebo's create service directly to avoid ros2cli/ros_gz_sim startup latency.
         args = [
-            "ros2", "run", "ros_gz_sim", "create",
-            "-world", str(self.get_parameter("world_name").value),
-            "-file", self.payload_model,
-            "-name", "ammo_payload",
-            "-allow_renaming", "false",
-            "-x", f"{pose.position.x:.4f}",
-            "-y", f"{pose.position.y:.4f}",
-            "-z", f"{pose.position.z - 0.20:.4f}",
-            "-Y", f"{yaw:.5f}",
+            "gz", "service",
+            "-s", f"/world/{world_name}/create",
+            "--reqtype", "gz.msgs.EntityFactory",
+            "--reptype", "gz.msgs.Boolean",
+            "--timeout", "3000",
+            "--req", req,
         ]
         self.payload_process = subprocess.Popen(
             args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
         )
         self.release_since = self.get_clock().now()
         self.get_logger().info(
-            f"Spawning released payload below VTOL at "
+            f"Spawning released payload in world '{world_name}' below VTOL at "
             f"({pose.position.x:.2f}, {pose.position.y:.2f}, {pose.position.z - 0.20:.2f})."
         )
 

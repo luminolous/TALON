@@ -75,9 +75,9 @@ class MotorAllocator:
         speeds = np.sqrt(np.clip(base + max(0.0, scale) * delta, 0, self.limits_squared))
         if not all(map(math.isfinite, speeds)):
             raise ValueError("Non-finite motor speed")
-        # Add modest forward thrust when the commanded path is forward. The
-        # four lift rotors still control height and attitude; the pusher is idle
-        # during hover, reverse, and braking.
-        forward_ratio = min(1.0, max(0.0, (forward_speed - 0.15) / 2.05))
-        pusher_speed = self.pusher_limit * 0.12 * math.sqrt(forward_ratio)
+        # Add forward thrust assist when cruising forward. The four lift rotors
+        # still control height and attitude; the pusher remains idle during
+        # hover, reverse, and braking.
+        forward_ratio = min(1.0, max(0.0, (forward_speed - 0.15) / 3.05))
+        pusher_speed = self.pusher_limit * 0.28 * math.sqrt(forward_ratio)
         return (*speeds.tolist(), pusher_speed), scale < 1.0 or not 0 <= lift <= self.max_lift
