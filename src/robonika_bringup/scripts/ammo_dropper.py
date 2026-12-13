@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""Open the simulated payload hatch after an IR lock is held in hover."""
+
+import rclpy
+from rclpy.node import Node
+from geometry_msgs.msg import Twist
+from nav_msgs.msg import Odometry
+from std_msgs.msg import Bool, Empty, Float64, String
+
+
+class AmmoDropper(Node):
+    def __init__(self):
+        super().__init__("ammo_dropper")
+        self.declare_parameter("lock_dwell", 2.0)
+        self.declare_parameter("hatch_open_time", 0.8)
+        self.declare_parameter("hatch_angle", 0.9)
+        self.declare_parameter("payload_clear_time", 0.5)
+        self.declare_parameter("hover_speed", 0.2)
+        self.declare_parameter("hover_yaw_rate", 0.15)
+
+        self.locked = False
+        self.detected = False
+        self.controller_status = "DISARMED"
+        self.odom = None
+        self.navigation_command = None
+        self.lock_since = None
+        self.open_since = None
+        self.release_since = None
+        self.dropped = False
+
+        self.servo_pub = self.create_publisher(Float64, "/servo_3", 10)
+        self.release_pub = self.create_publisher(Empty, "/mission/release_payload", 10)
+        self.status_pub = self.create_publisher(String, "/mission/drop_status", 10)
+        self.dropped_pub = self.create_publisher(Bool, "/mission/ammunition_dropped", 10)
+        self.create_subscription(Bool, "/ir/target_detected", self._detected, 10)
+        self.create_subscription(Bool, "/ir/target_locked", self._locked, 10)
+        self.create_subscription(String, "/controller/status", self._controller_status, 10)
+        self.create_subscription(Odometry, "/odom", self._odometry, 10)
+        self.create_subscription(Twist, "/gps/cmd_vel", self._navigation_command, 10)
+        self.create_timer(0.1, self._tick)
+        self.get_logger().info("Payload release armed: requires IR lock and stable HOVER.")
+
+    def _detected(self, msg):
+        self.detected = msg.data
+
+    def _locked(self, msg):
+        self.locked = msg.data
+
+    def _controller_status(self, msg):
+        self.controller_status = msg.data
+
+    def _odometry(self, msg):
+        self.odom = msg
+
+    def _navigation_command(self, msg):
+        self.navigation_command = msg
+
+    def _publish_status(self, value):
+        self.status_pub.publish(String(data=value))
+
+    def _tick(self):
+        now = self.get_clock().now()
+        closed = Float64(data=0.0)
+
+        if self.dropped:
+            self.servo_pub.publish(closed)
+            self.dropped_pub.publish(Bool(data=True))
+            self._publish_status("DROPPED")
+            return
+
+        speed_limit = float(self.get_parameter("hover_speed").value)
+        yaw_limit = float(self.get_parameter("hover_yaw_rate").value)
+        state_still = (
+            self.odom is not None
+            and self.navigation_command is not None
+            and abs(self.odom.twist.twist.linear.x) < speed_limit
+            and abs(self.odom.twist.twist.linear.y) < speed_limit
+            and abs(self.odom.twist.twist.linear.z) < speed_limit
+            and abs(self.odom.twist.twist.angular.z) < yaw_limit
+            and abs(self.navigation_command.linear.x) < 0.05
+            and abs(self.navigation_command.linear.y) < 0.05
+            and abs(self.navigation_command.linear.z) < 0.05
+            and abs(self.navigation_command.angular.z) < 0.05
+        )
+        stable_hover = self.controller_status in ("HOVER", "AUTONOMOUS") and state_still
+        valid_lock = self.detected and self.locked
+        if not (stable_hover and valid_lock):
+            self.lock_since = None
+            self.servo_pub.publish(closed)
+            self._publish_status("WAITING_FOR_HOVER_AND_TARGET_LOCK")
+            return
+
+        if self.lock_since is None:
+            self.lock_since = now
+        dwell = (now - self.lock_since).nanoseconds / 1e9
+        lock_dwell = float(self.get_parameter("lock_dwell").value)
+        if self.open_since is None and dwell < lock_dwell:
+            self.servo_pub.publish(closed)
+            self._publish_status("TARGET_LOCKED_WAITING_FOR_HOVER_DWELL")
+            return
+
+        if self.open_since is None:
+            self.open_since = now
+            self.get_logger().info("Target locked in stable hover; opening payload hatch.")
+
+        open_time = (now - self.open_since).nanoseconds / 1e9
+        hatch_time = float(self.get_parameter("hatch_open_time").value)
+        if open_time < hatch_time:
+            angle = float(self.get_parameter("hatch_angle").value)
+            self.servo_pub.publish(Float64(data=angle))
+            self._publish_status("HATCH_OPENING")
+            return
+
+        angle = float(self.get_parameter("hatch_angle").value)
+        if self.release_since is None:
+            self.release_pub.publish(Empty())
+            self.release_since = now
+            self.servo_pub.publish(Float64(data=angle))
+            self._publish_status("PAYLOAD_RELEASED_CLEARING_HATCH")
+            return
+
+        clear_time = (now - self.release_since).nanoseconds / 1e9
+        if clear_time < float(self.get_parameter("payload_clear_time").value):
+            self.servo_pub.publish(Float64(data=angle))
+            self._publish_status("PAYLOAD_RELEASED_CLEARING_HATCH")
+            return
+
+        self.servo_pub.publish(closed)
+        self.dropped = True
+        self.dropped_pub.publish(Bool(data=True))
+        self._publish_status("DROPPED")
+        self.get_logger().info("Payload released; hatch closed. This vehicle carries one payload.")
+
+
+def main(args=None):
+    rclpy.init(args=args)
+    node = AmmoDropper()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, rclpy.executors.ExternalShutdownException):
+        pass
+    finally:
+        if rclpy.ok():
+            node.servo_pub.publish(Float64(data=0.0))
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

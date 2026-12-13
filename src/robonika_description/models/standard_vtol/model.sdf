@@ -437,10 +437,53 @@
         </plugin>
       </sensor>
     </link>
+    <link name="ammo_hatch">
+      <pose>-0.50 0 -0.32 0 0 0</pose>
+      <inertial>
+        <mass>0.08</mass>
+        <inertia><ixx>0.0002</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.0002</iyy><iyz>0</iyz><izz>0.0002</izz></inertia>
+      </inertial>
+      <collision name="hatch_collision">
+        <pose>0.22 0 0 0 0 0</pose>
+        <geometry><box><size>0.44 0.34 0.025</size></box></geometry>
+      </collision>
+      <visual name="hatch_visual">
+        <pose>0.22 0 0 0 0 0</pose>
+        <geometry><box><size>0.44 0.34 0.025</size></box></geometry>
+        <material><ambient>0.24 0.24 0.26 1</ambient><diffuse>0.24 0.24 0.26 1</diffuse></material>
+      </visual>
+      <gravity>0</gravity>
+      <self_collide>0</self_collide>
+    </link>
     <joint name='ir_camera_joint' type='fixed'>
       <parent>base_link</parent>
       <child>ir_camera_link</child>
     </joint>
+    <joint name="ammo_hatch_joint" type="revolute">
+      <pose>-0.50 0 -0.32 0 0 0</pose>
+      <parent>base_link</parent>
+      <child>ammo_hatch</child>
+      <axis>
+        <xyz>0 1 0</xyz>
+        <limit><lower>0</lower><upper>1.1</upper></limit>
+        <dynamics><damping>0.8</damping></dynamics>
+      </axis>
+    </joint>
+    <plugin filename="gz-sim-joint-position-controller-system"
+      name="gz::sim::systems::JointPositionController">
+      <joint_name>ammo_hatch_joint</joint_name>
+      <topic>/model/standard_vtol/joint/ammo_hatch_joint/0/cmd_pos</topic>
+      <p_gain>8</p_gain>
+      <i_gain>0</i_gain>
+      <d_gain>1</d_gain>
+    </plugin>
+    <plugin filename="gz-sim-detachable-joint-system"
+      name="gz::sim::systems::DetachableJoint">
+      <parent_link>base_link</parent_link>
+      <child_model>ammo_payload</child_model>
+      <child_link>payload_link</child_link>
+      <detach_topic>/model/standard_vtol/payload_detach</detach_topic>
+    </plugin>
     <link name='rotor_0'>
       <pose>0.35 -0.35 0.07 0 0 0</pose>
       <inertial>

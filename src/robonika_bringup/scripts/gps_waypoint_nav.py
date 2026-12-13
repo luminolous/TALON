@@ -7,7 +7,7 @@ Subscribes to:
   - /gps_waypoint (sensor_msgs/msg/NavSatFix): dynamic GPS waypoint input
 
 Publishes:
-  - /cmd_vel (geometry_msgs/msg/Twist): body-frame velocity commands
+  - /gps/cmd_vel (geometry_msgs/msg/Twist): body-frame commands for LiDAR safety filtering
   - /drone_enable (std_msgs/msg/Bool): enables MulticopterVelocityControl
 """
 
@@ -15,7 +15,7 @@ import math
 from typing import Optional
 
 import rclpy
-from geometry_msgs.msg import Twist
+from geometry_msgs.msg import Point, Twist
 from nav_msgs.msg import Odometry
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, HistoryPolicy, ReliabilityPolicy
@@ -71,25 +71,21 @@ class GpsWaypointNavNode(Node):
         self.declare_parameter(
             "waypoints_flat",
             [
-                -7.79551,
-                110.36950,
-                104.0,
-                -7.79551,
-                110.36960,
-                104.0,
-                -7.79560,
-                110.36950,
-                104.0,
+                -7.79518776,
+                110.37054941,
+                115.0,
             ],
         )
         self.declare_parameter("loop_waypoints", False)
-        self.declare_parameter("takeoff_altitude", 3.0)
+        self.declare_parameter("takeoff_altitude", 12.0)
         self.declare_parameter("cruise_speed", 1.2)
         self.declare_parameter("max_vertical_speed", 1.0)
         self.declare_parameter("max_yaw_rate", 0.8)
         self.declare_parameter("arrival_radius", 1.5)
         self.declare_parameter("altitude_tolerance", 0.6)
         self.declare_parameter("control_rate_hz", 20.0)
+        self.declare_parameter("visual_align_speed_gain", 0.8)
+        self.declare_parameter("visual_align_max_speed", 0.5)
 
         self.home_fix: Optional[NavSatFix] = None
         self.current_odom: Optional[Odometry] = None
@@ -97,6 +93,11 @@ class GpsWaypointNavNode(Node):
         self.wp_index = 0
         self.taken_off = False
         self.mission_completed = False
+        self.target_detected = False
+        self.target_locked = False
+        self.target_offset = Point()
+        self.payload_dropped = False
+        self.target_hold_logged = False
 
         self._load_waypoints_from_param()
 
@@ -107,7 +108,7 @@ class GpsWaypointNavNode(Node):
             durability=DurabilityPolicy.TRANSIENT_LOCAL,
         )
 
-        self.cmd_pub = self.create_publisher(Twist, "/cmd_vel", 10)
+        self.cmd_pub = self.create_publisher(Twist, "/gps/cmd_vel", 10)
         self.enable_pub = self.create_publisher(Bool, "/drone_enable", 10)
 
         self.create_subscription(Odometry, "/gps_imu/odom", self._odom_callback, 10)
@@ -117,6 +118,10 @@ class GpsWaypointNavNode(Node):
         self.create_subscription(
             NavSatFix, "/gps_waypoint", self._waypoint_callback, 10
         )
+        self.create_subscription(Bool, "/ir/target_detected", self._target_detected, 10)
+        self.create_subscription(Bool, "/ir/target_locked", self._target_locked_cb, 10)
+        self.create_subscription(Point, "/ir/target_offset", self._target_offset, 10)
+        self.create_subscription(Bool, "/mission/ammunition_dropped", self._payload_dropped, 10)
 
         rate = float(self.get_parameter("control_rate_hz").value)
         self.create_timer(1.0 / max(1.0, rate), self._control_loop)
@@ -143,6 +148,22 @@ class GpsWaypointNavNode(Node):
         """Update latest fused local ENU odometry."""
         self.current_odom = msg
 
+    def _target_detected(self, msg: Bool) -> None:
+        self.target_detected = msg.data
+
+    def _target_locked_cb(self, msg: Bool) -> None:
+        self.target_locked = msg.data
+
+    def _target_offset(self, msg: Point) -> None:
+        self.target_offset = msg
+
+    def _payload_dropped(self, msg: Bool) -> None:
+        if msg.data and not self.payload_dropped:
+            self.payload_dropped = True
+            self.mission_completed = True
+            self.wp_index = len(self.waypoints_gps)
+            self.get_logger().info("Payload release confirmed; holding at target waypoint.")
+
     def _waypoint_callback(self, msg: NavSatFix) -> None:
         """Append a runtime GPS waypoint received on /gps_waypoint."""
         if not (
@@ -167,6 +188,10 @@ class GpsWaypointNavNode(Node):
         enabled = bool(self.get_parameter("enabled").value)
         self.enable_pub.publish(Bool(data=enabled))
         if not enabled:
+            return
+
+        if self.payload_dropped:
+            self._publish_hover()
             return
 
         if self.home_fix is None or self.current_odom is None:
@@ -216,25 +241,36 @@ class GpsWaypointNavNode(Node):
         horiz_dist = math.hypot(dx, dy)
 
         if horiz_dist <= arrival_radius and abs(dz) <= alt_tol:
-            self.get_logger().info(
-                f"Reached GPS waypoint {self.wp_index + 1}/{len(self.waypoints_gps)}."
-            )
-            self.wp_index += 1
-            if self.wp_index >= len(self.waypoints_gps):
-                if loop_wps:
-                    self.wp_index = 0
-                    self.get_logger().info("Looping back to first GPS waypoint.")
-                else:
-                    self.mission_completed = True
-                    self.get_logger().info("All GPS waypoints completed. Hovering.")
-                    self._publish_hover()
-                    return
+            if not self.target_locked:
+                self.target_hold_logged = False
+                if self.target_detected:
+                    # IR offset is expressed in body-forward/body-left axes,
+                    # which is also the command convention consumed by Flight.
+                    gain = float(self.get_parameter("visual_align_speed_gain").value)
+                    max_speed = float(self.get_parameter("visual_align_max_speed").value)
+                    cmd.linear.x = clamp(self.target_offset.x * gain, -max_speed, max_speed)
+                    cmd.linear.y = clamp(self.target_offset.y * gain, -max_speed, max_speed)
+                # Keep altitude while waiting for a thermal detection or nudging
+                # the target centroid into the camera's centered lock zone.
+                cmd.linear.z = clamp(0.8 * dz, -max_vz, max_vz)
+                self.cmd_pub.publish(cmd)
+                return
+
+            if not self.target_hold_logged:
+                self.get_logger().info(
+                    f"IR target centered at waypoint {self.wp_index + 1}/{len(self.waypoints_gps)}; holding for stable hover."
+                )
+                self.target_hold_logged = True
+            # Keep the same waypoint active until the dropper confirms the
+            # payload release. If momentum moves the target out of the lock
+            # zone while braking, visual alignment resumes automatically.
+            self._publish_hover()
             return
 
         desired_yaw = math.atan2(dy, dx)
         yaw_error = wrap_angle(desired_yaw - yaw)
 
-        # Rotate world ENU error into drone body frame for MulticopterVelocityControl.
+        # Commands use body-forward/body-left axes; Flight rotates them to ENU.
         dx_body = math.cos(yaw) * dx + math.sin(yaw) * dy
         dy_body = -math.sin(yaw) * dx + math.cos(yaw) * dy
 

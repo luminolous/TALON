@@ -81,5 +81,6 @@ class Cascade:
         torque = [loop.step(target, measured, dt, self.saturated)
                   for loop, target, measured in zip(self.rate, rates, state.rates)]
         lift = self.allocator.mass * up / max(0.5, cp * cr)
-        speeds, self.saturated = self.allocator.allocate(lift, torque)
+        forward_speed = max(0.0, cy * reference[0] + sy * reference[1])
+        speeds, self.saturated = self.allocator.allocate(lift, torque, forward_speed)
         return speeds

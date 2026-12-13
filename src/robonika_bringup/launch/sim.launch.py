@@ -18,8 +18,8 @@ def check_sources(context):
     gps = IfCondition(LaunchConfiguration("enable_gps_nav")).evaluate(context)
     direct = IfCondition(LaunchConfiguration("direct_motors")).evaluate(context)
     fused = IfCondition(LaunchConfiguration("use_fused_odom")).evaluate(context)
-    if lidar and gps:
-        raise RuntimeError("Two /cmd_vel sources: set enable_avoidance:=false for GPS navigation")
+    if gps and not lidar:
+        raise RuntimeError("GPS navigation requires the LiDAR safety filter; keep enable_avoidance:=true")
     if fused and not direct:
         raise RuntimeError("use_fused_odom requires direct_motors:=true")
     return []
@@ -33,15 +33,15 @@ def generate_launch_description():
     )
     fused_arg = DeclareLaunchArgument(
         "use_fused_odom",
-        default_value="false",
-        description="Use the project's /gps_imu/odom estimate for PID feedback",
+        default_value="true",
+        description="Use GPS+IMU fused position and attitude for PID feedback",
     )
     world_arg = DeclareLaunchArgument(
         "world",
         default_value=PathJoinSubstitution(
-            [FindPackageShare("robonika_gazebo"), "worlds", "surveillance.sdf"]
+            [FindPackageShare("robonika_gazebo"), "worlds", "gray_house.sdf"]
         ),
-        description="Gazebo world file",
+        description="Gazebo world file (defaults to the Unity Gray House export)",
     )
     use_rviz_arg = DeclareLaunchArgument(
         "use_rviz",
@@ -70,8 +70,8 @@ def generate_launch_description():
     )
     enable_gps_nav_arg = DeclareLaunchArgument(
         "enable_gps_nav",
-        default_value="false",
-        description="Enable GPS waypoint navigation (set enable_avoidance:=false when active)",
+        default_value="true",
+        description="Enable GPS waypoint navigation through the LiDAR safety filter",
     )
     enable_ir_arg = DeclareLaunchArgument(
         "enable_ir",
@@ -147,6 +147,7 @@ def generate_launch_description():
             {
                 "use_sim_time": True,
                 "enabled": LaunchConfiguration("enable_avoidance"),
+                "external_navigation": LaunchConfiguration("enable_gps_nav"),
             }
         ],
         condition=IfCondition(LaunchConfiguration("enable_avoidance")),
@@ -184,6 +185,14 @@ def generate_launch_description():
         condition=IfCondition(LaunchConfiguration("enable_ir")),
     )
 
+    ammo_dropper = Node(
+        package="robonika_bringup",
+        executable="ammo_dropper.py",
+        name="ammo_dropper",
+        output="screen",
+        parameters=[{"use_sim_time": True}],
+    )
+
     return LaunchDescription(
         [
             use_rviz_arg,
@@ -203,6 +212,7 @@ def generate_launch_description():
             gps_imu_fusion,
             gps_waypoint_nav,
             ir_target_detector,
+            ammo_dropper,
             rviz2,
         ]
     )

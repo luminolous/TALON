@@ -65,7 +65,7 @@ def test_body_to_world_and_yaw():
 
 def test_motor_map_and_vertical_hover(flight):
     allocator = flight.cascade.allocator
-    assert allocator.mass == pytest.approx(5.225)
+    assert allocator.mass == pytest.approx(5.455)
     assert allocator.matrix[1].tolist() == pytest.approx([-7e-6, 7e-6, 7e-6, -7e-6])
     assert np.sign(allocator.matrix[2]).tolist() == [-1, 1, -1, 1]
     assert np.sign(allocator.matrix[3]).tolist() == [-1, -1, 1, 1]
@@ -75,6 +75,8 @@ def test_motor_map_and_vertical_hover(flight):
         assert not saturated and speeds[4] == 0
         assert allocator.matrix @ np.square(speeds[:4]) == pytest.approx([lift, *moments])
         assert all(0 < w < 1500 for w in speeds[:4])
+    cruise, _ = allocator.allocate(9.81 * allocator.mass, ORIGIN, forward_speed=1.1)
+    assert 0 < cruise[4] < allocator.pusher_limit
 
 
 def test_motor_saturation(flight):
@@ -116,7 +118,7 @@ def test_heading_velocity_and_timeout_latches_hold(flight):
     assert flight.step(state, 0.2, 0.01) == STOPPED
     flight.enable(True)
     speeds = flight.step(state, 0.21, 0.01)
-    assert flight.mode == "MANUAL" and speeds[0] > 0 and speeds[4] == 0
+    assert flight.mode == "MANUAL" and speeds[0] > 0 and speeds[4] > 0
     assert flight.reference == pytest.approx((0, 1, 0.5, 0))
     flight.step(sample(x=1, z=2, yaw=math.pi/2), 0.8, 0.01)
     assert flight.mode == "HOVER"

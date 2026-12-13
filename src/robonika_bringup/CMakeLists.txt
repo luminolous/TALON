@@ -7,6 +7,7 @@ install(
   PROGRAMS
     scripts/gps_imu_fusion.py
     scripts/gps_waypoint_nav.py
+    scripts/ammo_dropper.py
     scripts/ir_target_detector.py
     scripts/lidar_localization.py
     scripts/lidar_obstacle_avoidance.py

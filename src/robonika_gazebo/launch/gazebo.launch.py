@@ -49,7 +49,9 @@ def spawn_vtol(context, vtol_path, config_dir):
     nodes.append(Node(
         package="ros_gz_sim",
         executable="create",
-        arguments=[*model_arg, "-name", "standard_vtol", "-z", "0.35"],
+        # The origin of the exported Gray House city intersects a building
+        # collision box. Start on the clear pad west/south of the city.
+        arguments=[*model_arg, "-name", "standard_vtol", "-x", "-50", "-y", "-50", "-z", "0.35"],
         output="screen",
     ))
     return nodes
@@ -59,7 +61,7 @@ def generate_launch_description():
     world_arg = DeclareLaunchArgument(
         "world",
         default_value=PathJoinSubstitution(
-            [FindPackageShare("robonika_gazebo"), "worlds", "surveillance.sdf"]
+            [FindPackageShare("robonika_gazebo"), "worlds", "gray_house.sdf"]
         ),
         description="Full path to Gazebo SDF world file",
     )
@@ -82,6 +84,9 @@ def generate_launch_description():
 
     model_path = PathJoinSubstitution(
         [FindPackageShare("robonika_description"), "models"]
+    )
+    gazebo_model_path = PathJoinSubstitution(
+        [FindPackageShare("robonika_gazebo"), "models"]
     )
     vtol_path = PathJoinSubstitution(
         [FindPackageShare("robonika_description"), "models", "standard_vtol", "model.sdf"]
@@ -160,6 +165,7 @@ def generate_launch_description():
             direct_motors_arg,
             tank_keyboard_plugin_path,
             AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", model_path),
+            AppendEnvironmentVariable("GZ_SIM_RESOURCE_PATH", gazebo_model_path),
             robot_state_publisher,
             gazebo_gui,
             gazebo_headless,
