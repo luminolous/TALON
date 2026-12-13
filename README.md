@@ -2,11 +2,31 @@
 
 **TALON · Final Project Robotika · Kelompok 1**
 
-[Lihat presentasi](docs/presentasi/robotika-fp-kelompok-1.pdf) · [Unduh PDF](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB) · [Buka gambar ukuran penuh](docs/images/gazebo-rviz2.jpeg)
+## Video demo
+
+https://github.com/user-attachments/assets/becca8a8-832a-45fb-b2c9-97745afa2f6a
+
+**Durasi 03:00** · Aktifkan suara di pemutar untuk mendengar penjelasan tiap anggota.
+
+[Unduh MP4 (14,9 MB)](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/video/talon-demo-3-menit.mp4) · [Lihat presentasi](docs/presentasi/robotika-fp-kelompok-1.pdf) · [Unduh PDF](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB)
+
+<details>
+<summary>Urutan demo dan waktu mulai</summary>
+
+| Waktu | Bagian |
+|---|---|
+| 00:00 | Pembukaan dan lingkungan simulasi |
+| 00:39 | Sensor dan visualisasi di RViz2 |
+| 01:14 | GPS dan IMU |
+| 01:54 | Controller Cascaded PID |
+| 02:24 | Aktuator |
+| 02:56 | Penutup |
+
+</details>
 
 ![Drone VTOL di antara gedung dalam simulasi Gazebo dan visualisasi titik sensor di RViz2](docs/images/gazebo-rviz2.jpeg)
 
-*Gazebo menampilkan lingkungan Gray House di sebelah kiri. RViz2 menampilkan data sensor di sebelah kanan.*
+*Gazebo menampilkan lingkungan Gray House di sebelah kiri. RViz2 menampilkan data sensor di sebelah kanan.* [Buka gambar ukuran penuh](docs/images/gazebo-rviz2.jpeg)
 
 ## Overview
 
@@ -50,6 +70,7 @@ Unity project sumber ada di `unity/Robonika Environmnet`. Gazebo menggunakan sal
 | `unity/Robonika Environmnet` | Project Unity sumber environment; tidak dibutuhkan untuk menjalankan Gazebo. |
 | `docs/images` | [Tampilan Gazebo dan RViz2](docs/images/gazebo-rviz2.jpeg) serta gambar dokumentasi sensor. |
 | `docs/presentasi` | [Slide final project Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf) dalam format PDF. |
+| `docs/video` | [Demo TALON](docs/video/talon-demo-3-menit.mp4) berdurasi tiga menit dengan teks bahasa Indonesia. |
 
 ## Arsitektur dan Mekanisme
 
