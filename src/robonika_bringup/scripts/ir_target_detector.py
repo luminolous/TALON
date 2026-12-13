@@ -35,7 +35,7 @@ def build_ironbow_lut() -> np.ndarray:
     return np.stack([r, g, b], axis=-1).astype(np.uint8)
 
 
-def decode_thermal_image(msg: Image) -> Optional[np.ndarray]:
+def decode_thermal_image(msg: Image, min_thermal_span: float = 50.0) -> Optional[np.ndarray]:
     """Decode mono8 or mono16 ROS Image into a 2D uint8 intensity array (0..255)."""
     h, w = msg.height, msg.width
     if h == 0 or w == 0:
@@ -57,7 +57,8 @@ def decode_thermal_image(msg: Image) -> Optional[np.ndarray]:
             return None
         img16 = raw[: h * row_elems].reshape(h, row_elems)[:, :w].astype(np.float32)
         lo, hi = float(img16.min()), float(img16.max())
-        if hi <= lo:
+        # Reject flat ambient frames so thermal sensor noise is not stretched to 255.
+        if (hi - lo) < min_thermal_span:
             return np.zeros((h, w), dtype=np.uint8)
         return np.clip((img16 - lo) / (hi - lo) * 255.0, 0.0, 255.0).astype(np.uint8)
 
@@ -112,8 +113,9 @@ class IrTargetDetector(Node):
 
         self.declare_parameter("intensity_threshold", 180)
         self.declare_parameter("min_target_pixels", 6)
-        self.declare_parameter("lock_tolerance", 0.07)
-        self.declare_parameter("lock_release_tolerance", 0.15)
+        self.declare_parameter("min_thermal_span", 50.0)
+        self.declare_parameter("lock_tolerance", 0.13)
+        self.declare_parameter("lock_release_tolerance", 0.22)
         self.declare_parameter("publish_debug_image", True)
 
         self._lut = build_ironbow_lut()
@@ -139,7 +141,8 @@ class IrTargetDetector(Node):
         )
 
     def _image_callback(self, msg: Image) -> None:
-        gray = decode_thermal_image(msg)
+        min_span = float(self.get_parameter("min_thermal_span").value)
+        gray = decode_thermal_image(msg, min_thermal_span=min_span)
         if gray is None:
             self.get_logger().warn(
                 f"Unsupported or malformed thermal image encoding: '{msg.encoding}'",

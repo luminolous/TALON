@@ -17,13 +17,14 @@ from ros_gz_interfaces.msg import Contacts
 class AmmoDropper(Node):
     def __init__(self):
         super().__init__("ammo_dropper")
-        self.declare_parameter("lock_dwell", 2.0)
+        self.declare_parameter("lock_dwell", 1.2)
+        self.declare_parameter("lock_loss_grace", 0.4)
         self.declare_parameter("hatch_open_time", 0.8)
         self.declare_parameter("hatch_angle", 0.9)
         self.declare_parameter("payload_clear_time", 0.5)
         self.declare_parameter("impact_timeout", 30.0)
-        self.declare_parameter("hover_speed", 0.2)
-        self.declare_parameter("hover_yaw_rate", 0.15)
+        self.declare_parameter("hover_speed", 0.28)
+        self.declare_parameter("hover_yaw_rate", 0.20)
 
         self.locked = False
         self.detected = False
@@ -31,6 +32,7 @@ class AmmoDropper(Node):
         self.odom = None
         self.navigation_command = None
         self.lock_since = None
+        self.lock_lost_since = None
         self.open_since = None
         self.release_since = None
         self.payload_process = None
@@ -166,11 +168,20 @@ class AmmoDropper(Node):
         stable_hover = self.controller_status in ("HOVER", "AUTONOMOUS") and state_still
         valid_lock = self.detected and self.locked
         if not (stable_hover and valid_lock):
-            self.lock_since = None
+            # Tolerate brief sensor/hover jitter before resetting the dwell timer.
+            grace = float(self.get_parameter("lock_loss_grace").value)
+            if self.lock_since is not None:
+                if self.lock_lost_since is None:
+                    self.lock_lost_since = now
+                lost_for = (now - self.lock_lost_since).nanoseconds / 1e9
+                if lost_for >= grace:
+                    self.lock_since = None
+                    self.lock_lost_since = None
             self.servo_pub.publish(closed)
             self._publish_status("WAITING_FOR_HOVER_AND_TARGET_LOCK")
             return
 
+        self.lock_lost_since = None
         if self.lock_since is None:
             self.lock_since = now
         dwell = (now - self.lock_since).nanoseconds / 1e9
