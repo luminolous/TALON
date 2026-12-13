@@ -97,7 +97,11 @@ class Flight:
         if not state.valid() or not math.isfinite(now) or not math.isfinite(dt) or dt <= 0:
             return self.fault("Invalid state or time increment")
         if max(map(abs, state.angles[:2])) > 1.05:
-            return self.fault("Excessive tilt")
+            roll, pitch, _ = state.angles
+            return self.fault(
+                f"Excessive tilt (roll={math.degrees(roll):.1f} deg, "
+                f"pitch={math.degrees(pitch):.1f} deg)"
+            )
         cmd = self.command if 0 <= now - self.last_command <= self.cfg.command_timeout else ZERO
         if not self.airborne:
             # Initial spawn is above the floor. Wait for the vehicle to settle.

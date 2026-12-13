@@ -19,9 +19,9 @@ World utama adalah `src/robonika_gazebo/worlds/gray_house.sdf`, dengan aset Gaze
 - Terrain pasir dari heightmap dan material di `models/desert_ground`.
 - Kota Gray House bertekstur dari mesh di `models/gray_house`.
 - Sky dome di `models/desert_sky`.
-- Tank Leopard2 demo di `(-5, 14, 0.05)` meter.
-- VTOL demo di `(-27, 14, 0.35)` meter; titik spawn berada di sisi barat gedung pada sekitar `(-17.7, 14.4)`.
-- Waypoint rute di `(-10, 14)` berada di sisi timur gedung; waypoint target default tepat di tengah tank.
+- Tank Leopard2 demo di `(115.74, 45.89, 0.05)` meter.
+- VTOL demo di `(-50, -50, 0.35)` meter pada pad asal yang terbuka.
+- Waypoint rute di `(88, 37)` membawa VTOL mendekati obstacle kota sebelum menuju target; waypoint target default tepat di tengah tank.
 
 Launch membuat salinan sementara world, sehingga posisi tank bisa ditimpa dengan argumen `target_x` dan `target_y` tanpa mengedit world asli. Posisi spawn dapat diatur dengan `spawn_x`, `spawn_y`, dan `spawn_z`. Pastikan koordinat pilihan tetap di atas tanah dan di luar collision kota. Posisi awal sudah dipilih di luar area bangunan; spawn yang diubah perlu diperiksa di Gazebo sebelum demo otonom.
 
@@ -70,7 +70,7 @@ Secara default lokalisasi/pemetaan SLAM LiDAR nonaktif untuk mengurangi beban ko
 - **Motor 0–3** adalah rotor pengangkat dan pengendali roll/pitch/yaw.
 - **Motor 4** adalah pusher untuk dorongan maju dan idle saat hover.
 - **Servo 3** mengendalikan `ammo_hatch_joint` lewat `/servo_3`.
-- **Payload** terkunci di bawah hatch oleh plugin Gazebo `DetachableJoint`. Node `ammo_dropper` hanya memulai urutan drop ketika IR target terdeteksi dan terkunci, controller hover, odometry stabil, dan perintah gerak berhenti. Setelah hatch terbuka dan payload dilepas, sensor kontak Gazebo menerbitkan `/ammo/contact`; hasil misi ada pada `/mission/impact_status` (`WAITING_FOR_IMPACT`, `HIT`, atau `MISS`). Status pelepasan mekanis ada di `/mission/drop_status` dan `/mission/ammunition_dropped`.
+- **Payload** belum menjadi entity Gazebo selama VTOL terbang, sehingga tidak menggantung atau bertabrakan dengan badan drone. Node `ammo_dropper` membuat entity amunisi saat IR target terkunci, controller hover, odometry stabil, dan perintah gerak berhenti. Sensor kontak Gazebo menerbitkan `/ammo/contact`; hasil misi ada pada `/mission/impact_status` (`WAITING_FOR_IMPACT`, `HIT`, atau `MISS`). Status pelepasan ada di `/mission/drop_status` dan `/mission/ammunition_dropped`.
 
 Allocator membaca parameter fisik model dan menghasilkan perintah untuk lima motor. Keempat rotor utama mengangkat VTOL; motor kelima memberi thrust maju saat diperlukan.
 
@@ -98,17 +98,17 @@ Argumen penting:
 
 ```bash
 # Ubah spawn drone (meter dalam world)
-ros2 launch robonika_bringup sim.launch.py spawn_x:=-27 spawn_y:=14 spawn_z:=0.35
+ros2 launch robonika_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 spawn_z:=0.35
 
 # Ubah posisi tank dan titik approach relatif ke tank
-ros2 launch robonika_bringup sim.launch.py target_x:=-5 target_y:=14 \
+ros2 launch robonika_bringup sim.launch.py target_x:=115.74 target_y:=45.89 \
   target_offset_x:=0 target_offset_y:=0
 
-# Demo obstacle course: lurus melewati gedung, lalu ke tank
-ros2 launch robonika_bringup sim.launch.py spawn_x:=-27 spawn_y:=14 \
-  target_x:=-5 target_y:=14 \
-  obstacle_waypoint_x:=-10 obstacle_waypoint_y:=14 \
-  target_offset_x:=0 target_offset_y:=0 cruise_speed:=1.8 \
+# Demo obstacle course: dari pad asal, mendekati obstacle kota, lalu ke tank
+ros2 launch robonika_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 \
+  target_x:=115.74 target_y:=45.89 \
+  obstacle_waypoint_x:=88 obstacle_waypoint_y:=37 \
+  target_offset_x:=0 target_offset_y:=0 cruise_speed:=1.0 \
   takeoff_altitude:=4 waypoint_altitude:=104
 
 # Aktifkan pemetaan LiDAR (lebih berat)
@@ -118,7 +118,18 @@ ros2 launch robonika_bringup sim.launch.py enable_localization:=true
 ros2 launch robonika_bringup sim.launch.py headless:=true use_rviz:=false
 ```
 
-Demo obstacle course ditargetkan menyelesaikan takeoff hingga kontak target dalam maksimal sekitar 40 detik waktu simulasi: lintasannya pendek, speed 1.8 m/s, dan waypoint akhir tepat di tank. Waktu dinding dapat lebih lama jika komputer menjalankan Gazebo di bawah real-time factor 1; durasi end-to-end tetap bergantung pada respons fisika, deteksi IR, dan keadaan simulator. `obstacle_waypoint_x/y` mengatur titik setelah gedung; `demo_obstacle_waypoint:=false` melewati titik antara. `spawn_z` adalah koordinat world, bukan ketinggian takeoff. `takeoff_altitude` mengatur climb relatif ke GPS home; `waypoint_altitude` adalah altitude WGS84 absolut (default world sekitar 100 m, sehingga `104` berarti sekitar 3.65 m di atas home demo). Untuk memindahkan tank, ubah `target_x/y`; navigator menghitung ulang target waypoint dari lokasi tank.
+Waypoint akhir berada tepat pada koordinat tank (offset `0, 0`). Karena posisi drone dan tank dikembalikan ke lokasi asal aset, jarak lintasan sekitar 190 m; batas demo 40 detik tidak realistis untuk rute ini. Default `cruise_speed` adalah 1.0 m/s untuk menjaga kestabilan controller; waktu jelajah minimum sekitar 190 detik simulasi, dan avoidance/hover/drop menambah durasi. Waktu dinding dapat lebih lama jika real-time factor di bawah 1. `obstacle_waypoint_x/y` mengatur titik setelah gedung; `demo_obstacle_waypoint:=false` melewati titik antara. `spawn_z` adalah koordinat world, bukan ketinggian takeoff. `takeoff_altitude` mengatur climb relatif ke GPS home; `waypoint_altitude` adalah altitude WGS84 absolut (default world sekitar 100 m, sehingga `104` berarti sekitar 3.65 m di atas home demo). Untuk memindahkan tank, ubah `target_x/y`; navigator menghitung ulang target waypoint dari lokasi tank.
+
+Untuk smoke test end-to-end yang singkat (tanpa rute obstacle), gunakan posisi tank sementara yang dekat dengan pad:
+
+```bash
+ros2 launch robonika_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 \
+  target_x:=-35 target_y:=-35 demo_obstacle_waypoint:=false \
+  target_offset_x:=0 target_offset_y:=0 cruise_speed:=1.0 \
+  takeoff_altitude:=4 waypoint_altitude:=104
+```
+
+Skenario ini telah diverifikasi dari takeoff sampai `HIT`; tank kembali ke posisi world asal pada launch berikutnya tanpa argumen posisi.
 
 ### Lihat model VTOL saja di RViz
 
@@ -162,7 +173,7 @@ Terminal launch menampilkan transisi `SEARCHING`, `APPROACHING`, `HOVERING / WAI
    Untuk thermal false-color gunakan `rqt_image_view` pada `/ir/debug_image`.
 3. **Terbang dan obstacle avoidance:** drone harus lepas landas, terbang lurus ke gedung, lalu belok/climb saat LiDAR mendeteksi obstacle sebelum lanjut ke tank. Bandingkan `/gps/cmd_vel` sebagai arahan navigator dengan `/cmd_vel` setelah filter LiDAR. Periksa `/controller/diagnostics` serta `/motor_0`…`/motor_4`; rotor 0–3 aktif untuk lift dan motor 4 untuk dorongan maju.
 4. **Uji deteksi IR dari waypoint dekat target:** waypoint target default tepat di atas tank supaya run demo singkat. IR tetap harus berubah dari `SEARCHING` ke `DETECTED` lalu `LOCKED`; lihat `/ir/target_offset` atau `/ir/debug_image` untuk koreksi akhir.
-5. **Uji hover, hatch, dan hasil drop:** setelah lock stabil, status drop bertransisi ke `HATCH_OPENING`, `PAYLOAD_RELEASED_CLEARING_HATCH`, lalu `DROPPED`. Payload jatuh dari bawah hatch. `/mission/impact_status` berakhir `HIT` jika collision mengenai Leopard2; jika menyentuh tanah/objek lain atau tak ada kontak dalam batas waktu, status `MISS`.
+5. **Uji hover, hatch, dan hasil drop:** setelah lock stabil, status drop bertransisi ke `HATCH_OPENING`, `SPAWNING_PAYLOAD`, lalu `DROPPED`. Payload muncul di bawah VTOL dan jatuh. `/mission/impact_status` berakhir `HIT` jika collision mengenai Leopard2; jika menyentuh tanah/objek lain atau tak ada kontak dalam batas waktu, status `MISS`.
 6. **Uji visual navigasi di RViz:** tampilkan `/gps_imu/path`, TF, dan RobotModel. Lokalisasi LiDAR dapat diaktifkan terpisah untuk melihat `/map`, tetapi tidak diperlukan oleh GPS waypoint dan akan memakai resource tambahan.
 
 Topik berguna lainnya: `/gps_imu/path`, `/map` (jika SLAM aktif), `/controller/setpoint`, `/controller/error`, `/controller/diagnostics`, `/mission/ammunition_dropped`, dan `/servo_3`.
@@ -188,7 +199,7 @@ Hentikan sesi dengan Ctrl+C. Untuk pembandingan atau regresi controller, tools d
 
 ### Kendalikan tank Leopard2
 
-Payload disimpan di dalam badan VTOL dan hatch rata dengan badan saat terbang; setelah servo membuka hatch dan joint melepas payload, amunisi keluar dan jatuh. Launch memuat panel **Tank Control** di Gazebo. Klik **Arm keyboard**, arahkan fokus ke viewport 3D Gazebo, lalu tahan tombol:
+Payload baru muncul sebagai entity saat drop; hatch rata dengan badan saat tertutup dan tampak bergerak saat servo membukanya. Launch memuat panel **Tank Control** di Gazebo. Klik **Arm keyboard**, arahkan fokus ke viewport 3D Gazebo, lalu tahan tombol:
 
 - `W` / `S`: maju / mundur.
 - `A` / `D`: belok kiri / kanan.

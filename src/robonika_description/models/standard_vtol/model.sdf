@@ -478,13 +478,6 @@
       <i_gain>0</i_gain>
       <d_gain>1</d_gain>
     </plugin>
-    <plugin filename="gz-sim-detachable-joint-system"
-      name="gz::sim::systems::DetachableJoint">
-      <parent_link>base_link</parent_link>
-      <child_model>ammo_payload</child_model>
-      <child_link>payload_link</child_link>
-      <detach_topic>/model/standard_vtol/payload_detach</detach_topic>
-    </plugin>
     <link name='rotor_0'>
       <pose>0.35 -0.35 0.07 0 0 0</pose>
       <inertial>

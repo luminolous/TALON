@@ -3,8 +3,7 @@
   <model name="ammo_payload">
     <static>false</static>
     <link name="payload_link">
-      <!-- Stow the round inside the fuselage until the detachable joint releases it. -->
-      <pose>0 0 -0.01 0 1.5707963268 0</pose>
+      <pose>0 0 0 0 0 0</pose>
       <inertial>
         <mass>0.15</mass>
         <inertia>

@@ -31,11 +31,8 @@ def check_sources(context):
 
 
 def prepare_world(context):
-    """Create a temporary world with the requested tank and payload positions."""
+    """Create a temporary world with the requested tank position."""
     source = LaunchConfiguration("world").perform(context)
-    spawn_x = float(LaunchConfiguration("spawn_x").perform(context))
-    spawn_y = float(LaunchConfiguration("spawn_y").perform(context))
-    spawn_z = float(LaunchConfiguration("spawn_z").perform(context))
     target_x = float(LaunchConfiguration("target_x").perform(context))
     target_y = float(LaunchConfiguration("target_y").perform(context))
 
@@ -50,12 +47,6 @@ def prepare_world(context):
             pose = include.find("pose")
             if pose is not None:
                 pose.text = f"{target_x} {target_y} 0.05 0 0 0"
-                changed = True
-        elif name == "ammo_payload":
-            pose = include.find("pose")
-            if pose is not None:
-                # Align the stored round with the VTOL cargo bay at startup.
-                pose.text = f"{spawn_x} {spawn_y} {spawn_z + 0.246} 0 0 0"
                 changed = True
     if not changed:
         return []
@@ -123,11 +114,11 @@ def generate_launch_description():
         default_value="true",
         description="Follow the VTOL in the Gazebo camera",
     )
-    spawn_x_arg = DeclareLaunchArgument("spawn_x", default_value="-27.0", description="Drone spawn x (m)")
-    spawn_y_arg = DeclareLaunchArgument("spawn_y", default_value="14.0", description="Drone spawn y (m)")
+    spawn_x_arg = DeclareLaunchArgument("spawn_x", default_value="-50.0", description="Drone spawn x (m)")
+    spawn_y_arg = DeclareLaunchArgument("spawn_y", default_value="-50.0", description="Drone spawn y (m)")
     spawn_z_arg = DeclareLaunchArgument("spawn_z", default_value="0.35", description="Drone spawn z (m)")
-    target_x_arg = DeclareLaunchArgument("target_x", default_value="-5.0", description="Leopard2 world x (m)")
-    target_y_arg = DeclareLaunchArgument("target_y", default_value="14.0", description="Leopard2 world y (m)")
+    target_x_arg = DeclareLaunchArgument("target_x", default_value="115.74", description="Leopard2 world x (m)")
+    target_y_arg = DeclareLaunchArgument("target_y", default_value="45.89", description="Leopard2 world y (m)")
     target_offset_x_arg = DeclareLaunchArgument("target_offset_x", default_value="0.0", description="GPS approach point x offset from tank (m)")
     target_offset_y_arg = DeclareLaunchArgument("target_offset_y", default_value="0.0", description="GPS approach point y offset from tank (m)")
     obstacle_waypoint_arg = DeclareLaunchArgument(
@@ -135,15 +126,15 @@ def generate_launch_description():
         description="Fly to the obstacle-course waypoint before the tank",
     )
     obstacle_waypoint_x_arg = DeclareLaunchArgument(
-        "obstacle_waypoint_x", default_value="-10.0",
-        description="Intermediate waypoint x beyond the demo building (m)",
+        "obstacle_waypoint_x", default_value="88.0",
+        description="Intermediate waypoint near the city obstacle (m)",
     )
     obstacle_waypoint_y_arg = DeclareLaunchArgument(
-        "obstacle_waypoint_y", default_value="14.0",
-        description="Intermediate waypoint y beyond the demo building (m)",
+        "obstacle_waypoint_y", default_value="37.0",
+        description="Intermediate waypoint near the city obstacle (m)",
     )
     cruise_speed_arg = DeclareLaunchArgument(
-        "cruise_speed", default_value="1.8",
+        "cruise_speed", default_value="1.0",
         description="GPS navigation cruise speed (m/s)",
     )
     takeoff_altitude_arg = DeclareLaunchArgument("takeoff_altitude", default_value="4.0", description="Climb height above home GPS (m)")

@@ -121,10 +121,5 @@
       <name>leopard2</name>
       <pose>115.74 45.89 0.05 0 0 0</pose>
     </include>
-    <include>
-      <uri>model://ammo_payload</uri>
-      <name>ammo_payload</name>
-      <pose>-50.28 -50 0.16 0 0 0</pose>
-    </include>
   </world>
 </sdf>

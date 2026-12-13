@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Open the simulated payload hatch after an IR lock is held in hover."""
 
+import math
+import subprocess
+
+from ament_index_python.packages import get_package_share_directory
 import rclpy
 from rclpy.duration import Duration
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
-from std_msgs.msg import Bool, Empty, Float64, String
+from std_msgs.msg import Bool, Float64, String
 from ros_gz_interfaces.msg import Contacts
 
 
@@ -29,12 +33,14 @@ class AmmoDropper(Node):
         self.lock_since = None
         self.open_since = None
         self.release_since = None
+        self.payload_process = None
+        self.payload_spawned = False
+        self.payload_spawn_failed = False
         self.dropped = False
         self.impact_result = "WAITING_FOR_RELEASE"
         self.impact_deadline = None
 
         self.servo_pub = self.create_publisher(Float64, "/servo_3", 10)
-        self.release_pub = self.create_publisher(Empty, "/mission/release_payload", 10)
         self.status_pub = self.create_publisher(String, "/mission/drop_status", 10)
         self.dropped_pub = self.create_publisher(Bool, "/mission/ammunition_dropped", 10)
         self.impact_pub = self.create_publisher(String, "/mission/impact_status", 10)
@@ -44,6 +50,11 @@ class AmmoDropper(Node):
         self.create_subscription(Odometry, "/odom", self._odometry, 10)
         self.create_subscription(Twist, "/gps/cmd_vel", self._navigation_command, 10)
         self.create_subscription(Contacts, "/ammo/contact", self._contacts, 10)
+        self.declare_parameter("world_name", "gray_house")
+        self.payload_model = (
+            get_package_share_directory("robonika_gazebo")
+            + "/models/ammo_payload/model.sdf"
+        )
         self.create_timer(0.1, self._tick)
         self.get_logger().info("Payload release armed: requires IR lock and stable HOVER.")
 
@@ -85,17 +96,49 @@ class AmmoDropper(Node):
     def _publish_status(self, value):
         self.status_pub.publish(String(data=value))
 
+    def _spawn_payload(self):
+        pose = self.odom.pose.pose
+        q = pose.orientation
+        yaw = math.atan2(
+            2.0 * (q.w * q.z + q.x * q.y),
+            1.0 - 2.0 * (q.y * q.y + q.z * q.z),
+        )
+        args = [
+            "ros2", "run", "ros_gz_sim", "create",
+            "-world", str(self.get_parameter("world_name").value),
+            "-file", self.payload_model,
+            "-name", "ammo_payload",
+            "-allow_renaming", "false",
+            "-x", f"{pose.position.x:.4f}",
+            "-y", f"{pose.position.y:.4f}",
+            "-z", f"{pose.position.z - 0.20:.4f}",
+            "-Y", f"{yaw:.5f}",
+        ]
+        self.payload_process = subprocess.Popen(
+            args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
+        )
+        self.release_since = self.get_clock().now()
+        self.get_logger().info(
+            f"Spawning released payload below VTOL at "
+            f"({pose.position.x:.2f}, {pose.position.y:.2f}, {pose.position.z - 0.20:.2f})."
+        )
+
     def _tick(self):
         now = self.get_clock().now()
         closed = Float64(data=0.0)
+
+        if self.payload_spawn_failed:
+            self.servo_pub.publish(closed)
+            self._publish_status("SPAWN_FAILED")
+            return
 
         if self.dropped:
             self.servo_pub.publish(closed)
             self.dropped_pub.publish(Bool(data=True))
             self._publish_status("DROPPED")
             if self.impact_result == "WAITING_FOR_RELEASE":
+                timeout = float(self.get_parameter("impact_timeout").value)
                 if self.impact_deadline is None:
-                    timeout = float(self.get_parameter("impact_timeout").value)
                     self.impact_deadline = now + Duration(seconds=timeout)
                     self.impact_pub.publish(String(data="WAITING_FOR_IMPACT"))
                 elif now >= self.impact_deadline:
@@ -151,11 +194,28 @@ class AmmoDropper(Node):
 
         angle = float(self.get_parameter("hatch_angle").value)
         if self.release_since is None:
-            self.release_pub.publish(Empty())
-            self.release_since = now
+            self._spawn_payload()
             self.servo_pub.publish(Float64(data=angle))
-            self._publish_status("PAYLOAD_RELEASED_CLEARING_HATCH")
+            self._publish_status("SPAWNING_PAYLOAD")
             return
+
+        if not self.payload_spawned:
+            if self.payload_process is None or self.payload_process.poll() is None:
+                self.servo_pub.publish(Float64(data=angle))
+                self._publish_status("SPAWNING_PAYLOAD")
+                return
+            output, _ = self.payload_process.communicate()
+            if self.payload_process.returncode != 0:
+                self.payload_spawn_failed = True
+                self.impact_result = "MISS"
+                self.impact_pub.publish(String(data="MISS"))
+                self.get_logger().error(
+                    f"Gazebo failed to spawn the payload: {output.strip()}"
+                )
+                self._publish_status("SPAWN_FAILED")
+                return
+            self.payload_spawned = True
+            self.get_logger().info("Gazebo confirmed payload spawn; waiting for target contact.")
 
         clear_time = (now - self.release_since).nanoseconds / 1e9
         if clear_time < float(self.get_parameter("payload_clear_time").value):

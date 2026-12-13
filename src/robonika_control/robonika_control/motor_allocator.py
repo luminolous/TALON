@@ -24,7 +24,7 @@ class MotorAllocator:
         # The detachable payload is a separate Gazebo child model so it can be
         # released. Include its attached mass and bay offset in the hover model.
         payload_mass = 0.15
-        payload_offset = np.array([-0.28, 0.0, -0.19])
+        payload_offset = np.array([0.0, 0.0, -0.01])
         masses.append(payload_mass)
         origins.append(payload_offset)
         self.mass = sum(masses)
