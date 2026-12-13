@@ -77,11 +77,11 @@ class LidarObstacleAvoidance(Node):
 
         self.declare_parameter("enabled", True)
         self.declare_parameter("cruise_speed", 0.9)
-        self.declare_parameter("warning_distance", 7.5)
-        self.declare_parameter("stop_distance", 4.2)
-        self.declare_parameter("safety_radius", 2.8)
-        self.declare_parameter("corridor_half_width", 1.65)
-        self.declare_parameter("vertical_clearance", 0.75)
+        self.declare_parameter("warning_distance", 10.5)
+        self.declare_parameter("stop_distance", 6.0)
+        self.declare_parameter("safety_radius", 3.6)
+        self.declare_parameter("corridor_half_width", 2.2)
+        self.declare_parameter("vertical_clearance", 1.2)
         self.declare_parameter("min_under_clearance", 1.2)
         self.declare_parameter("min_above_clearance", 1.0)
         self.declare_parameter("ground_height_threshold", 0.25)
@@ -346,13 +346,21 @@ class LidarObstacleAvoidance(Node):
 
         if front < stop_dist:
             command.linear.x = 0.0
+            # Zero external lateral strafe so yawing away from an obstacle does
+            # not drive the drone sideways back into it.
+            command.linear.y = 0.0
             if abs(front_left - front_right) > 0.5:
                 self._turn_direction = 1.0 if front_left > front_right else -1.0
             command.angular.z = self._turn_direction * turn_speed
+            if min_above >= min_above_req:
+                command.linear.z = max(command.linear.z, 0.5)
         elif front < warn_dist:
             ratio = (front - stop_dist) / max(0.1, warn_dist - stop_dist)
+            scale = clamp(ratio, 0.0, 1.0)
             forward_speed = command.linear.x if external_navigation else cruise_speed
-            command.linear.x = forward_speed * clamp(ratio, 0.0, 1.0)
+            command.linear.x = forward_speed * scale
+            if external_navigation:
+                command.linear.y = command.linear.y * scale
             avoid_bias = (front_left - front_right) / (front_left + front_right + 1e-3)
             avoid_yaw = clamp(avoid_bias * turn_speed * 1.8, -turn_speed, turn_speed)
             if external_navigation:

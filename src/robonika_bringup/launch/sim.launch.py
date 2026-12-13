@@ -143,11 +143,11 @@ def generate_launch_description():
         description="Intermediate waypoint near the city obstacle (m)",
     )
     cruise_speed_arg = DeclareLaunchArgument(
-        "cruise_speed", default_value="2.0",
+        "cruise_speed", default_value="1.6",
         description="GPS navigation cruise speed (m/s)",
     )
-    takeoff_altitude_arg = DeclareLaunchArgument("takeoff_altitude", default_value="10.0", description="Climb height above home GPS (m)")
-    waypoint_altitude_arg = DeclareLaunchArgument("waypoint_altitude", default_value="110.0", description="Target waypoint WGS84 altitude (m)")
+    takeoff_altitude_arg = DeclareLaunchArgument("takeoff_altitude", default_value="13.0", description="Climb height above home GPS (m)")
+    waypoint_altitude_arg = DeclareLaunchArgument("waypoint_altitude", default_value="113.0", description="Target waypoint WGS84 altitude (m)")
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
