@@ -1,5 +1,7 @@
 # Robonika — Drone Surveillance and Targeting
 
+**[Presentasi TALON — Final Project Robotika Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf)** · [Unduh PDF](https://github.com/luminolous/robonika/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB)
+
 ## Overview
 
 Robonika adalah proyek simulasi VTOL dengan ROS 2 Jazzy dan Gazebo Harmonic. Satu launch menyatukan environment Gray House yang berasal dari project Unity, drone dengan lima motor, sensor, navigasi, penghindaran obstacle, hatch servo, pelepasan payload, serta RViz2. Seluruh target dan pelepasan payload berjalan di simulasi Gazebo.
@@ -41,6 +43,7 @@ Unity project sumber ada di `unity/Robonika Environmnet`. Gazebo menggunakan sal
 | `src/robonika_control` | Flight controller PID, feedback, allocator motor, parameter, tools, serta hasil pengujian kontrol. |
 | `unity/Robonika Environmnet` | Project Unity sumber environment; tidak dibutuhkan untuk menjalankan Gazebo. |
 | `docs/images` | Gambar dokumentasi IR dan RViz. |
+| `docs/presentasi` | [Slide final project Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf) dalam format PDF. |
 
 ## Arsitektur dan Mekanisme
 
