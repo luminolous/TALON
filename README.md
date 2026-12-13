@@ -1,6 +1,6 @@
-# Robonika — Drone Surveillance and Targeting
+# TALON — Target-Aligned Loiter & Ordnance Navigation
 
-**TALON · Final Project Robotika · Kelompok 1**
+**Final Project Robotika · Kelompok 1**
 
 ## Video demo
 
@@ -13,14 +13,14 @@ https://github.com/user-attachments/assets/becca8a8-832a-45fb-b2c9-97745afa2f6a
 <details>
 <summary>Urutan demo dan waktu mulai</summary>
 
-| Waktu | Bagian |
-|---|---|
+| Waktu | Bagian                            |
+| ----- | --------------------------------- |
 | 00:00 | Pembukaan dan lingkungan simulasi |
-| 00:39 | Sensor dan visualisasi di RViz2 |
-| 01:14 | GPS dan IMU |
-| 01:54 | Controller Cascaded PID |
-| 02:24 | Aktuator |
-| 02:56 | Penutup |
+| 00:39 | Sensor dan visualisasi di RViz2   |
+| 01:14 | GPS dan IMU                       |
+| 01:54 | Controller Cascaded PID           |
+| 02:24 | Aktuator                          |
+| 02:56 | Penutup                           |
 
 </details>
 
@@ -30,7 +30,7 @@ https://github.com/user-attachments/assets/becca8a8-832a-45fb-b2c9-97745afa2f6a
 
 ## Overview
 
-Robonika adalah proyek simulasi VTOL dengan ROS 2 Jazzy dan Gazebo Harmonic. Satu launch menyatukan environment Gray House yang berasal dari project Unity, drone dengan lima motor, sensor, navigasi, penghindaran obstacle, hatch servo, pelepasan payload, serta RViz2. Seluruh target dan pelepasan payload berjalan di simulasi Gazebo.
+TALON adalah proyek simulasi VTOL dengan ROS 2 Jazzy dan Gazebo Harmonic. Satu launch menyatukan environment Gray House yang berasal dari project Unity, drone dengan lima motor, sensor, navigasi, penghindaran obstacle, hatch servo, pelepasan payload, serta RViz2. Seluruh target dan pelepasan payload berjalan di simulasi Gazebo.
 
 ## Objective
 
@@ -57,20 +57,20 @@ Unity project sumber ada di `unity/Robonika Environmnet`. Gazebo menggunakan sal
 
 ## Struktur Workspace dan Perannya
 
-| Path | Peran |
-|---|---|
-| `src/robonika_description` | Model VTOL SDF, URDF/Xacro, mesh, TF2, dan konfigurasi RViz. |
-| `src/robonika_gazebo/worlds` | World Gray House, arena kontrol, surveillance, dan empty. |
-| `src/robonika_gazebo/models` | Terrain, kota, sky, Leopard2, dan payload. |
-| `src/robonika_gazebo/config` | Bridge ROS–Gazebo dan konfigurasi lima motor individual. |
-| `src/robonika_gazebo/launch` | Menjalankan Gazebo, spawn VTOL, dan bridge Gazebo. |
-| `src/robonika_bringup/launch/sim.launch.py` | Entry point untuk simulasi terintegrasi dan opsi komponen. |
-| `src/robonika_bringup/scripts` | Fusion GPS–IMU, waypoint navigator, LiDAR avoidance/localization, IR detector, dan dropper. |
-| `src/robonika_control` | Flight controller PID, feedback, allocator motor, parameter, tools, serta hasil pengujian kontrol. |
-| `unity/Robonika Environmnet` | Project Unity sumber environment; tidak dibutuhkan untuk menjalankan Gazebo. |
-| `docs/images` | [Tampilan Gazebo dan RViz2](docs/images/gazebo-rviz2.jpeg) serta gambar dokumentasi sensor. |
-| `docs/presentasi` | [Slide final project Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf) dalam format PDF. |
-| `docs/video` | [Demo TALON](docs/video/talon-demo-3-menit.mp4) berdurasi tiga menit dengan teks bahasa Indonesia. |
+| Path                                          | Peran                                                                                              |
+| --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `src/robonika_description`                  | Model VTOL SDF, URDF/Xacro, mesh, TF2, dan konfigurasi RViz.                                       |
+| `src/robonika_gazebo/worlds`                | World Gray House, arena kontrol, surveillance, dan empty.                                          |
+| `src/robonika_gazebo/models`                | Terrain, kota, sky, Leopard2, dan payload.                                                         |
+| `src/robonika_gazebo/config`                | Bridge ROS–Gazebo dan konfigurasi lima motor individual.                                          |
+| `src/robonika_gazebo/launch`                | Menjalankan Gazebo, spawn VTOL, dan bridge Gazebo.                                                 |
+| `src/robonika_bringup/launch/sim.launch.py` | Entry point untuk simulasi terintegrasi dan opsi komponen.                                         |
+| `src/robonika_bringup/scripts`              | Fusion GPS–IMU, waypoint navigator, LiDAR avoidance/localization, IR detector, dan dropper.       |
+| `src/robonika_control`                      | Flight controller PID, feedback, allocator motor, parameter, tools, serta hasil pengujian kontrol. |
+| `unity/Robonika Environmnet`                | Project Unity sumber environment; tidak dibutuhkan untuk menjalankan Gazebo.                       |
+| `docs/images`                               | [Tampilan Gazebo dan RViz2](docs/images/gazebo-rviz2.jpeg) serta gambar dokumentasi sensor.         |
+| `docs/presentasi`                           | [Slide final project Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf) dalam format PDF.      |
+| `docs/video`                                | [Demo TALON](docs/video/talon-demo-3-menit.mp4) berdurasi tiga menit dengan teks bahasa Indonesia.  |
 
 ## Arsitektur dan Mekanisme
 
