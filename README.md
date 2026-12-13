@@ -1,6 +1,6 @@
 # Robonika — Drone Surveillance and Targeting
 
-**[Presentasi TALON — Final Project Robotika Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf)** · [Unduh PDF](https://github.com/luminolous/robonika/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB)
+**[Presentasi TALON — Final Project Robotika Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf)** · [Unduh PDF](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB)
 
 ## Overview
 
