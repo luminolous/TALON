@@ -1,0 +1,2101 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!29 &1
+OcclusionCullingSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_OcclusionBakeSettings:
+    smallestOccluder: 5
+    smallestHole: 0.25
+    backfaceThreshold: 100
+  m_SceneGUID: 00000000000000000000000000000000
+  m_OcclusionCullingData: {fileID: 0}
+--- !u!104 &2
+RenderSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 10
+  m_Fog: 0
+  m_FogColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  m_FogMode: 3
+  m_FogDensity: 0.01
+  m_LinearFogStart: 0
+  m_LinearFogEnd: 300
+  m_AmbientSkyColor: {r: 0.52, g: 0.43, b: 0.34, a: 1}
+  m_AmbientEquatorColor: {r: 0.114, g: 0.125, b: 0.133, a: 1}
+  m_AmbientGroundColor: {r: 0.047, g: 0.043, b: 0.035, a: 1}
+  m_AmbientIntensity: 1
+  m_AmbientMode: 3
+  m_SubtractiveShadowColor: {r: 0.42, g: 0.478, b: 0.627, a: 1}
+  m_SkyboxMaterial: {fileID: 10304, guid: 0000000000000000f000000000000000, type: 0}
+  m_HaloStrength: 0.5
+  m_FlareStrength: 1
+  m_FlareFadeSpeed: 3
+  m_HaloTexture: {fileID: 0}
+  m_SpotCookie: {fileID: 10001, guid: 0000000000000000e000000000000000, type: 0}
+  m_DefaultReflectionMode: 0
+  m_DefaultReflectionResolution: 128
+  m_ReflectionBounces: 1
+  m_ReflectionIntensity: 1
+  m_CustomReflection: {fileID: 0}
+  m_Sun: {fileID: 410087040}
+  m_UseRadianceAmbientProbe: 0
+--- !u!157 &3
+LightmapSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 13
+  m_BakeOnSceneLoad: 0
+  m_GISettings:
+    serializedVersion: 2
+    m_BounceScale: 1
+    m_IndirectOutputScale: 1
+    m_AlbedoBoost: 1
+    m_EnvironmentLightingMode: 0
+    m_EnableBakedLightmaps: 1
+    m_EnableRealtimeLightmaps: 0
+  m_LightmapEditorSettings:
+    serializedVersion: 12
+    m_Resolution: 2
+    m_BakeResolution: 40
+    m_AtlasSize: 1024
+    m_AO: 0
+    m_AOMaxDistance: 1
+    m_CompAOExponent: 1
+    m_CompAOExponentDirect: 0
+    m_ExtractAmbientOcclusion: 0
+    m_Padding: 2
+    m_LightmapParameters: {fileID: 0}
+    m_LightmapsBakeMode: 1
+    m_TextureCompression: 1
+    m_ReflectionCompression: 2
+    m_MixedBakeMode: 2
+    m_BakeBackend: 1
+    m_PVRSampling: 1
+    m_PVRDirectSampleCount: 32
+    m_PVRSampleCount: 512
+    m_PVRBounces: 2
+    m_PVREnvironmentSampleCount: 256
+    m_PVREnvironmentReferencePointCount: 2048
+    m_PVRFilteringMode: 1
+    m_PVRDenoiserTypeDirect: 1
+    m_PVRDenoiserTypeIndirect: 1
+    m_PVRDenoiserTypeAO: 1
+    m_PVRFilterTypeDirect: 0
+    m_PVRFilterTypeIndirect: 0
+    m_PVRFilterTypeAO: 0
+    m_PVREnvironmentMIS: 1
+    m_PVRCulling: 1
+    m_PVRFilteringGaussRadiusDirect: 1
+    m_PVRFilteringGaussRadiusIndirect: 5
+    m_PVRFilteringGaussRadiusAO: 2
+    m_PVRFilteringAtrousPositionSigmaDirect: 0.5
+    m_PVRFilteringAtrousPositionSigmaIndirect: 2
+    m_PVRFilteringAtrousPositionSigmaAO: 1
+    m_ExportTrainingData: 0
+    m_TrainingDataDestination: TrainingData
+    m_LightProbeSampleCountMultiplier: 4
+  m_LightingDataAsset: {fileID: 20201, guid: 0000000000000000f000000000000000, type: 0}
+  m_LightingSettings: {fileID: 0}
+--- !u!196 &4
+NavMeshSettings:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_BuildSettings:
+    serializedVersion: 3
+    agentTypeID: 0
+    agentRadius: 0.5
+    agentHeight: 2
+    agentSlope: 45
+    agentClimb: 0.4
+    ledgeDropHeight: 0
+    maxJumpAcrossDistance: 0
+    minRegionArea: 2
+    manualCellSize: 0
+    cellSize: 0.16666667
+    manualTileSize: 0
+    tileSize: 256
+    buildHeightMesh: 0
+    maxJobWorkers: 0
+    preserveTilesOutsideBounds: 0
+    debug:
+      m_Flags: 0
+  m_NavMeshData: {fileID: 0}
+--- !u!1 &98319618
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 98319619}
+  m_Layer: 0
+  m_Name: Gazebo Environment Preview
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &98319619
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 98319618}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1329790595}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &330585543
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 330585546}
+  - component: {fileID: 330585545}
+  - component: {fileID: 330585544}
+  - component: {fileID: 330585547}
+  m_Layer: 0
+  m_Name: Main Camera
+  m_TagString: MainCamera
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!81 &330585544
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+--- !u!20 &330585545
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  serializedVersion: 2
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.72, g: 0.82, b: 0.92, a: 1}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_Iso: 200
+  m_ShutterSpeed: 0.005
+  m_Aperture: 16
+  m_FocusDistance: 10
+  m_FocalLength: 50
+  m_BladeCount: 5
+  m_Curvature: {x: 2, y: 11}
+  m_BarrelClipping: 0.25
+  m_Anamorphism: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.25
+  far clip plane: 3500
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -1
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022
+--- !u!4 &330585546
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.15278357, y: 0.32302156, z: -0.05292613, w: 0.9324769}
+  m_LocalPosition: {x: -41.2448, y: 143, z: -188.67}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &330585547
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a79441f348de89743a2939f4d699eac1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_RenderShadows: 1
+  m_RequiresDepthTextureOption: 2
+  m_RequiresOpaqueTextureOption: 2
+  m_CameraType: 0
+  m_Cameras: []
+  m_RendererIndex: -1
+  m_VolumeLayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  m_VolumeTrigger: {fileID: 0}
+  m_VolumeFrameworkUpdateModeOption: 2
+  m_RenderPostProcessing: 1
+  m_Antialiasing: 0
+  m_AntialiasingQuality: 2
+  m_StopNaN: 0
+  m_Dithering: 0
+  m_ClearDepth: 1
+  m_AllowXRRendering: 1
+  m_AllowHDROutput: 1
+  m_UseScreenCoordOverride: 0
+  m_ScreenSizeOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_ScreenCoordScaleBias: {x: 0, y: 0, z: 0, w: 0}
+  m_RequiresDepthTexture: 0
+  m_RequiresColorTexture: 0
+  m_TaaSettings:
+    m_Quality: 3
+    m_FrameInfluence: 0.1
+    m_JitterScale: 1
+    m_MipBias: 0
+    m_VarianceClampScale: 0.9
+    m_ContrastAdaptiveSharpening: 0
+  m_Version: 2
+--- !u!1 &410087039
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 410087041}
+  - component: {fileID: 410087040}
+  - component: {fileID: 410087042}
+  m_Layer: 0
+  m_Name: Directional Light
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!108 &410087040
+Light:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 410087039}
+  m_Enabled: 1
+  serializedVersion: 12
+  m_Type: 1
+  m_Color: {r: 1, g: 0.91, b: 0.78, a: 1}
+  m_Intensity: 1
+  m_Range: 10
+  m_SpotAngle: 30
+  m_InnerSpotAngle: 21.80208
+  m_CookieSize2D: {x: 10, y: 10}
+  m_Shadows:
+    m_Type: 2
+    m_Resolution: -1
+    m_CustomResolution: -1
+    m_Strength: 1
+    m_Bias: 0.05
+    m_NormalBias: 0.4
+    m_NearPlane: 0.2
+    m_CullingMatrixOverride:
+      e00: 1
+      e01: 0
+      e02: 0
+      e03: 0
+      e10: 0
+      e11: 1
+      e12: 0
+      e13: 0
+      e20: 0
+      e21: 0
+      e22: 1
+      e23: 0
+      e30: 0
+      e31: 0
+      e32: 0
+      e33: 1
+    m_UseCullingMatrixOverride: 0
+  m_Cookie: {fileID: 0}
+  m_DrawHalo: 0
+  m_Flare: {fileID: 0}
+  m_RenderMode: 0
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingLayerMask: 1
+  m_Lightmapping: 4
+  m_LightShadowCasterMode: 0
+  m_AreaSize: {x: 1, y: 1}
+  m_BounceIntensity: 1
+  m_ColorTemperature: 5000
+  m_UseColorTemperature: 1
+  m_BoundingSphereOverride: {x: 0, y: 0, z: 0, w: 0}
+  m_UseBoundingSphereOverride: 0
+  m_UseViewFrustumForShadowCasterCull: 1
+  m_ForceVisible: 0
+  m_ShadowRadius: 0
+  m_ShadowAngle: 0
+  m_LightUnit: 1
+  m_LuxAtDistance: 1
+  m_EnableSpotReflector: 1
+--- !u!4 &410087041
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 410087039}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.31563666, y: -0.47225833, z: 0.18592453, w: 0.80173415}
+  m_LocalPosition: {x: 0, y: 3, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 50, y: -30, z: 0}
+--- !u!114 &410087042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 410087039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 1
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
+--- !u!1 &832575517
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 832575519}
+  - component: {fileID: 832575518}
+  m_Layer: 0
+  m_Name: Global Volume
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &832575518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 832575517}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 172515602e62fb746b5d573b38a5fe58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_IsGlobal: 1
+  priority: 0
+  blendDistance: 0
+  weight: 1
+  sharedProfile: {fileID: 11400000, guid: 10fc4df2da32a41aaa32d77bc913491c, type: 2}
+--- !u!4 &832575519
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 832575517}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1329790594
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1329790595}
+  - component: {fileID: 1329790597}
+  - component: {fileID: 1329790596}
+  m_Layer: 0
+  m_Name: desert_sky
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1329790595
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329790594}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 98319619}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!23 &1329790596
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329790594}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: c2cfcd265e7502246b7ed2e80f12b066, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1329790597
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1329790594}
+  m_Mesh: {fileID: 4300000, guid: 17c8041422453b74ea5294874bc235be, type: 2}
+--- !u!1 &1492068202
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1492068205}
+  - component: {fileID: 1492068204}
+  - component: {fileID: 1492068203}
+  m_Layer: 0
+  m_Name: Desert Terrain
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 2147483647
+  m_IsActive: 1
+--- !u!154 &1492068203
+TerrainCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492068202}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_TerrainData: {fileID: 15600000, guid: 55e9dc4e5d4bbf4449c516826339d21d, type: 2}
+  m_EnableTreeColliders: 1
+--- !u!218 &1492068204
+Terrain:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492068202}
+  m_Enabled: 1
+  serializedVersion: 6
+  m_TerrainData: {fileID: 15600000, guid: 55e9dc4e5d4bbf4449c516826339d21d, type: 2}
+  m_TreeDistance: 5000
+  m_TreeBillboardDistance: 50
+  m_TreeCrossFadeLength: 5
+  m_TreeMaximumFullLODCount: 50
+  m_DetailObjectDistance: 80
+  m_DetailObjectDensity: 1
+  m_HeightmapPixelError: 5
+  m_SplatMapDistance: 1000
+  m_HeightmapMinimumLODSimplification: 0
+  m_HeightmapMaximumLOD: 0
+  m_ShadowCastingMode: 2
+  m_DrawHeightmap: 1
+  m_DrawInstanced: 1
+  m_DrawTreesAndFoliage: 1
+  m_StaticShadowCaster: 0
+  m_IgnoreQualitySettings: 0
+  m_ReflectionProbeUsage: 1
+  m_MaterialTemplate: {fileID: 2100000, guid: 594ea882c5a793440b60ff72d896021e, type: 2}
+  m_BakeLightProbesForTrees: 1
+  m_PreserveTreePrototypeLayers: 0
+  m_DeringLightProbesForTrees: 1
+  m_ReceiveGI: 1
+  m_ScaleInLightmap: 0.010666667
+  m_LightmapParameters: {fileID: 15203, guid: 0000000000000000f000000000000000, type: 0}
+  m_GroupingID: 0
+  m_RenderingLayerMask: 1
+  m_AllowAutoConnect: 1
+  m_EnableHeightmapRayTracing: 1
+  m_EnableTreesAndDetailsRayTracing: 0
+  m_EnableHeightmapLODFrustumCulling: 1
+  m_TreeMotionVectorModeOverride: 3
+--- !u!4 &1492068205
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1492068202}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -1200, y: 0, z: -1200}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &1551029414
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1656181663}
+    m_Modifications:
+    - target: {fileID: -9216739046026131346, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -9199385711662594933, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 4
+      objectReference: {fileID: 0}
+    - target: {fileID: -9134271340955753911, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 60
+      objectReference: {fileID: 0}
+    - target: {fileID: -9094599824761639495, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 12
+      objectReference: {fileID: 0}
+    - target: {fileID: -9049968847432717680, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 18
+      objectReference: {fileID: 0}
+    - target: {fileID: -9025026487714248331, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Sidewalk 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -9016851647245448895, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 4
+      objectReference: {fileID: 0}
+    - target: {fileID: -8762265505669158681, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -8749199890142035332, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 14
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8619099390967983941, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 9
+      objectReference: {fileID: 0}
+    - target: {fileID: -8593502634992171189, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8554181823987091407, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 17
+      objectReference: {fileID: 0}
+    - target: {fileID: -8408591217249346281, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 20
+      objectReference: {fileID: 0}
+    - target: {fileID: -8275534097455080845, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 11
+      objectReference: {fileID: 0}
+    - target: {fileID: -8208093054136323515, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 29
+      objectReference: {fileID: 0}
+    - target: {fileID: -8054714062279668202, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 68
+      objectReference: {fileID: 0}
+    - target: {fileID: -8023986086663175704, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 14
+      objectReference: {fileID: 0}
+    - target: {fileID: -7967996300584871792, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 14
+      objectReference: {fileID: 0}
+    - target: {fileID: -7918512330912497099, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 17
+      objectReference: {fileID: 0}
+    - target: {fileID: -7885553801777006300, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 76
+      objectReference: {fileID: 0}
+    - target: {fileID: -7839638888302362966, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 43
+      objectReference: {fileID: 0}
+    - target: {fileID: -7780066210683076552, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -7724615492717264848, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 9
+      objectReference: {fileID: 0}
+    - target: {fileID: -7665595850667097506, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 14
+      objectReference: {fileID: 0}
+    - target: {fileID: -7663117509487983083, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 26
+      objectReference: {fileID: 0}
+    - target: {fileID: -7556275672212240162, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -7499632751382854197, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 4
+      objectReference: {fileID: 0}
+    - target: {fileID: -7480052390766205959, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 77
+      objectReference: {fileID: 0}
+    - target: {fileID: -7426739409916788527, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 35
+      objectReference: {fileID: 0}
+    - target: {fileID: -7354790991859340989, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -7342513233344591480, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 16
+      objectReference: {fileID: 0}
+    - target: {fileID: -7220716086629433426, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 17
+      objectReference: {fileID: 0}
+    - target: {fileID: -7140601334238608201, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 20
+      objectReference: {fileID: 0}
+    - target: {fileID: -6945205535589896011, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 13
+      objectReference: {fileID: 0}
+    - target: {fileID: -6869777700334209387, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -6844190791126084743, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 32
+      objectReference: {fileID: 0}
+    - target: {fileID: -6837019674073926767, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 75
+      objectReference: {fileID: 0}
+    - target: {fileID: -6676117596650526484, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Wooden Object 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -6637771982627435779, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 50
+      objectReference: {fileID: 0}
+    - target: {fileID: -6609824224514856287, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -6550678472515622428, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 7
+      objectReference: {fileID: 0}
+    - target: {fileID: -6523585850947449667, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 18
+      objectReference: {fileID: 0}
+    - target: {fileID: -6517920003105609941, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 24
+      objectReference: {fileID: 0}
+    - target: {fileID: -6346023133618180378, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: f8ea3d6b3ab7c344fbc471e253d44694, type: 2}
+    - target: {fileID: -6334522115669559555, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -6327302952711063439, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 44
+      objectReference: {fileID: 0}
+    - target: {fileID: -6250076149019478384, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 22
+      objectReference: {fileID: 0}
+    - target: {fileID: -6177626354096151936, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 34c81042147fc394f804b835cdac3321, type: 2}
+    - target: {fileID: -6176513780125827179, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 28
+      objectReference: {fileID: 0}
+    - target: {fileID: -5921505478000457673, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -5846012902321641272, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 19
+      objectReference: {fileID: 0}
+    - target: {fileID: -5728779466983599879, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 22
+      objectReference: {fileID: 0}
+    - target: {fileID: -5707490691097569201, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 4
+      objectReference: {fileID: 0}
+    - target: {fileID: -5582976043538481709, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 21
+      objectReference: {fileID: 0}
+    - target: {fileID: -5460137764130755262, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 58
+      objectReference: {fileID: 0}
+    - target: {fileID: -5317811671799600582, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 10
+      objectReference: {fileID: 0}
+    - target: {fileID: -5296608906384253846, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -5261037614222980527, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 32
+      objectReference: {fileID: 0}
+    - target: {fileID: -5206951708257804153, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 10
+      objectReference: {fileID: 0}
+    - target: {fileID: -5075919614817256377, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Road 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -5075634633801497941, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 49
+      objectReference: {fileID: 0}
+    - target: {fileID: -5020699315420307927, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -4966734322191679069, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 23
+      objectReference: {fileID: 0}
+    - target: {fileID: -4866868468811724820, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 69
+      objectReference: {fileID: 0}
+    - target: {fileID: -4822268150965474668, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -4645158004375882896, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 16
+      objectReference: {fileID: 0}
+    - target: {fileID: -4584926792174393430, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 40
+      objectReference: {fileID: 0}
+    - target: {fileID: -4525091645283218651, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -4507900262165122138, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 85
+      objectReference: {fileID: 0}
+    - target: {fileID: -4446820146505285661, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 7
+      objectReference: {fileID: 0}
+    - target: {fileID: -4437084292037172066, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 21
+      objectReference: {fileID: 0}
+    - target: {fileID: -4400766944527567262, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 39
+      objectReference: {fileID: 0}
+    - target: {fileID: -4309620540990161055, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -4293600321486630312, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 7
+      objectReference: {fileID: 0}
+    - target: {fileID: -4221380420110512924, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 22
+      objectReference: {fileID: 0}
+    - target: {fileID: -4137626411298986249, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 7
+      objectReference: {fileID: 0}
+    - target: {fileID: -4124643320080049466, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -4015740613661827023, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -4010433742624984557, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -4006905597856156579, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 57
+      objectReference: {fileID: 0}
+    - target: {fileID: -3992920865046281833, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 13
+      objectReference: {fileID: 0}
+    - target: {fileID: -3927900690367083330, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -3921912782070885462, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 12
+      objectReference: {fileID: 0}
+    - target: {fileID: -3822716853471452172, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 59
+      objectReference: {fileID: 0}
+    - target: {fileID: -3756390120765671643, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -3717230083111430157, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 54
+      objectReference: {fileID: 0}
+    - target: {fileID: -3667692422095186228, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -3643140219792558502, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 4
+      objectReference: {fileID: 0}
+    - target: {fileID: -3614296273625520707, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 15
+      objectReference: {fileID: 0}
+    - target: {fileID: -3610807254645783254, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -3586295725628950218, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 12
+      objectReference: {fileID: 0}
+    - target: {fileID: -3524347596080798911, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 10
+      objectReference: {fileID: 0}
+    - target: {fileID: -3419816738722566764, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 25
+      objectReference: {fileID: 0}
+    - target: {fileID: -3319112733606188407, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 61
+      objectReference: {fileID: 0}
+    - target: {fileID: -3293843143371492069, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 16
+      objectReference: {fileID: 0}
+    - target: {fileID: -3239965381162124595, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -3187038986291730277, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 12
+      objectReference: {fileID: 0}
+    - target: {fileID: -3155699984140868037, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -3072623546986198369, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 17
+      objectReference: {fileID: 0}
+    - target: {fileID: -2917118976797415121, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 29
+      objectReference: {fileID: 0}
+    - target: {fileID: -2882791552265678931, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 14
+      objectReference: {fileID: 0}
+    - target: {fileID: -2858168351431496906, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 65
+      objectReference: {fileID: 0}
+    - target: {fileID: -2803705598571205576, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -2793277286821032047, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 72
+      objectReference: {fileID: 0}
+    - target: {fileID: -2782640508718741817, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 45
+      objectReference: {fileID: 0}
+    - target: {fileID: -2746784466836572540, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 21
+      objectReference: {fileID: 0}
+    - target: {fileID: -2662615846662578624, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 10
+      objectReference: {fileID: 0}
+    - target: {fileID: -2602055430986985937, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -2560613212853678374, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 15
+      objectReference: {fileID: 0}
+    - target: {fileID: -2560335567731423005, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 48
+      objectReference: {fileID: 0}
+    - target: {fileID: -2468245747187665350, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 15
+      objectReference: {fileID: 0}
+    - target: {fileID: -2454391665162237519, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 19
+      objectReference: {fileID: 0}
+    - target: {fileID: -2447296950206921439, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 18
+      objectReference: {fileID: 0}
+    - target: {fileID: -2429964839819326344, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 82
+      objectReference: {fileID: 0}
+    - target: {fileID: -2422315340263230684, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 22
+      objectReference: {fileID: 0}
+    - target: {fileID: -2371586511921460695, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 7
+      objectReference: {fileID: 0}
+    - target: {fileID: -2367882839103580245, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -2366240624541707156, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 13
+      objectReference: {fileID: 0}
+    - target: {fileID: -2331986720359856962, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -2277572741990908973, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 71
+      objectReference: {fileID: 0}
+    - target: {fileID: -2261423267004429665, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 63
+      objectReference: {fileID: 0}
+    - target: {fileID: -2254504247542753893, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 83
+      objectReference: {fileID: 0}
+    - target: {fileID: -2159817709964918155, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 10
+      objectReference: {fileID: 0}
+    - target: {fileID: -2152422050099267078, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 14
+      objectReference: {fileID: 0}
+    - target: {fileID: -2135517557742133012, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 24
+      objectReference: {fileID: 0}
+    - target: {fileID: -2129907132554222551, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 19
+      objectReference: {fileID: 0}
+    - target: {fileID: -2076726231150458203, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 15
+      objectReference: {fileID: 0}
+    - target: {fileID: -2031610864186086050, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 18
+      objectReference: {fileID: 0}
+    - target: {fileID: -1977647543852699243, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 11
+      objectReference: {fileID: 0}
+    - target: {fileID: -1852791013616236607, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 13
+      objectReference: {fileID: 0}
+    - target: {fileID: -1842065843583603292, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 2eaaf00ef53abe94daa2e6cdbb2d1b39, type: 2}
+    - target: {fileID: -1770999784410432955, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 78
+      objectReference: {fileID: 0}
+    - target: {fileID: -1763414683481424451, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 9
+      objectReference: {fileID: 0}
+    - target: {fileID: -1709922102785459174, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 62
+      objectReference: {fileID: 0}
+    - target: {fileID: -1707153127679126037, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 74
+      objectReference: {fileID: 0}
+    - target: {fileID: -1663085821105359098, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 12
+      objectReference: {fileID: 0}
+    - target: {fileID: -1626731790196191151, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 23
+      objectReference: {fileID: 0}
+    - target: {fileID: -1554193974251969968, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 84
+      objectReference: {fileID: 0}
+    - target: {fileID: -1471734721044788402, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 9
+      objectReference: {fileID: 0}
+    - target: {fileID: -1462768109999440125, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 47
+      objectReference: {fileID: 0}
+    - target: {fileID: -1378293158857540683, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -1351846090685884415, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1324145425784725887, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 9
+      objectReference: {fileID: 0}
+    - target: {fileID: -1318438842607974448, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -1237892347586123680, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 4
+      objectReference: {fileID: 0}
+    - target: {fileID: -1080699894841032361, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 41
+      objectReference: {fileID: 0}
+    - target: {fileID: -973027164205276503, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Sidewalk 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -927519978232386959, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -922065601550634587, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 17
+      objectReference: {fileID: 0}
+    - target: {fileID: -914624662024409502, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 28
+      objectReference: {fileID: 0}
+    - target: {fileID: -888304471069634635, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 12
+      objectReference: {fileID: 0}
+    - target: {fileID: -878816613121150576, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 14
+      objectReference: {fileID: 0}
+    - target: {fileID: -832247728510064108, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 9
+      objectReference: {fileID: 0}
+    - target: {fileID: -776045558628821581, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -741422092986324853, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 8
+      objectReference: {fileID: 0}
+    - target: {fileID: -669783387511595264, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Wooden Object 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -643675144210728702, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -620197162853362017, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 3
+      objectReference: {fileID: 0}
+    - target: {fileID: -466256342602530510, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 38
+      objectReference: {fileID: 0}
+    - target: {fileID: -442143785382171210, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 13
+      objectReference: {fileID: 0}
+    - target: {fileID: -364569501342863501, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 70
+      objectReference: {fileID: 0}
+    - target: {fileID: -212729565786623622, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 23
+      objectReference: {fileID: 0}
+    - target: {fileID: -202560988441818134, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -110335539857283026, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 80
+      objectReference: {fileID: 0}
+    - target: {fileID: -85911364159680564, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 5
+      objectReference: {fileID: 0}
+    - target: {fileID: -47696788206568734, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 6645614935358050, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 126208669459527705, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 64
+      objectReference: {fileID: 0}
+    - target: {fileID: 314518712390862161, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 485254845441772835, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 496588809085960997, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 619545729158284462, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 21
+      objectReference: {fileID: 0}
+    - target: {fileID: 652514209125457196, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 21
+      objectReference: {fileID: 0}
+    - target: {fileID: 666602370706033372, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Ground 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 718889102713961295, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 28
+      objectReference: {fileID: 0}
+    - target: {fileID: 732106365080911504, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 73
+      objectReference: {fileID: 0}
+    - target: {fileID: 793358360990240784, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 808190185507491998, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 870538429460830160, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: 4300000, guid: 611a08ebee93ac144945bf668b71df59, type: 2}
+    - target: {fileID: 890577820645656484, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: House in which
+      objectReference: {fileID: 0}
+    - target: {fileID: 930717031680615334, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 950537659733964126, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 963007063000582479, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 1029378929323806193, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1257470763670835822, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1291479731687833457, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 12
+      objectReference: {fileID: 0}
+    - target: {fileID: 1302955165070909553, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 1363303183079916960, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 1365466670015876248, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 1550612116741059217, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 1647194133005134040, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 1700924153239882994, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 17
+      objectReference: {fileID: 0}
+    - target: {fileID: 1707007789932005595, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 1806516644170246951, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 52
+      objectReference: {fileID: 0}
+    - target: {fileID: 1838553601748709102, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 67
+      objectReference: {fileID: 0}
+    - target: {fileID: 1864605381779975977, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 1873277027369246611, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 2019511074284789116, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 2133366362039685617, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 2134857319034631469, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 19
+      objectReference: {fileID: 0}
+    - target: {fileID: 2271805430761882421, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 51
+      objectReference: {fileID: 0}
+    - target: {fileID: 2307429322606282036, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 2314846980746449117, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 2412691549276787653, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 2425349675670072979, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 19
+      objectReference: {fileID: 0}
+    - target: {fileID: 2430638419107043083, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 2510580493061921479, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 2512295903128262579, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 2596797004045425839, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 2873852720491749914, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 2902902594176209620, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 3074574036667480336, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 3334533596077618322, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 3371335409827407208, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 3387747431688165370, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 3425014503319597451, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 3430695288314948370, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 3462648203251651769, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Wooden Object 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3520480661075088947, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 42
+      objectReference: {fileID: 0}
+    - target: {fileID: 3562552621592936584, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 3
+      objectReference: {fileID: 0}
+    - target: {fileID: 3609269871894331352, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 81
+      objectReference: {fileID: 0}
+    - target: {fileID: 3711035973849375546, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3744144405590373418, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 19
+      objectReference: {fileID: 0}
+    - target: {fileID: 3792086177344293271, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4167811937130845054, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 13
+      objectReference: {fileID: 0}
+    - target: {fileID: 4203863827489740825, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4207455321012655651, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 4237423082865938650, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 22
+      objectReference: {fileID: 0}
+    - target: {fileID: 4278200481962586376, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: d8c66cc747c705e488e98a154448e035, type: 2}
+    - target: {fileID: 4291712368057024842, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4452271665733034256, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 4488206739271489797, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 4524114726203568144, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 4639524357244599061, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 33
+      objectReference: {fileID: 0}
+    - target: {fileID: 4698178058266804456, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 4758261764219081082, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 4762933125113609420, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 4765481959548482619, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 34c81042147fc394f804b835cdac3321, type: 2}
+    - target: {fileID: 4810283213859515744, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 4849042302580644941, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 29
+      objectReference: {fileID: 0}
+    - target: {fileID: 4966571765571317483, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 4991793271311882129, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Road 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5040191873404400819, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 66
+      objectReference: {fileID: 0}
+    - target: {fileID: 5040710597856469777, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 5088138253731620415, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 37
+      objectReference: {fileID: 0}
+    - target: {fileID: 5135117179731087362, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 27
+      objectReference: {fileID: 0}
+    - target: {fileID: 5136788808060923274, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 56
+      objectReference: {fileID: 0}
+    - target: {fileID: 5159476487478953649, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 55
+      objectReference: {fileID: 0}
+    - target: {fileID: 5230650396683197838, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Figure 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 5451956612212830476, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Wooden Object 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 5479308032302519447, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 5655852342762007763, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 5657174958147020094, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 24
+      objectReference: {fileID: 0}
+    - target: {fileID: 5796268258100392296, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 5889536460797070264, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 30
+      objectReference: {fileID: 0}
+    - target: {fileID: 5913410515623925606, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 5994314016054673457, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6038766492670993576, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Tall Building 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6056576795798936440, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 6086895889384713906, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 6127836674442901378, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 18
+      objectReference: {fileID: 0}
+    - target: {fileID: 6159819195323411483, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 23
+      objectReference: {fileID: 0}
+    - target: {fileID: 6184209819350713685, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 79
+      objectReference: {fileID: 0}
+    - target: {fileID: 6192136679971969621, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 27
+      objectReference: {fileID: 0}
+    - target: {fileID: 6202287770386337262, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 46
+      objectReference: {fileID: 0}
+    - target: {fileID: 6455185414370162228, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Wooden Object 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 6516748284061265086, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 19
+      objectReference: {fileID: 0}
+    - target: {fileID: 6567489843964319415, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 6595589330700687308, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 6
+      objectReference: {fileID: 0}
+    - target: {fileID: 6602201867123003894, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 33
+      objectReference: {fileID: 0}
+    - target: {fileID: 6669032907377952373, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Pole 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 6951719040144944575, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 7016691328375307516, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 16
+      objectReference: {fileID: 0}
+    - target: {fileID: 7055340502416955973, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 27
+      objectReference: {fileID: 0}
+    - target: {fileID: 7091767240161633148, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 53
+      objectReference: {fileID: 0}
+    - target: {fileID: 7128936738354994584, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Fence 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7205604676156416395, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7359595906845764031, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 25
+      objectReference: {fileID: 0}
+    - target: {fileID: 7408075723205051384, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 10
+      objectReference: {fileID: 0}
+    - target: {fileID: 7557185259453665949, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Building 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7620435307653050078, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7693660375413878884, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Wooden Object 7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7721467417225323870, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 34
+      objectReference: {fileID: 0}
+    - target: {fileID: 7802802677648038119, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 7869781802311829295, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 8
+      objectReference: {fileID: 0}
+    - target: {fileID: 8006882730250480055, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 36
+      objectReference: {fileID: 0}
+    - target: {fileID: 8079464953088710102, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Concrete Object 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8139299505562124919, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Structure 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8144394004440419581, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 21
+      objectReference: {fileID: 0}
+    - target: {fileID: 8162658471699708495, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Wooden Object 5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8316952236301117731, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 35
+      objectReference: {fileID: 0}
+    - target: {fileID: 8384181449344838512, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Metal Object 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8498950961036653716, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 9
+      objectReference: {fileID: 0}
+    - target: {fileID: 8667088187815655847, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 26
+      objectReference: {fileID: 0}
+    - target: {fileID: 8848628431899167741, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Vegetation 15
+      objectReference: {fileID: 0}
+    - target: {fileID: 8990361339742454008, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 9024382291067274368, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 11
+      objectReference: {fileID: 0}
+    - target: {fileID: 9070651947816017177, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Large Object 31
+      objectReference: {fileID: 0}
+    - target: {fileID: 9101371475592298004, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+      propertyPath: m_Name
+      value: Small Object 9
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects:
+    - {fileID: 666602370706033372, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+--- !u!4 &1551029415 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 9cd71332da4f95440bbd684f04aeed56, type: 3}
+  m_PrefabInstance: {fileID: 1551029414}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1611450377
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 101940039877686227, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 89b6c304466cfb44a9bbb3376fd09500, type: 2}
+    - target: {fileID: 311537650006740202, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 89d0822388af9c44e9ce68ade844acd4, type: 2}
+    - target: {fileID: 489570052694634551, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 781780826580031908, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 1380803997941596736, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 1547485849827916340, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 1801922533149103684, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 2511516382170266225, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 2567163940584447939, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 3296373914017126554, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 3581736991952761758, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 3769308827890013700, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 3810425942581320872, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 4111323581655899357, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 4529349725026919650, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 5832771942431492079, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 6154988608188390869, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 6954883412887146921, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_Name
+      value: Leopard2
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 115.73591
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.021982312
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 45.893227
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7768539143731497747, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8047024275973398455, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 8134799492342079061, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 8144618773226594525, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 8171746222359469575, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 8471182286631634530, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    - target: {fileID: 9159744469822826005, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: c9ffcfa6fbcb6174d8ceefb334b4fcfd, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7140d6bd1a3d53b4cb6f0f05526d7489, type: 3}
+--- !u!1 &1656181662
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1656181663}
+  m_Layer: 0
+  m_Name: Gray House Placement
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1656181663
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1656181662}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1551029415}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1660057539 &9223372036854775807
+SceneRoots:
+  m_ObjectHideFlags: 0
+  m_Roots:
+  - {fileID: 330585546}
+  - {fileID: 410087041}
+  - {fileID: 832575519}
+  - {fileID: 1611450377}
+  - {fileID: 1656181663}
+  - {fileID: 98319619}
+  - {fileID: 1492068205}
