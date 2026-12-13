@@ -100,6 +100,24 @@
   gz_type_name: "gz.msgs.CameraInfo"
   direction: GZ_TO_ROS
 
+- ros_topic_name: "/servo_0"
+  gz_topic_name: "/model/standard_vtol/servo_0"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/servo_1"
+  gz_topic_name: "/model/standard_vtol/servo_1"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/servo_2"
+  gz_topic_name: "/model/standard_vtol/servo_2"
+  ros_type_name: "std_msgs/msg/Float64"
+  gz_type_name: "gz.msgs.Double"
+  direction: ROS_TO_GZ
+
 - ros_topic_name: "/servo_3"
   gz_topic_name: "/model/standard_vtol/joint/ammo_hatch_joint/0/cmd_pos"
   ros_type_name: "std_msgs/msg/Float64"
