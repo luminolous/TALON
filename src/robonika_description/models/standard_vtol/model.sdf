@@ -1113,6 +1113,49 @@
       <tf_topic>/tf</tf_topic>
       <dimensions>3</dimensions>
     </plugin>
+    
+     <link name="palka_link">
+      <pose relative_to="base_link">0.06 0 -0.08 0 0 0</pose>
+      <inertial>
+        <pose>-0.06 0 0 0 0 0</pose>
+        <mass>0.03</mass>
+        <inertia>
+          <ixx>2.5e-5</ixx><iyy>3.6e-5</iyy><izz>6.1e-5</izz>
+          <ixy>0</ixy><ixz>0</ixz><iyz>0</iyz>
+        </inertia>
+      </inertial>
+      <visual name="palka_visual">
+        <pose>-0.06 0 0 0 0 0</pose>
+        <geometry><box><size>0.12 0.10 0.004</size></box></geometry>
+        <material>
+          <ambient>0.8 0.2 0.1 1</ambient>
+          <diffuse>0.8 0.2 0.1 1</diffuse>
+        </material>
+      </visual>
+    </link>
+     <joint name="palka_joint" type="revolute">
+      <parent>base_link</parent>
+      <child>palka_link</child>
+      <axis>
+        <xyz>0 -1 0</xyz>
+        <limit>
+          <lower>0</lower>
+          <upper>1.57</upper>
+          <effort>2</effort>
+          <velocity>6</velocity>
+        </limit>
+        <dynamics><damping>0.005</damping></dynamics>
+      </axis>
+    </joint>
+    <plugin filename="gz-sim-joint-position-controller-system"
+            name="gz::sim::systems::JointPositionController">
+      <joint_name>palka_joint</joint_name>
+      <sub_topic>servo_3</sub_topic>
+      <p_gain>1</p_gain>
+      <d_gain>0.015</d_gain>
+      <cmd_max>2</cmd_max>
+      <cmd_min>-2</cmd_min>
+    </plugin>
     <static>0</static>
   </model>
 </sdf>
