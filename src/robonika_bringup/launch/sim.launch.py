@@ -28,8 +28,8 @@ def check_sources(context):
 def generate_launch_description():
     direct_motors_arg = DeclareLaunchArgument(
         "direct_motors",
-        default_value="false",
-        description="Use the Robonika PID node in place of Gazebo velocity control",
+        default_value="true",
+        description="Use the Robonika PID controller and five motor topics",
     )
     fused_arg = DeclareLaunchArgument(
         "use_fused_odom",

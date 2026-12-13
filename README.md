@@ -19,18 +19,27 @@ source install/setup.bash
 
 ## Controller PID untuk simulasi
 
-Di Windows dengan Ubuntu 24.04 WSL yang sudah dilengkapi ROS 2 Jazzy dan Gazebo Harmonic,
-buka PowerShell dari root repo dan jalankan `wsl.exe -d Ubuntu-24.04 --exec bash tools/run_pid_wsl.sh use_rviz:=false`.
-
-Untuk mencoba controller tim dengan navigasi LiDAR, jalankan dari workspace yang sudah dibangun.
+Setelah workspace dibangun dan `install/setup.bash` di-source, satu perintah berikut
+menjalankan world surveillance, model drone, bridge sensor/aktuator, controller PID,
+node navigasi dan deteksi IR, serta RViz2:
 
 ```bash
-ros2 launch robonika_bringup sim.launch.py direct_motors:=true
+ros2 launch robonika_bringup sim.launch.py
 ```
 
-Tanpa opsi itu, Gazebo memakai controller bawaannya. Pilih satu sumber perintah gerak.
-Untuk GPS, tambahkan `enable_avoidance:=false enable_gps_nav:=true`. Untuk lepas landas
-dan mendarat manual, ikuti [panduan controller](src/robonika_control/README.md).
+Mode PID dan lima kanal motor aktif secara default. Untuk memakai controller velocity
+bawaan Gazebo sebagai pembanding, jalankan `direct_motors:=false`. Navigasi GPS
+memerlukan `enable_avoidance:=false enable_gps_nav:=true`; hindari mengaktifkan keduanya
+bersamaan karena sama-sama mengirim `/cmd_vel`. Tambahkan `headless:=true use_rviz:=false`
+untuk server-only. Untuk lepas landas dan mendarat manual, ikuti
+[panduan controller](src/robonika_control/README.md).
+
+Workspace saat ini belum memuat sensor radar atau mekanisme servo untuk melepas
+amunisi, dan belum ada node penilaian target/jumlah target dalam batas waktu. Sensor
+LiDAR, kamera IR, IMU, GPS, empat rotor angkat serta motor pendorong kelima sudah ada
+di simulasi; kanal pendorong kelima memang dipertahankan mati dalam mode multicopter.
+Jadi launch gabungan menjalankan stack simulasi dan surveillance yang tersedia, tetapi
+belum menjalankan misi penghancuran target end-to-end.
 
 Untuk menguji pengereman, gangguan samping dan kehilangan sensor tanpa GUI, jalankan
 `wsl.exe -d Ubuntu-24.04 --exec bash tools/run_pid_wsl.sh --check-control`.
@@ -60,7 +69,7 @@ Model `standard_vtol` telah dimodifikasi untuk simulasi ROS 2 + Gazebo Sim:
    ros2 launch robonika_gazebo gazebo.launch.py
    ```
 
-3. **Simulasi lengkap (Gazebo + LiDAR 3D SLAM + 3D Obstacle Avoidance + RViz2):**
+3. **Simulasi lengkap (Gazebo + PID + LiDAR localization/avoidance + GPS/IMU + IR + RViz2):**
    ```bash
    ros2 launch robonika_bringup sim.launch.py
    ```
