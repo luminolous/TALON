@@ -1,6 +1,12 @@
 # Robonika — Drone Surveillance and Targeting
 
-**[Presentasi TALON — Final Project Robotika Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf)** · [Unduh PDF](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB)
+**TALON · Final Project Robotika · Kelompok 1**
+
+[Lihat presentasi](docs/presentasi/robotika-fp-kelompok-1.pdf) · [Unduh PDF](https://github.com/luminolous/TALON/raw/refs/heads/main/docs/presentasi/robotika-fp-kelompok-1.pdf) (10 halaman, 28 MB) · [Buka gambar ukuran penuh](docs/images/gazebo-rviz2.jpeg)
+
+![Drone VTOL di antara gedung dalam simulasi Gazebo dan visualisasi titik sensor di RViz2](docs/images/gazebo-rviz2.jpeg)
+
+*Gazebo menampilkan lingkungan Gray House di sebelah kiri. RViz2 menampilkan data sensor di sebelah kanan.*
 
 ## Overview
 
@@ -42,7 +48,7 @@ Unity project sumber ada di `unity/Robonika Environmnet`. Gazebo menggunakan sal
 | `src/robonika_bringup/scripts` | Fusion GPS–IMU, waypoint navigator, LiDAR avoidance/localization, IR detector, dan dropper. |
 | `src/robonika_control` | Flight controller PID, feedback, allocator motor, parameter, tools, serta hasil pengujian kontrol. |
 | `unity/Robonika Environmnet` | Project Unity sumber environment; tidak dibutuhkan untuk menjalankan Gazebo. |
-| `docs/images` | Gambar dokumentasi IR dan RViz. |
+| `docs/images` | [Tampilan Gazebo dan RViz2](docs/images/gazebo-rviz2.jpeg) serta gambar dokumentasi sensor. |
 | `docs/presentasi` | [Slide final project Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf) dalam format PDF. |
 
 ## Arsitektur dan Mekanisme
