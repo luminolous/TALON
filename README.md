@@ -42,7 +42,7 @@ Saat launch, VTOL muncul di pad terbuka, naik, terbang lurus menuju gedung Gray 
 
 ## Environment
 
-World utama adalah `src/robonika_gazebo/worlds/gray_house.sdf`, dengan aset Gazebo hasil ekspor dari Unity:
+World utama adalah `src/talon_gazebo/worlds/gray_house.sdf`, dengan aset Gazebo hasil ekspor dari Unity:
 
 - Terrain pasir dari heightmap dan material di `models/desert_ground`.
 - Kota Gray House bertekstur dari mesh di `models/gray_house`.
@@ -53,20 +53,20 @@ World utama adalah `src/robonika_gazebo/worlds/gray_house.sdf`, dengan aset Gaze
 
 Launch membuat salinan sementara world, sehingga posisi tank bisa ditimpa dengan argumen `target_x` dan `target_y` tanpa mengedit world asli. Posisi spawn dapat diatur dengan `spawn_x`, `spawn_y`, dan `spawn_z`. Pastikan koordinat pilihan tetap di atas tanah dan di luar collision kota. Posisi awal sudah dipilih di luar area bangunan; spawn yang diubah perlu diperiksa di Gazebo sebelum demo otonom.
 
-Unity project sumber ada di `unity/Robonika Environmnet`. Gazebo menggunakan salinan hasil ekspor yang tersimpan dalam package `robonika_gazebo`; perubahan di Unity tidak otomatis tersinkron ke Gazebo. Detail collision beberapa objek kota memakai volume sederhana sehingga tidak selalu mengikuti mesh visual dengan presisi.
+Unity project sumber ada di `unity/Robonika Environmnet`. Gazebo menggunakan salinan hasil ekspor yang tersimpan dalam package `talon_gazebo`; perubahan di Unity tidak otomatis tersinkron ke Gazebo. Detail collision beberapa objek kota memakai volume sederhana sehingga tidak selalu mengikuti mesh visual dengan presisi.
 
 ## Struktur Workspace dan Perannya
 
 | Path                                          | Peran                                                                                              |
 | --------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `src/robonika_description`                  | Model VTOL SDF, URDF/Xacro, mesh, TF2, dan konfigurasi RViz.                                       |
-| `src/robonika_gazebo/worlds`                | World Gray House, arena kontrol, surveillance, dan empty.                                          |
-| `src/robonika_gazebo/models`                | Terrain, kota, sky, Leopard2, dan payload.                                                         |
-| `src/robonika_gazebo/config`                | Bridge ROS–Gazebo dan konfigurasi lima motor individual.                                          |
-| `src/robonika_gazebo/launch`                | Menjalankan Gazebo, spawn VTOL, dan bridge Gazebo.                                                 |
-| `src/robonika_bringup/launch/sim.launch.py` | Entry point untuk simulasi terintegrasi dan opsi komponen.                                         |
-| `src/robonika_bringup/scripts`              | Fusion GPS–IMU, waypoint navigator, LiDAR avoidance/localization, IR detector, dan dropper.       |
-| `src/robonika_control`                      | Flight controller PID, feedback, allocator motor, parameter, tools, serta hasil pengujian kontrol. |
+| `src/talon_description`                  | Model VTOL SDF, URDF/Xacro, mesh, TF2, dan konfigurasi RViz.                                       |
+| `src/talon_gazebo/worlds`                | World Gray House, arena kontrol, surveillance, dan empty.                                          |
+| `src/talon_gazebo/models`                | Terrain, kota, sky, Leopard2, dan payload.                                                         |
+| `src/talon_gazebo/config`                | Bridge ROS–Gazebo dan konfigurasi lima motor individual.                                          |
+| `src/talon_gazebo/launch`                | Menjalankan Gazebo, spawn VTOL, dan bridge Gazebo.                                                 |
+| `src/talon_bringup/launch/sim.launch.py` | Entry point untuk simulasi terintegrasi dan opsi komponen.                                         |
+| `src/talon_bringup/scripts`              | Fusion GPS–IMU, waypoint navigator, LiDAR avoidance/localization, IR detector, dan dropper.       |
+| `src/talon_control`                      | Flight controller PID, feedback, allocator motor, parameter, tools, serta hasil pengujian kontrol. |
 | `unity/Robonika Environmnet`                | Project Unity sumber environment; tidak dibutuhkan untuk menjalankan Gazebo.                       |
 | `docs/images`                               | [Tampilan Gazebo dan RViz2](docs/images/gazebo-rviz2.jpeg) serta gambar dokumentasi sensor.         |
 | `docs/presentasi`                           | [Slide final project Kelompok 1](docs/presentasi/robotika-fp-kelompok-1.pdf) dalam format PDF.      |
@@ -91,7 +91,7 @@ Gazebo memuat terrain, Gray House, Leopard2, serta model VTOL dan payload. Rute 
 
 `gps_waypoint_nav` menerbangkan drone menuju titik pendekatan, memberi status misi, menghitung jarak ke waypoint, lalu memakai offset centroid IR untuk koreksi akhir dan lock. `lidar_obstacle_avoidance` menyaring perintah navigasi sebelum masuk ke `/cmd_vel`; apabila ada obstacle, filter memperlambat atau mengubah perintah dan mengatur clearance.
 
-Flight controller PID bertingkat menggunakan data IMU serta odometry. PID kecepatan menentukan percepatan yang diminta, kendali sikap mengubahnya menjadi target roll/pitch, lalu pengendali laju memakai giroskop untuk koreksi motor. Estimasi posisi dapat memakai `/gps_imu/odom` dengan `use_fused_odom:=true`. Paket controller juga berisi penanganan data sensor/perintah usang, pendaratan, fault, diagnostics, dan tools pengujian; detail serta grafik ada di `src/robonika_control/docs/hasil-v02.md`.
+Flight controller PID bertingkat menggunakan data IMU serta odometry. PID kecepatan menentukan percepatan yang diminta, kendali sikap mengubahnya menjadi target roll/pitch, lalu pengendali laju memakai giroskop untuk koreksi motor. Estimasi posisi dapat memakai `/gps_imu/odom` dengan `use_fused_odom:=true`. Paket controller juga berisi penanganan data sensor/perintah usang, pendaratan, fault, diagnostics, dan tools pengujian; detail serta grafik ada di `src/talon_control/docs/hasil-v02.md`.
 
 Secara default lokalisasi/pemetaan SLAM LiDAR nonaktif untuk mengurangi beban komputer saat demo. Sensor LiDAR dan obstacle avoidance tetap aktif. Aktifkan pemetaan dengan `enable_localization:=true` bila dibutuhkan; pemetaan menambah beban CPU.
 
@@ -119,7 +119,7 @@ source install/setup.bash
 ### Jalankan sistem terintegrasi
 
 ```bash
-ros2 launch robonika_bringup sim.launch.py
+ros2 launch talon_bringup sim.launch.py
 ```
 
 Default mengaktifkan Gazebo GUI, RViz2, lima motor, GPS–IMU, GPS waypoint, LiDAR avoidance, kamera IR, controller, dan dropper. Lokalisasi SLAM nonaktif untuk menjaga simulasi lebih responsif.
@@ -128,24 +128,24 @@ Argumen penting:
 
 ```bash
 # Ubah spawn drone (meter dalam world)
-ros2 launch robonika_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 spawn_z:=0.35
+ros2 launch talon_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 spawn_z:=0.35
 
 # Ubah posisi tank dan titik approach relatif ke tank
-ros2 launch robonika_bringup sim.launch.py target_x:=115.74 target_y:=45.89 \
+ros2 launch talon_bringup sim.launch.py target_x:=115.74 target_y:=45.89 \
   target_offset_x:=0 target_offset_y:=0
 
 # Demo obstacle course: dari pad asal, mendekati obstacle kota, lalu ke tank
-ros2 launch robonika_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 \
+ros2 launch talon_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 \
   target_x:=115.74 target_y:=45.89 \
   obstacle_waypoint_x:=88 obstacle_waypoint_y:=37 \
   target_offset_x:=0 target_offset_y:=0 cruise_speed:=1.0 \
   takeoff_altitude:=4 waypoint_altitude:=104
 
 # Aktifkan pemetaan LiDAR (lebih berat)
-ros2 launch robonika_bringup sim.launch.py enable_localization:=true
+ros2 launch talon_bringup sim.launch.py enable_localization:=true
 
 # Tanpa GUI untuk menghemat resource
-ros2 launch robonika_bringup sim.launch.py headless:=true use_rviz:=false
+ros2 launch talon_bringup sim.launch.py headless:=true use_rviz:=false
 ```
 
 Waypoint akhir berada tepat pada koordinat tank (offset `0, 0`). Karena posisi drone dan tank dikembalikan ke lokasi asal aset, jarak lintasan sekitar 190 m; batas demo 40 detik tidak realistis untuk rute ini. Default `cruise_speed` adalah 1.0 m/s untuk menjaga kestabilan controller; waktu jelajah minimum sekitar 190 detik simulasi, dan avoidance/hover/drop menambah durasi. Waktu dinding dapat lebih lama jika real-time factor di bawah 1. `obstacle_waypoint_x/y` mengatur titik setelah gedung; `demo_obstacle_waypoint:=false` melewati titik antara. `spawn_z` adalah koordinat world, bukan ketinggian takeoff. `takeoff_altitude` mengatur climb relatif ke GPS home; `waypoint_altitude` adalah altitude WGS84 absolut (default world sekitar 100 m, sehingga `104` berarti sekitar 3.65 m di atas home demo). Untuk memindahkan tank, ubah `target_x/y`; navigator menghitung ulang target waypoint dari lokasi tank.
@@ -153,7 +153,7 @@ Waypoint akhir berada tepat pada koordinat tank (offset `0, 0`). Karena posisi d
 Untuk smoke test end-to-end yang singkat (tanpa rute obstacle), gunakan posisi tank sementara yang dekat dengan pad:
 
 ```bash
-ros2 launch robonika_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 \
+ros2 launch talon_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 \
   target_x:=-35 target_y:=-35 demo_obstacle_waypoint:=false \
   target_offset_x:=0 target_offset_y:=0 cruise_speed:=1.0 \
   takeoff_altitude:=4 waypoint_altitude:=104
@@ -166,10 +166,10 @@ Skenario ini telah diverifikasi dari takeoff sampai `HIT`; tank kembali ke posis
 Untuk melihat model robot dan TF tanpa Gazebo, jalankan:
 
 ```bash
-ros2 launch robonika_description display.launch.py use_gui:=false
+ros2 launch talon_description display.launch.py use_gui:=false
 ```
 
-RViz memakai URDF/Xacro dari `robonika_description` dan menampilkan RobotModel, TF, serta grid. Opsi `use_gui:=true` membuka joint-state slider, bukan simulasi penerbangan. Tutup dengan Ctrl+C.
+RViz memakai URDF/Xacro dari `talon_description` dan menampilkan RobotModel, TF, serta grid. Opsi `use_gui:=true` membuka joint-state slider, bukan simulasi penerbangan. Tutup dengan Ctrl+C.
 
 ## Demo dan Tes Sistem
 
@@ -213,7 +213,7 @@ Topik berguna lainnya: `/gps_imu/path`, `/map` (jika SLAM aktif), `/controller/s
 Gunakan satu publisher kendali saja. Untuk pengujian manual, nonaktifkan navigator dan filter LiDAR supaya tidak berebut `/cmd_vel`:
 
 ```bash
-ros2 launch robonika_bringup sim.launch.py \
+ros2 launch talon_bringup sim.launch.py \
   enable_avoidance:=false enable_gps_nav:=false enable_localization:=false
 ```
 
@@ -225,7 +225,7 @@ ros2 topic pub -r 10 --times 20 /cmd_vel geometry_msgs/msg/Twist '{linear: {x: 0
 ros2 service call /controller/land std_srvs/srv/Trigger '{}'
 ```
 
-Hentikan sesi dengan Ctrl+C. Untuk pembandingan atau regresi controller, tools dan data versi 0.2 ada di `src/robonika_control/tools` dan `src/robonika_control/docs/hasil-v02.md`; jalankan hanya pada world kontrol datar dan sesi simulasi baru.
+Hentikan sesi dengan Ctrl+C. Untuk pembandingan atau regresi controller, tools dan data versi 0.2 ada di `src/talon_control/tools` dan `src/talon_control/docs/hasil-v02.md`; jalankan hanya pada world kontrol datar dan sesi simulasi baru.
 
 ### Kendalikan tank Leopard2
 
