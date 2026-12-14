@@ -315,6 +315,12 @@ class GpsWaypointNavNode(Node):
 
     def _ammo_remaining_cb(self, msg: UInt32) -> None:
         self.ammo_remaining = int(msg.data)
+        if self.ammo_remaining <= 0 and self.payload_dropped and not self.rtl_active:
+            if bool(self.get_parameter("enable_rtl").value):
+                self.rtl_active = True
+                self.get_logger().info("Magazine empty (winchester); starting RTL.")
+            else:
+                self.mission_completed = True
 
     def _payload_dropped(self, msg: Bool) -> None:
         """Record engaged target ENU position on drop; trigger RTL when winchester."""

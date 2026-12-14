@@ -23,13 +23,14 @@ class AmmoDropper(Node):
         self.declare_parameter("lock_loss_grace", 0.4)
         self.declare_parameter("hatch_open_time", 0.8)
         self.declare_parameter("hatch_angle", 0.9)
-        self.declare_parameter("payload_clear_time", 0.5)
+        self.declare_parameter("payload_clear_time", 1.2)
         self.declare_parameter("impact_timeout", 30.0)
         self.declare_parameter("hover_speed", 0.28)
         self.declare_parameter("hover_yaw_rate", 0.20)
 
         self.ammo_remaining = int(self.get_parameter("ammo_capacity").value)
         self.drop_seq = 0
+        self.active_payload_name = ""
         self.hit_count = 0
         self.rearm_after = None
 
@@ -42,6 +43,7 @@ class AmmoDropper(Node):
         self.lock_lost_since = None
         self.open_since = None
         self.release_since = None
+        self.spawn_confirmed_at = None
         self.payload_process = None
         self.payload_spawned = False
         self.payload_spawn_failed = False
@@ -91,7 +93,14 @@ class AmmoDropper(Node):
             contact.collision1.name + " " + contact.collision2.name
             for contact in msg.contacts
         ]
-        names = [name for name in names if "standard_vtol" not in name]
+        # Ignore contacts from standard_vtol and from previously dropped rounds
+        # still resting on the ground or earlier targets.
+        names = [
+            name
+            for name in names
+            if "standard_vtol" not in name
+            and (not self.active_payload_name or self.active_payload_name in name)
+        ]
         if not names:
             return
         if any("leopard2" in name for name in names):
@@ -126,12 +135,13 @@ class AmmoDropper(Node):
         world_name = str(self.get_parameter("world_name").value)
         self.drop_seq += 1
         entity_name = f"ammo_payload_{self.drop_seq}"
+        self.active_payload_name = entity_name
         req = (
             f'sdf_filename: "{self.payload_model}" '
             f'name: "{entity_name}" '
             f'allow_renaming: true '
             f'pose: {{ '
-            f'position: {{ x: {pose.position.x:.4f} y: {pose.position.y:.4f} z: {pose.position.z - 0.20:.4f} }} '
+            f'position: {{ x: {pose.position.x:.4f} y: {pose.position.y:.4f} z: {pose.position.z - 0.28:.4f} }} '
             f'orientation: {{ x: 0.0 y: 0.0 z: {qz:.6f} w: {qw:.6f} }} '
             f'}}'
         )
@@ -159,6 +169,8 @@ class AmmoDropper(Node):
         self.lock_lost_since = None
         self.open_since = None
         self.release_since = None
+        self.spawn_confirmed_at = None
+        self.active_payload_name = ""
         self.payload_process = None
         self.payload_spawned = False
         self.payload_spawn_failed = False
@@ -204,47 +216,49 @@ class AmmoDropper(Node):
                 self._rearm_for_next_target()
             return
 
-        speed_limit = float(self.get_parameter("hover_speed").value)
-        yaw_limit = float(self.get_parameter("hover_yaw_rate").value)
-        state_still = (
-            self.odom is not None
-            and self.navigation_command is not None
-            and abs(self.odom.twist.twist.linear.x) < speed_limit
-            and abs(self.odom.twist.twist.linear.y) < speed_limit
-            and abs(self.odom.twist.twist.linear.z) < speed_limit
-            and abs(self.odom.twist.twist.angular.z) < yaw_limit
-            and abs(self.navigation_command.linear.x) < 0.05
-            and abs(self.navigation_command.linear.y) < 0.05
-            and abs(self.navigation_command.linear.z) < 0.05
-            and abs(self.navigation_command.angular.z) < 0.05
-        )
-        stable_hover = self.controller_status in ("HOVER", "AUTONOMOUS") and state_still
-        valid_lock = self.detected and self.locked
-        if not (stable_hover and valid_lock):
-            # Tolerate brief sensor/hover jitter before resetting the dwell timer.
-            grace = float(self.get_parameter("lock_loss_grace").value)
-            if self.lock_since is not None:
-                if self.lock_lost_since is None:
-                    self.lock_lost_since = now
-                lost_for = (now - self.lock_lost_since).nanoseconds / 1e9
-                if lost_for >= grace:
-                    self.lock_since = None
-                    self.lock_lost_since = None
-            self.servo_pub.publish(closed)
-            self._publish_status("WAITING_FOR_HOVER_AND_TARGET_LOCK")
-            return
-
-        self.lock_lost_since = None
-        if self.lock_since is None:
-            self.lock_since = now
-        dwell = (now - self.lock_since).nanoseconds / 1e9
-        lock_dwell = float(self.get_parameter("lock_dwell").value)
-        if self.open_since is None and dwell < lock_dwell:
-            self.servo_pub.publish(closed)
-            self._publish_status("TARGET_LOCKED_WAITING_FOR_HOVER_DWELL")
-            return
-
+        # Only enforce hover/lock gating before committing to opening the hatch;
+        # once opening starts, complete the release so the door never slams shut mid-drop.
         if self.open_since is None:
+            speed_limit = float(self.get_parameter("hover_speed").value)
+            yaw_limit = float(self.get_parameter("hover_yaw_rate").value)
+            state_still = (
+                self.odom is not None
+                and self.navigation_command is not None
+                and abs(self.odom.twist.twist.linear.x) < speed_limit
+                and abs(self.odom.twist.twist.linear.y) < speed_limit
+                and abs(self.odom.twist.twist.linear.z) < speed_limit
+                and abs(self.odom.twist.twist.angular.z) < yaw_limit
+                and abs(self.navigation_command.linear.x) < 0.05
+                and abs(self.navigation_command.linear.y) < 0.05
+                and abs(self.navigation_command.linear.z) < 0.05
+                and abs(self.navigation_command.angular.z) < 0.05
+            )
+            stable_hover = self.controller_status in ("HOVER", "AUTONOMOUS") and state_still
+            valid_lock = self.detected and self.locked
+            if not (stable_hover and valid_lock):
+                # Tolerate brief sensor/hover jitter before resetting the dwell timer.
+                grace = float(self.get_parameter("lock_loss_grace").value)
+                if self.lock_since is not None:
+                    if self.lock_lost_since is None:
+                        self.lock_lost_since = now
+                    lost_for = (now - self.lock_lost_since).nanoseconds / 1e9
+                    if lost_for >= grace:
+                        self.lock_since = None
+                        self.lock_lost_since = None
+                self.servo_pub.publish(closed)
+                self._publish_status("WAITING_FOR_HOVER_AND_TARGET_LOCK")
+                return
+
+            self.lock_lost_since = None
+            if self.lock_since is None:
+                self.lock_since = now
+            dwell = (now - self.lock_since).nanoseconds / 1e9
+            lock_dwell = float(self.get_parameter("lock_dwell").value)
+            if dwell < lock_dwell:
+                self.servo_pub.publish(closed)
+                self._publish_status("TARGET_LOCKED_WAITING_FOR_HOVER_DWELL")
+                return
+
             self.open_since = now
             self.get_logger().info("Target locked in stable hover; opening payload hatch.")
 
@@ -279,9 +293,11 @@ class AmmoDropper(Node):
                 self._publish_status("SPAWN_FAILED")
                 return
             self.payload_spawned = True
+            self.spawn_confirmed_at = now
             self.get_logger().info("Gazebo confirmed payload spawn; waiting for target contact.")
 
-        clear_time = (now - self.release_since).nanoseconds / 1e9
+        clear_ref = self.spawn_confirmed_at if self.spawn_confirmed_at is not None else self.release_since
+        clear_time = (now - clear_ref).nanoseconds / 1e9
         if clear_time < float(self.get_parameter("payload_clear_time").value):
             self.servo_pub.publish(Float64(data=angle))
             self._publish_status("PAYLOAD_RELEASED_CLEARING_HATCH")
@@ -290,8 +306,8 @@ class AmmoDropper(Node):
         self.servo_pub.publish(closed)
         self.ammo_remaining = max(0, self.ammo_remaining - 1)
         self.dropped = True
-        self.dropped_pub.publish(Bool(data=True))
         self.ammo_pub.publish(UInt32(data=self.ammo_remaining))
+        self.dropped_pub.publish(Bool(data=True))
         self._publish_status("DROPPED" if self.ammo_remaining > 0 else "WINCHESTER")
         self.get_logger().info(
             f"Payload #{self.drop_seq} released; hatch closed "
