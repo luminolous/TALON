@@ -143,8 +143,8 @@ class GpsWaypointNavNode(Node):
         self.declare_parameter("enable_rtl", True)
         self.declare_parameter("altitude_tolerance", 1.0)
         self.declare_parameter("control_rate_hz", 20.0)
-        self.declare_parameter("visual_align_speed_gain", 0.55)
-        self.declare_parameter("visual_align_max_speed", 0.75)
+        self.declare_parameter("visual_align_speed_gain", 0.45)
+        self.declare_parameter("visual_align_max_speed", 2.0)
         self.declare_parameter("visual_align_deadband", 0.05)
         self.declare_parameter("ir_ema_alpha", 0.35)
 
@@ -528,13 +528,19 @@ class GpsWaypointNavNode(Node):
                     gain = float(self.get_parameter("visual_align_speed_gain").value)
                     max_spd = float(self.get_parameter("visual_align_max_speed").value)
                     deadband = float(self.get_parameter("visual_align_deadband").value)
+                    half_fov = math.radians(float(self.get_parameter("ir_half_fov_deg").value))
+                    ground_half_span = max(4.0, pos.z) * math.tan(half_fov)
                     err_x, err_y = self._filtered_offset_x, self._filtered_offset_y
                     if abs(err_x) < deadband:
                         err_x = 0.0
                     if abs(err_y) < deadband:
                         err_y = 0.0
-                    cmd.linear.x = clamp(err_x * gain, -max_spd, max_spd)
-                    cmd.linear.y = clamp(err_y * gain, -max_spd, max_spd)
+                    # Scale normalized image error into ground meters so high-altitude
+                    # approach stays brisk while near-center fine alignment stays smooth.
+                    dx_m = err_x * ground_half_span
+                    dy_m = err_y * ground_half_span
+                    cmd.linear.x = clamp(dx_m * gain, -max_spd, max_spd)
+                    cmd.linear.y = clamp(dy_m * gain, -max_spd, max_spd)
                 cmd.linear.z = clamp(0.8 * dz_drop, -max_vz, max_vz)
                 self.cmd_pub.publish(cmd)
                 self._log_progress("ENGAGING / LOCKING TARGET", abs(dz_drop))
