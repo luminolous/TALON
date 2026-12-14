@@ -29,6 +29,7 @@ from rclpy.qos import DurabilityPolicy, HistoryPolicy, ReliabilityPolicy
 from sensor_msgs.msg import NavSatFix
 from std_msgs.msg import Bool, UInt32
 from std_srvs.srv import Trigger
+from visualization_msgs.msg import Marker, MarkerArray
 
 EARTH_RADIUS_M = 6378137.0
 
@@ -186,6 +187,7 @@ class GpsWaypointNavNode(Node):
 
         self.cmd_pub = self.create_publisher(Twist, "/gps/cmd_vel", 10)
         self.enable_pub = self.create_publisher(Bool, "/drone_enable", 10)
+        self.marker_pub = self.create_publisher(MarkerArray, "/mission/markers", 10)
         self.land_client = self.create_client(Trigger, "/controller/land")
 
         self.create_subscription(Odometry, "/gps_imu/odom", self._odom_callback, 10)
@@ -208,6 +210,7 @@ class GpsWaypointNavNode(Node):
 
         rate = float(self.get_parameter("control_rate_hz").value)
         self.create_timer(1.0 / max(1.0, rate), self._control_loop)
+        self.create_timer(1.0, self._publish_mission_markers)
         mode_name = (
             "AOI lawnmower search"
             if bool(self.get_parameter("search_mode").value)
@@ -432,6 +435,88 @@ class GpsWaypointNavNode(Node):
         cmd.angular.z = clamp(1.2 * yaw_error, -max_yaw_rate, max_yaw_rate)
         self.cmd_pub.publish(cmd)
         return horiz_dist
+
+    def _publish_mission_markers(self) -> None:
+        """Publish RViz2 MarkerArray for AOI boundary, search path, and engaged targets."""
+        if self.home_fix is None:
+            return
+        now = self.get_clock().now().to_msg()
+        arr = MarkerArray()
+
+        if bool(self.get_parameter("search_mode").value):
+            min_x = float(self.get_parameter("search_min_x").value)
+            max_x = float(self.get_parameter("search_max_x").value)
+            min_y = float(self.get_parameter("search_min_y").value)
+            max_y = float(self.get_parameter("search_max_y").value)
+            alt = float(self.get_parameter("waypoint_altitude").value)
+            corners = [
+                (min_x, min_y), (max_x, min_y),
+                (max_x, max_y), (min_x, max_y), (min_x, min_y),
+            ]
+            aoi = Marker()
+            aoi.header.frame_id = "map"
+            aoi.header.stamp = now
+            aoi.ns = "mission_aoi"
+            aoi.id = 0
+            aoi.type = Marker.LINE_STRIP
+            aoi.action = Marker.ADD
+            aoi.scale.x = 0.6
+            aoi.color.r = 1.0
+            aoi.color.g = 0.85
+            aoi.color.b = 0.0
+            aoi.color.a = 0.9
+            for wx, wy in corners:
+                lat, lon = self._world_xy_to_gps(wx, wy)
+                ex, ey, ez = latlon_to_enu(
+                    lat, lon, alt,
+                    self.home_fix.latitude, self.home_fix.longitude, self.home_fix.altitude,
+                )
+                aoi.points.append(Point(x=ex, y=ey, z=ez))
+            arr.markers.append(aoi)
+
+        if self.waypoints_gps:
+            route = Marker()
+            route.header.frame_id = "map"
+            route.header.stamp = now
+            route.ns = "mission_route"
+            route.id = 1
+            route.type = Marker.LINE_STRIP
+            route.action = Marker.ADD
+            route.scale.x = 0.4
+            route.color.r = 0.1
+            route.color.g = 0.9
+            route.color.b = 1.0
+            route.color.a = 0.85
+            for lat, lon, alt in self.waypoints_gps:
+                ex, ey, ez = latlon_to_enu(
+                    lat, lon, alt,
+                    self.home_fix.latitude, self.home_fix.longitude, self.home_fix.altitude,
+                )
+                route.points.append(Point(x=ex, y=ey, z=ez))
+            arr.markers.append(route)
+
+        for idx, (ex, ey) in enumerate(self.engaged_targets):
+            sphere = Marker()
+            sphere.header.frame_id = "map"
+            sphere.header.stamp = now
+            sphere.ns = "engaged_targets"
+            sphere.id = 100 + idx
+            sphere.type = Marker.SPHERE
+            sphere.action = Marker.ADD
+            sphere.pose.position.x = ex
+            sphere.pose.position.y = ey
+            sphere.pose.position.z = 1.5
+            sphere.pose.orientation.w = 1.0
+            sphere.scale.x = 4.0
+            sphere.scale.y = 4.0
+            sphere.scale.z = 4.0
+            sphere.color.r = 1.0
+            sphere.color.g = 0.25
+            sphere.color.b = 0.1
+            sphere.color.a = 0.85
+            arr.markers.append(sphere)
+
+        self.marker_pub.publish(arr)
 
     def _trigger_auto_land(self) -> None:
         """Request /controller/land once upon completing RTL."""

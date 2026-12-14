@@ -26,7 +26,9 @@ install(
   DESTINATION share/${PROJECT_NAME}
 )
 
-install(PROGRAMS scripts/tank_command_guard.py
+install(PROGRAMS
+  scripts/tank_command_guard.py
+  scripts/tank_patrol.py
   DESTINATION lib/${PROJECT_NAME})
 
 ament_package()

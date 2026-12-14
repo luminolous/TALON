@@ -34,7 +34,7 @@ TALON adalah proyek simulasi VTOL dengan ROS 2 Jazzy dan Gazebo Harmonic. Satu l
 
 ## Objective
 
-Menemukan target tank dengan kamera infrared, mencapai area target sambil menghindari obstacle, hover dengan stabil, lalu membuka hatch untuk menjatuhkan payload. Demo kelas dapat menentukan jumlah minimum target dan batas waktu; world saat ini berisi satu Leopard2. Gazebo melaporkan kontak payload dengan target sebagai `HIT` atau kontak selain target / timeout sebagai `MISS`.
+Menemukan hingga 4 target tank Leopard2 secara otonom memakai pola pencarian *lawnmower* di ketinggian pengintai (`24 m`), menghindari gedung dengan 3D LiDAR, turun ke ketinggian drop (`14 m`) sambil mengunci target menggunakan kamera infrared (*virtual gimbal* + multi-target clustering), membuka hatch untuk menjatuhkan amunisi (magazine 4 butir), mengingat target yang sudah diserang agar tidak mengulang, lalu pulang otomatis (*Return to Launch* + *auto-land*). Gazebo melaporkan kontak payload sebagai `HIT` atau `MISS`.
 
 ## Deskripsi Singkat Proyek
 
@@ -47,9 +47,9 @@ World utama adalah `src/talon_gazebo/worlds/gray_house.sdf`, dengan aset Gazebo 
 - Terrain pasir dari heightmap dan material di `models/desert_ground`.
 - Kota Gray House bertekstur dari mesh di `models/gray_house`.
 - Sky dome di `models/desert_sky`.
-- Tank Leopard2 demo di `(115.74, 45.89, 0.05)` meter.
-- VTOL demo di `(-50, -50, 0.35)` meter pada pad asal yang terbuka.
-- Waypoint rute di `(88, 37)` membawa VTOL mendekati obstacle kota sebelum menuju target; waypoint target default tepat di tengah tank.
+- **4 Tank Leopard2** (`leopard2`, `leopard2_2`, `leopard2_3`, `leopard2_4`) tersebar di area `(60..116, 15..80)` dengan patroli bolak-balik otomatis (`tank_patrol.py`, dapat dimatikan dengan `enable_tank_patrol:=false`).
+- **VTOL TALON** muncul di `(-50, -50, 0.35)` meter pada pad asal yang terbuka.
+- **Pola pencarian AOI (*Lawnmower*)**: default `search_mode:=true` membuat 8 waypoint menyapu area `(55..122, 10..85)` di ketinggian `24 m` AGL (`124 m` WGS84). Visualisasi kotak AOI, rute scan, dan penanda target yang sudah diserang tampil di RViz2 lewat `/mission/markers`.
 
 Launch membuat salinan sementara world, sehingga posisi tank bisa ditimpa dengan argumen `target_x` dan `target_y` tanpa mengedit world asli. Posisi spawn dapat diatur dengan `spawn_x`, `spawn_y`, dan `spawn_z`. Pastikan koordinat pilihan tetap di atas tanah dan di luar collision kota. Posisi awal sudah dipilih di luar area bangunan; spawn yang diubah perlu diperiksa di Gazebo sebelum demo otonom.
 
@@ -127,19 +127,19 @@ Default mengaktifkan Gazebo GUI, RViz2, lima motor, GPS–IMU, GPS waypoint, LiD
 Argumen penting:
 
 ```bash
+# Misi penuh otonom: Lawnmower search 4 tank patroli -> descend & drop -> RTL & auto-land
+ros2 launch talon_bringup sim.launch.py
+
 # Ubah spawn drone (meter dalam world)
 ros2 launch talon_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 spawn_z:=0.35
 
-# Ubah posisi tank dan titik approach relatif ke tank
-ros2 launch talon_bringup sim.launch.py target_x:=115.74 target_y:=45.89 \
-  target_offset_x:=0 target_offset_y:=0
+# Matikan patroli tank (tank diam) atau matikan RTL
+ros2 launch talon_bringup sim.launch.py enable_tank_patrol:=false enable_rtl:=false
 
-# Demo obstacle course: dari pad asal, mendekati obstacle kota, lalu ke tank
-ros2 launch talon_bringup sim.launch.py spawn_x:=-50 spawn_y:=-50 \
-  target_x:=115.74 target_y:=45.89 \
-  obstacle_waypoint_x:=88 obstacle_waypoint_y:=37 \
-  target_offset_x:=0 target_offset_y:=0 cruise_speed:=1.0 \
-  takeoff_altitude:=4 waypoint_altitude:=104
+# Mode smoke test cepat 1 target langsung (tanpa lawnmower)
+ros2 launch talon_bringup sim.launch.py search_mode:=false \
+  spawn_x:=-50 spawn_y:=-50 target_x:=-35 target_y:=-35 \
+  demo_obstacle_waypoint:=false enable_tank_patrol:=false
 
 # Aktifkan pemetaan LiDAR (lebih berat)
 ros2 launch talon_bringup sim.launch.py enable_localization:=true
@@ -206,7 +206,7 @@ Terminal launch menampilkan transisi `SEARCHING`, `APPROACHING`, `HOVERING / WAI
 5. **Uji hover, hatch, dan hasil drop:** setelah lock stabil, status drop bertransisi ke `HATCH_OPENING`, `SPAWNING_PAYLOAD`, lalu `DROPPED`. Payload muncul di bawah VTOL dan jatuh. `/mission/impact_status` berakhir `HIT` jika collision mengenai Leopard2; jika menyentuh tanah/objek lain atau tak ada kontak dalam batas waktu, status `MISS`.
 6. **Uji visual navigasi di RViz:** tampilkan `/gps_imu/path`, TF, dan RobotModel. Lokalisasi LiDAR dapat diaktifkan terpisah untuk melihat `/map`, tetapi tidak diperlukan oleh GPS waypoint dan akan memakai resource tambahan.
 
-Topik berguna lainnya: `/gps_imu/path`, `/map` (jika SLAM aktif), `/controller/setpoint`, `/controller/error`, `/controller/diagnostics`, `/mission/ammunition_dropped`, dan `/servo_3`.
+Topik berguna lainnya: `/mission/markers` (AOI, rute scan, & target diserang di RViz2), `/mission/ammo_remaining`, `/mission/hit_count`, `/gps_imu/path`, `/map` (jika SLAM aktif), `/controller/setpoint`, `/controller/error`, `/controller/diagnostics`, `/mission/ammunition_dropped`, dan `/servo_3`.
 
 ### Mode kontrol manual
 

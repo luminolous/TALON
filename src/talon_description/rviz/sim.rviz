@@ -256,6 +256,18 @@ Visualization Manager:
         Reliability Policy: Reliable
         Value: /ir/debug_image
       Value: true
+    - Class: rviz_default_plugins/MarkerArray
+      Enabled: true
+      Name: MissionMarkers
+      Namespaces:
+        {}
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /mission/markers
+      Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
