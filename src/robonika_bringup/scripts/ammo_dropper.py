@@ -17,13 +17,14 @@ from ros_gz_interfaces.msg import Contacts
 class AmmoDropper(Node):
     def __init__(self):
         super().__init__("ammo_dropper")
-        self.declare_parameter("lock_dwell", 2.0)
+        self.declare_parameter("lock_dwell", 1.2)
+        self.declare_parameter("lock_loss_grace", 0.4)
         self.declare_parameter("hatch_open_time", 0.8)
         self.declare_parameter("hatch_angle", 0.9)
         self.declare_parameter("payload_clear_time", 0.5)
         self.declare_parameter("impact_timeout", 30.0)
-        self.declare_parameter("hover_speed", 0.2)
-        self.declare_parameter("hover_yaw_rate", 0.15)
+        self.declare_parameter("hover_speed", 0.28)
+        self.declare_parameter("hover_yaw_rate", 0.20)
 
         self.locked = False
         self.detected = False
@@ -31,6 +32,7 @@ class AmmoDropper(Node):
         self.odom = None
         self.navigation_command = None
         self.lock_since = None
+        self.lock_lost_since = None
         self.open_since = None
         self.release_since = None
         self.payload_process = None
@@ -103,23 +105,33 @@ class AmmoDropper(Node):
             2.0 * (q.w * q.z + q.x * q.y),
             1.0 - 2.0 * (q.y * q.y + q.z * q.z),
         )
+        qz = math.sin(0.5 * yaw)
+        qw = math.cos(0.5 * yaw)
+        world_name = str(self.get_parameter("world_name").value)
+        req = (
+            f'sdf_filename: "{self.payload_model}" '
+            f'name: "ammo_payload" '
+            f'allow_renaming: false '
+            f'pose: {{ '
+            f'position: {{ x: {pose.position.x:.4f} y: {pose.position.y:.4f} z: {pose.position.z - 0.20:.4f} }} '
+            f'orientation: {{ x: 0.0 y: 0.0 z: {qz:.6f} w: {qw:.6f} }} '
+            f'}}'
+        )
+        # Call Gazebo's create service directly to avoid ros2cli/ros_gz_sim startup latency.
         args = [
-            "ros2", "run", "ros_gz_sim", "create",
-            "-world", str(self.get_parameter("world_name").value),
-            "-file", self.payload_model,
-            "-name", "ammo_payload",
-            "-allow_renaming", "false",
-            "-x", f"{pose.position.x:.4f}",
-            "-y", f"{pose.position.y:.4f}",
-            "-z", f"{pose.position.z - 0.20:.4f}",
-            "-Y", f"{yaw:.5f}",
+            "gz", "service",
+            "-s", f"/world/{world_name}/create",
+            "--reqtype", "gz.msgs.EntityFactory",
+            "--reptype", "gz.msgs.Boolean",
+            "--timeout", "3000",
+            "--req", req,
         ]
         self.payload_process = subprocess.Popen(
             args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True
         )
         self.release_since = self.get_clock().now()
         self.get_logger().info(
-            f"Spawning released payload below VTOL at "
+            f"Spawning released payload in world '{world_name}' below VTOL at "
             f"({pose.position.x:.2f}, {pose.position.y:.2f}, {pose.position.z - 0.20:.2f})."
         )
 
@@ -166,11 +178,20 @@ class AmmoDropper(Node):
         stable_hover = self.controller_status in ("HOVER", "AUTONOMOUS") and state_still
         valid_lock = self.detected and self.locked
         if not (stable_hover and valid_lock):
-            self.lock_since = None
+            # Tolerate brief sensor/hover jitter before resetting the dwell timer.
+            grace = float(self.get_parameter("lock_loss_grace").value)
+            if self.lock_since is not None:
+                if self.lock_lost_since is None:
+                    self.lock_lost_since = now
+                lost_for = (now - self.lock_lost_since).nanoseconds / 1e9
+                if lost_for >= grace:
+                    self.lock_since = None
+                    self.lock_lost_since = None
             self.servo_pub.publish(closed)
             self._publish_status("WAITING_FOR_HOVER_AND_TARGET_LOCK")
             return
 
+        self.lock_lost_since = None
         if self.lock_since is None:
             self.lock_since = now
         dwell = (now - self.lock_since).nanoseconds / 1e9

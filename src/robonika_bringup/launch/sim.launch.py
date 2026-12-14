@@ -40,6 +40,10 @@ def prepare_world(context):
     world = root.find("world")
     if world is None:
         return []
+    actions = []
+    world_name = world.get("name")
+    if world_name:
+        actions.append(SetLaunchConfiguration("world_name", world_name))
     changed = False
     for include in world.findall("include"):
         name = include.findtext("name", default="")
@@ -48,12 +52,12 @@ def prepare_world(context):
             if pose is not None:
                 pose.text = f"{target_x} {target_y} 0.05 0 0 0"
                 changed = True
-    if not changed:
-        return []
-    fd, generated = tempfile.mkstemp(prefix="robonika_gray_house_", suffix=".sdf")
-    os.close(fd)
-    ET.ElementTree(root).write(generated, encoding="utf-8", xml_declaration=True)
-    return [SetLaunchConfiguration("world", generated)]
+    if changed:
+        fd, generated = tempfile.mkstemp(prefix="robonika_gray_house_", suffix=".sdf")
+        os.close(fd)
+        ET.ElementTree(root).write(generated, encoding="utf-8", xml_declaration=True)
+        actions.append(SetLaunchConfiguration("world", generated))
+    return actions
 
 
 def generate_launch_description():
@@ -73,6 +77,11 @@ def generate_launch_description():
             [FindPackageShare("robonika_gazebo"), "worlds", "gray_house.sdf"]
         ),
         description="Gazebo world file (defaults to the Unity Gray House export)",
+    )
+    world_name_arg = DeclareLaunchArgument(
+        "world_name",
+        default_value="gray_house",
+        description="Gazebo world name (auto-detected from the loaded world SDF)",
     )
     use_rviz_arg = DeclareLaunchArgument(
         "use_rviz",
@@ -134,11 +143,11 @@ def generate_launch_description():
         description="Intermediate waypoint near the city obstacle (m)",
     )
     cruise_speed_arg = DeclareLaunchArgument(
-        "cruise_speed", default_value="1.0",
+        "cruise_speed", default_value="1.6",
         description="GPS navigation cruise speed (m/s)",
     )
-    takeoff_altitude_arg = DeclareLaunchArgument("takeoff_altitude", default_value="4.0", description="Climb height above home GPS (m)")
-    waypoint_altitude_arg = DeclareLaunchArgument("waypoint_altitude", default_value="104.0", description="Target waypoint WGS84 altitude (m)")
+    takeoff_altitude_arg = DeclareLaunchArgument("takeoff_altitude", default_value="13.0", description="Climb height above home GPS (m)")
+    waypoint_altitude_arg = DeclareLaunchArgument("waypoint_altitude", default_value="113.0", description="Target waypoint WGS84 altitude (m)")
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -284,7 +293,12 @@ def generate_launch_description():
         executable="ammo_dropper.py",
         name="ammo_dropper",
         output="screen",
-        parameters=[{"use_sim_time": True}],
+        parameters=[
+            {
+                "use_sim_time": True,
+                "world_name": LaunchConfiguration("world_name"),
+            }
+        ],
     )
 
     return LaunchDescription(
@@ -294,6 +308,7 @@ def generate_launch_description():
             direct_motors_arg,
             fused_arg,
             world_arg,
+            world_name_arg,
             enable_localization_arg,
             enable_avoidance_arg,
             enable_gps_imu_arg,

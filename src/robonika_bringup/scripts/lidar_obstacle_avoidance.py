@@ -77,11 +77,11 @@ class LidarObstacleAvoidance(Node):
 
         self.declare_parameter("enabled", True)
         self.declare_parameter("cruise_speed", 0.9)
-        self.declare_parameter("warning_distance", 7.5)
-        self.declare_parameter("stop_distance", 4.2)
-        self.declare_parameter("safety_radius", 2.8)
-        self.declare_parameter("corridor_half_width", 1.65)
-        self.declare_parameter("vertical_clearance", 0.75)
+        self.declare_parameter("warning_distance", 10.5)
+        self.declare_parameter("stop_distance", 6.0)
+        self.declare_parameter("safety_radius", 3.6)
+        self.declare_parameter("corridor_half_width", 2.2)
+        self.declare_parameter("vertical_clearance", 1.2)
         self.declare_parameter("min_under_clearance", 1.2)
         self.declare_parameter("min_above_clearance", 1.0)
         self.declare_parameter("ground_height_threshold", 0.25)
@@ -131,6 +131,8 @@ class LidarObstacleAvoidance(Node):
         self._navigation_command_time = None
         self._last_scan_time = self.get_clock().now()
         self._turn_direction = 1.0
+        self._bypass_direction = 0.0
+        self._avoid_hold_until = None
         self._waypoint_idx = 0
         self._takeoff_complete = False
         self._was_enabled = True
@@ -321,6 +323,8 @@ class LidarObstacleAvoidance(Node):
                 desired_yaw_rate = clamp(heading_err * 0.85, -turn_speed, turn_speed)
 
         if slab.shape[0] == 0:
+            self._bypass_direction = 0.0
+            self._avoid_hold_until = None
             if not external_navigation:
                 command.linear.x = cruise_speed
                 command.angular.z = desired_yaw_rate
@@ -344,29 +348,84 @@ class LidarObstacleAvoidance(Node):
         front_left = float(np.min(s_dist[fl_mask])) if np.any(fl_mask) else rmax
         front_right = float(np.min(s_dist[fr_mask])) if np.any(fr_mask) else rmax
 
-        if front < stop_dist:
-            command.linear.x = 0.0
-            if abs(front_left - front_right) > 0.5:
-                self._turn_direction = 1.0 if front_left > front_right else -1.0
-            command.angular.z = self._turn_direction * turn_speed
-        elif front < warn_dist:
-            ratio = (front - stop_dist) / max(0.1, warn_dist - stop_dist)
-            forward_speed = command.linear.x if external_navigation else cruise_speed
-            command.linear.x = forward_speed * clamp(ratio, 0.0, 1.0)
-            avoid_bias = (front_left - front_right) / (front_left + front_right + 1e-3)
-            avoid_yaw = clamp(avoid_bias * turn_speed * 1.8, -turn_speed, turn_speed)
-            if external_navigation:
-                command.angular.z = clamp(
-                    0.65 * desired_yaw_rate + 0.85 * avoid_yaw, -turn_speed, turn_speed
-                )
+        sl_mask = (s_ang >= math.radians(55.0)) & (s_ang <= math.radians(130.0))
+        sr_mask = (s_ang <= math.radians(-55.0)) & (s_ang >= math.radians(-130.0))
+        side_left = float(np.min(s_dist[sl_mask])) if np.any(sl_mask) else rmax
+        side_right = float(np.min(s_dist[sr_mask])) if np.any(sr_mask) else rmax
+
+        now = self.get_clock().now()
+        nav_speed = math.hypot(command.linear.x, command.linear.y)
+        bypass_speed = min(1.3, 0.85 * cruise_speed)
+
+        if external_navigation and nav_speed > 0.08:
+            # Lateral wall-follow bypass for external GPS navigation: slide
+            # along the clearer side instead of yawing in place and fighting
+            # gps_waypoint_nav's pull back into wide buildings.
+            if front < stop_dist:
+                if self._bypass_direction == 0.0:
+                    self._bypass_direction = 1.0 if front_left >= front_right else -1.0
+                self._avoid_hold_until = now + Duration(seconds=2.5)
+                chosen_side = side_left if self._bypass_direction > 0.0 else side_right
+                opp_side = side_right if self._bypass_direction > 0.0 else side_left
+                command.linear.x = -0.3 if front < safety_radius else 0.0
+                command.angular.z = 0.0
+                if chosen_side > safety_radius:
+                    command.linear.y = self._bypass_direction * bypass_speed
+                elif opp_side > safety_radius:
+                    self._bypass_direction *= -1.0
+                    command.linear.y = self._bypass_direction * bypass_speed
+                else:
+                    command.linear.y = 0.0
+                    if min_above >= min_above_req:
+                        command.linear.z = max(command.linear.z, 0.6)
+            elif front < warn_dist:
+                if self._bypass_direction == 0.0:
+                    self._bypass_direction = 1.0 if front_left >= front_right else -1.0
+                self._avoid_hold_until = now + Duration(seconds=2.0)
+                ratio = (front - stop_dist) / max(0.1, warn_dist - stop_dist)
+                scale = clamp(ratio, 0.0, 1.0)
+                command.linear.x = command.linear.x * scale
+                command.linear.y = self._bypass_direction * bypass_speed * (1.0 - 0.4 * scale)
+                command.angular.z = 0.0
+            elif self._avoid_hold_until is not None and now < self._avoid_hold_until:
+                # Hold forward clearance past the building corner without
+                # letting external nav strafe back into the building side wall.
+                wall_side = side_right if self._bypass_direction > 0.0 else side_left
+                if wall_side < warn_dist:
+                    self._avoid_hold_until = now + Duration(seconds=0.8)
+                    command.linear.x = max(command.linear.x, 0.8 * cruise_speed)
+                    # Prevent lateral motion back toward the obstacle wall.
+                    if command.linear.y * self._bypass_direction < 0.0:
+                        command.linear.y = 0.0
+                    command.angular.z = 0.0
             else:
+                self._bypass_direction = 0.0
+                self._avoid_hold_until = None
+        else:
+            self._bypass_direction = 0.0
+            self._avoid_hold_until = None
+            if front < stop_dist:
+                command.linear.x = 0.0
+                command.linear.y = 0.0
+                if abs(front_left - front_right) > 0.5:
+                    self._turn_direction = 1.0 if front_left > front_right else -1.0
+                command.angular.z = self._turn_direction * turn_speed
+                if min_above >= min_above_req:
+                    command.linear.z = max(command.linear.z, 0.5)
+            elif front < warn_dist:
+                ratio = (front - stop_dist) / max(0.1, warn_dist - stop_dist)
+                scale = clamp(ratio, 0.0, 1.0)
+                forward_speed = command.linear.x if external_navigation else cruise_speed
+                command.linear.x = forward_speed * scale
+                avoid_bias = (front_left - front_right) / (front_left + front_right + 1e-3)
+                avoid_yaw = clamp(avoid_bias * turn_speed * 1.8, -turn_speed, turn_speed)
                 command.angular.z = clamp(
                     0.80 * avoid_yaw + 0.20 * desired_yaw_rate, -turn_speed, turn_speed
                 )
-        else:
-            if not external_navigation:
-                command.linear.x = cruise_speed
-                command.angular.z = desired_yaw_rate
+            else:
+                if not external_navigation:
+                    command.linear.x = cruise_speed
+                    command.angular.z = desired_yaw_rate
 
         # 3) 360-degree potential-field repulsion in the drone's 3D collision slab
         min_idx = int(np.argmin(s_dist))
