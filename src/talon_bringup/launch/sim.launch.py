@@ -147,7 +147,10 @@ def generate_launch_description():
         description="GPS navigation cruise speed (m/s)",
     )
     takeoff_altitude_arg = DeclareLaunchArgument("takeoff_altitude", default_value="24.0", description="Climb height above home GPS (m)")
-    waypoint_altitude_arg = DeclareLaunchArgument("waypoint_altitude", default_value="124.0", description="Target waypoint WGS84 altitude (m)")
+    waypoint_altitude_arg = DeclareLaunchArgument("waypoint_altitude", default_value="124.0", description="Search/transit waypoint WGS84 altitude (m)")
+    drop_altitude_arg = DeclareLaunchArgument("drop_altitude", default_value="114.0", description="Target engagement/drop WGS84 altitude (m)")
+    search_mode_arg = DeclareLaunchArgument("search_mode", default_value="true", description="Use autonomous AOI lawnmower search grid instead of direct tank waypoint")
+    enable_rtl_arg = DeclareLaunchArgument("enable_rtl", default_value="true", description="Return to launch and auto-land after mission completion")
 
     gazebo = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -274,6 +277,9 @@ def generate_launch_description():
                 "cruise_speed": ParameterValue(LaunchConfiguration("cruise_speed"), value_type=float),
                 "takeoff_altitude": ParameterValue(LaunchConfiguration("takeoff_altitude"), value_type=float),
                 "waypoint_altitude": ParameterValue(LaunchConfiguration("waypoint_altitude"), value_type=float),
+                "drop_altitude": ParameterValue(LaunchConfiguration("drop_altitude"), value_type=float),
+                "search_mode": LaunchConfiguration("search_mode"),
+                "enable_rtl": LaunchConfiguration("enable_rtl"),
             }
         ],
         condition=IfCondition(LaunchConfiguration("enable_gps_nav")),
@@ -328,6 +334,9 @@ def generate_launch_description():
             target_offset_y_arg,
             takeoff_altitude_arg,
             waypoint_altitude_arg,
+            drop_altitude_arg,
+            search_mode_arg,
+            enable_rtl_arg,
             OpaqueFunction(function=prepare_world),
             gazebo_launch,
             controller,
