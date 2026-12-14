@@ -43,11 +43,19 @@ def wrap_angle(angle: float) -> float:
     return math.atan2(math.sin(angle), math.cos(angle))
 
 
-def quaternion_to_yaw(q) -> float:
-    """Extract yaw angle in radians from a geometry_msgs Quaternion."""
+def quaternion_to_euler(q) -> tuple[float, float, float]:
+    """Extract (roll, pitch, yaw) in radians from a geometry_msgs Quaternion."""
+    sinr_cosp = 2.0 * (q.w * q.x + q.y * q.z)
+    cosr_cosp = 1.0 - 2.0 * (q.x * q.x + q.y * q.y)
+    roll = math.atan2(sinr_cosp, cosr_cosp)
+
+    sinp = 2.0 * (q.w * q.y - q.z * q.x)
+    pitch = math.copysign(math.pi / 2.0, sinp) if abs(sinp) >= 1.0 else math.asin(sinp)
+
     siny_cosp = 2.0 * (q.w * q.z + q.x * q.y)
     cosy_cosp = 1.0 - 2.0 * (q.y * q.y + q.z * q.z)
-    return math.atan2(siny_cosp, cosy_cosp)
+    yaw = math.atan2(siny_cosp, cosy_cosp)
+    return roll, pitch, yaw
 
 
 def latlon_to_enu(
@@ -135,8 +143,10 @@ class GpsWaypointNavNode(Node):
         self.declare_parameter("enable_rtl", True)
         self.declare_parameter("altitude_tolerance", 1.0)
         self.declare_parameter("control_rate_hz", 20.0)
-        self.declare_parameter("visual_align_speed_gain", 1.0)
-        self.declare_parameter("visual_align_max_speed", 1.2)
+        self.declare_parameter("visual_align_speed_gain", 0.55)
+        self.declare_parameter("visual_align_max_speed", 0.75)
+        self.declare_parameter("visual_align_deadband", 0.05)
+        self.declare_parameter("ir_ema_alpha", 0.35)
 
         self.home_fix: Optional[NavSatFix] = None
         self.current_odom: Optional[Odometry] = None
@@ -151,6 +161,9 @@ class GpsWaypointNavNode(Node):
         self.target_locked = False
         self.target_count = 0
         self.target_offset = Point()
+        self._filtered_offset_x = 0.0
+        self._filtered_offset_y = 0.0
+        self._offset_filter_ready = False
 
         self.payload_dropped = False
         self.ammo_remaining = 4
@@ -283,6 +296,10 @@ class GpsWaypointNavNode(Node):
 
     def _target_detected(self, msg: Bool) -> None:
         self.target_detected = msg.data
+        if not msg.data:
+            self._offset_filter_ready = False
+            self._filtered_offset_x = 0.0
+            self._filtered_offset_y = 0.0
 
     def _target_locked_cb(self, msg: Bool) -> None:
         self.target_locked = msg.data
@@ -330,12 +347,42 @@ class GpsWaypointNavNode(Node):
         self.mission_completed = False
         self.rtl_active = False
 
-    def _estimate_target_enu(self, pos, yaw: float) -> tuple[float, float]:
-        """Project IR image offset onto approximate ground ENU coordinates."""
+    def _compensated_ir_offset(self, roll: float, pitch: float) -> tuple[float, float]:
+        """Apply virtual gimbal tilt compensation and EMA smoothing to IR offset.
+
+        In FLU base_link (+X forward, +Y left, +Z up), a downward camera (-Z)
+        tilts backward on +pitch and left on +roll, shifting a nadir target
+        toward +X and -Y respectively. Subtracting those shifts stabilizes
+        visual centering without a physical gimbal.
+        """
+        half_fov = math.radians(float(self.get_parameter("ir_half_fov_deg").value))
+        tan_fov = max(0.2, math.tan(half_fov))
+        # Clamp tilt angles so extreme transient angles cannot explode tan().
+        p_clamped = clamp(pitch, -0.6, 0.6)
+        r_clamped = clamp(roll, -0.6, 0.6)
+
+        comp_x = clamp(self.target_offset.x - math.tan(p_clamped) / tan_fov, -1.0, 1.0)
+        comp_y = clamp(self.target_offset.y + math.tan(r_clamped) / tan_fov, -1.0, 1.0)
+
+        alpha = clamp(float(self.get_parameter("ir_ema_alpha").value), 0.05, 1.0)
+        if not self._offset_filter_ready:
+            self._filtered_offset_x = comp_x
+            self._filtered_offset_y = comp_y
+            self._offset_filter_ready = True
+        else:
+            self._filtered_offset_x = (1.0 - alpha) * self._filtered_offset_x + alpha * comp_x
+            self._filtered_offset_y = (1.0 - alpha) * self._filtered_offset_y + alpha * comp_y
+        return self._filtered_offset_x, self._filtered_offset_y
+
+    def _estimate_target_enu(
+        self, pos, roll: float, pitch: float, yaw: float
+    ) -> tuple[float, float]:
+        """Project tilt-compensated IR offset onto approximate ground ENU coordinates."""
         half_fov = math.radians(float(self.get_parameter("ir_half_fov_deg").value))
         ground_half_span = max(1.0, pos.z) * math.tan(half_fov)
-        dx_body = self.target_offset.x * ground_half_span
-        dy_body = self.target_offset.y * ground_half_span
+        err_x, err_y = self._compensated_ir_offset(roll, pitch)
+        dx_body = err_x * ground_half_span
+        dy_body = err_y * ground_half_span
         dx_world = math.cos(yaw) * dx_body - math.sin(yaw) * dy_body
         dy_world = math.sin(yaw) * dx_body + math.cos(yaw) * dy_body
         return pos.x + dx_world, pos.y + dy_world
@@ -409,7 +456,7 @@ class GpsWaypointNavNode(Node):
             return
 
         pos = self.current_odom.pose.pose.position
-        yaw = quaternion_to_yaw(self.current_odom.pose.pose.orientation)
+        roll, pitch, yaw = quaternion_to_euler(self.current_odom.pose.pose.orientation)
 
         takeoff_alt = float(self.get_parameter("takeoff_altitude").value)
         cruise_speed = float(self.get_parameter("cruise_speed").value)
@@ -455,7 +502,7 @@ class GpsWaypointNavNode(Node):
         # 4) Opportunistic IR engagement (in search_mode) or final-waypoint engagement.
         can_engage_ir = False
         if self.ammo_remaining > 0 and (self.target_detected or self.target_locked):
-            tx_est, ty_est = self._estimate_target_enu(pos, yaw)
+            tx_est, ty_est = self._estimate_target_enu(pos, roll, pitch, yaw)
             if not self._is_already_engaged(tx_est, ty_est):
                 if search_mode:
                     can_engage_ir = True
@@ -480,8 +527,14 @@ class GpsWaypointNavNode(Node):
                 if self.target_detected:
                     gain = float(self.get_parameter("visual_align_speed_gain").value)
                     max_spd = float(self.get_parameter("visual_align_max_speed").value)
-                    cmd.linear.x = clamp(self.target_offset.x * gain, -max_spd, max_spd)
-                    cmd.linear.y = clamp(self.target_offset.y * gain, -max_spd, max_spd)
+                    deadband = float(self.get_parameter("visual_align_deadband").value)
+                    err_x, err_y = self._filtered_offset_x, self._filtered_offset_y
+                    if abs(err_x) < deadband:
+                        err_x = 0.0
+                    if abs(err_y) < deadband:
+                        err_y = 0.0
+                    cmd.linear.x = clamp(err_x * gain, -max_spd, max_spd)
+                    cmd.linear.y = clamp(err_y * gain, -max_spd, max_spd)
                 cmd.linear.z = clamp(0.8 * dz_drop, -max_vz, max_vz)
                 self.cmd_pub.publish(cmd)
                 self._log_progress("ENGAGING / LOCKING TARGET", abs(dz_drop))
