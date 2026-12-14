@@ -10,13 +10,15 @@ from rclpy.duration import Duration
 from rclpy.node import Node
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import Odometry
-from std_msgs.msg import Bool, Float64, String
+from std_msgs.msg import Bool, Float64, String, UInt32
 from ros_gz_interfaces.msg import Contacts
 
 
 class AmmoDropper(Node):
     def __init__(self):
         super().__init__("ammo_dropper")
+        self.declare_parameter("ammo_capacity", 4)
+        self.declare_parameter("rearm_cooldown", 3.0)
         self.declare_parameter("lock_dwell", 1.2)
         self.declare_parameter("lock_loss_grace", 0.4)
         self.declare_parameter("hatch_open_time", 0.8)
@@ -25,6 +27,11 @@ class AmmoDropper(Node):
         self.declare_parameter("impact_timeout", 30.0)
         self.declare_parameter("hover_speed", 0.28)
         self.declare_parameter("hover_yaw_rate", 0.20)
+
+        self.ammo_remaining = int(self.get_parameter("ammo_capacity").value)
+        self.drop_seq = 0
+        self.hit_count = 0
+        self.rearm_after = None
 
         self.locked = False
         self.detected = False
@@ -46,6 +53,8 @@ class AmmoDropper(Node):
         self.status_pub = self.create_publisher(String, "/mission/drop_status", 10)
         self.dropped_pub = self.create_publisher(Bool, "/mission/ammunition_dropped", 10)
         self.impact_pub = self.create_publisher(String, "/mission/impact_status", 10)
+        self.ammo_pub = self.create_publisher(UInt32, "/mission/ammo_remaining", 10)
+        self.hit_pub = self.create_publisher(UInt32, "/mission/hit_count", 10)
         self.create_subscription(Bool, "/ir/target_detected", self._detected, 10)
         self.create_subscription(Bool, "/ir/target_locked", self._locked, 10)
         self.create_subscription(String, "/controller/status", self._controller_status, 10)
@@ -87,13 +96,20 @@ class AmmoDropper(Node):
             return
         if any("leopard2" in name for name in names):
             self.impact_result = "HIT"
-            self.get_logger().info("Impact confirmation: HIT Leopard2 target.")
+            self.hit_count += 1
+            self.hit_pub.publish(UInt32(data=self.hit_count))
+            self.get_logger().info(
+                f"Impact confirmation: HIT Leopard2 target (total hits={self.hit_count})."
+            )
         else:
             self.impact_result = "MISS"
             self.get_logger().info(
                 f"Impact confirmation: MISS (payload contacted {names[0]})."
             )
         self.impact_pub.publish(String(data=self.impact_result))
+        if self.ammo_remaining > 0:
+            cooldown = float(self.get_parameter("rearm_cooldown").value)
+            self.rearm_after = self.get_clock().now() + Duration(seconds=cooldown)
 
     def _publish_status(self, value):
         self.status_pub.publish(String(data=value))
@@ -108,10 +124,12 @@ class AmmoDropper(Node):
         qz = math.sin(0.5 * yaw)
         qw = math.cos(0.5 * yaw)
         world_name = str(self.get_parameter("world_name").value)
+        self.drop_seq += 1
+        entity_name = f"ammo_payload_{self.drop_seq}"
         req = (
             f'sdf_filename: "{self.payload_model}" '
-            f'name: "ammo_payload" '
-            f'allow_renaming: false '
+            f'name: "{entity_name}" '
+            f'allow_renaming: true '
             f'pose: {{ '
             f'position: {{ x: {pose.position.x:.4f} y: {pose.position.y:.4f} z: {pose.position.z - 0.20:.4f} }} '
             f'orientation: {{ x: 0.0 y: 0.0 z: {qz:.6f} w: {qw:.6f} }} '
@@ -135,9 +153,29 @@ class AmmoDropper(Node):
             f"({pose.position.x:.2f}, {pose.position.y:.2f}, {pose.position.z - 0.20:.2f})."
         )
 
+    def _rearm_for_next_target(self):
+        """Reset single-drop state for the next round in the magazine."""
+        self.lock_since = None
+        self.lock_lost_since = None
+        self.open_since = None
+        self.release_since = None
+        self.payload_process = None
+        self.payload_spawned = False
+        self.payload_spawn_failed = False
+        self.dropped = False
+        self.impact_result = "WAITING_FOR_RELEASE"
+        self.impact_deadline = None
+        self.rearm_after = None
+        self.dropped_pub.publish(Bool(data=False))
+        self.get_logger().info(
+            f"Dropper re-armed for next target ({self.ammo_remaining} round(s) remaining)."
+        )
+
     def _tick(self):
         now = self.get_clock().now()
         closed = Float64(data=0.0)
+        self.ammo_pub.publish(UInt32(data=max(0, self.ammo_remaining)))
+        self.hit_pub.publish(UInt32(data=self.hit_count))
 
         if self.payload_spawn_failed:
             self.servo_pub.publish(closed)
@@ -147,7 +185,7 @@ class AmmoDropper(Node):
         if self.dropped:
             self.servo_pub.publish(closed)
             self.dropped_pub.publish(Bool(data=True))
-            self._publish_status("DROPPED")
+            self._publish_status("DROPPED" if self.ammo_remaining > 0 else "WINCHESTER")
             if self.impact_result == "WAITING_FOR_RELEASE":
                 timeout = float(self.get_parameter("impact_timeout").value)
                 if self.impact_deadline is None:
@@ -159,6 +197,11 @@ class AmmoDropper(Node):
                     self.get_logger().info(
                         f"Impact confirmation: MISS (no target contact within {timeout:.0f} seconds)."
                     )
+                    if self.ammo_remaining > 0:
+                        cooldown = float(self.get_parameter("rearm_cooldown").value)
+                        self.rearm_after = now + Duration(seconds=cooldown)
+            elif self.rearm_after is not None and now >= self.rearm_after:
+                self._rearm_for_next_target()
             return
 
         speed_limit = float(self.get_parameter("hover_speed").value)
@@ -245,10 +288,15 @@ class AmmoDropper(Node):
             return
 
         self.servo_pub.publish(closed)
+        self.ammo_remaining = max(0, self.ammo_remaining - 1)
         self.dropped = True
         self.dropped_pub.publish(Bool(data=True))
-        self._publish_status("DROPPED")
-        self.get_logger().info("Payload released; hatch closed. This vehicle carries one payload.")
+        self.ammo_pub.publish(UInt32(data=self.ammo_remaining))
+        self._publish_status("DROPPED" if self.ammo_remaining > 0 else "WINCHESTER")
+        self.get_logger().info(
+            f"Payload #{self.drop_seq} released; hatch closed "
+            f"({self.ammo_remaining} round(s) remaining)."
+        )
 
 
 def main(args=None):

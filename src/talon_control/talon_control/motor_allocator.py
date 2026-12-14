@@ -78,6 +78,6 @@ class MotorAllocator:
         # Add forward thrust assist when cruising forward. The four lift rotors
         # still control height and attitude; the pusher remains idle during
         # hover, reverse, and braking.
-        forward_ratio = min(1.0, max(0.0, (forward_speed - 0.15) / 3.05))
-        pusher_speed = self.pusher_limit * 0.20 * math.sqrt(forward_ratio)
+        forward_ratio = min(1.0, max(0.0, (forward_speed - 0.15) / 4.35))
+        pusher_speed = self.pusher_limit * 0.30 * math.sqrt(forward_ratio)
         return (*speeds.tolist(), pusher_speed), scale < 1.0 or not 0 <= lift <= self.max_lift

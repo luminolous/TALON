@@ -22,6 +22,7 @@ import rclpy
 from geometry_msgs.msg import Point
 from rclpy.node import Node
 from rclpy.qos import qos_profile_sensor_data
+from scipy.ndimage import label as ndimage_label
 from sensor_msgs.msg import Image
 from std_msgs.msg import Bool, UInt32
 
@@ -161,20 +162,16 @@ class IrTargetDetector(Node):
         cy_img = 0.5 * (h - 1)
 
         hot_mask = gray >= threshold
-        hot_count = int(np.count_nonzero(hot_mask))
+        labeled, num_features = ndimage_label(hot_mask)
 
-        detected = hot_count >= min_pixels
-        # The current scene has one tank target; report whether that target is
-        # present in this frame as a count, rather than counting thermal pixels.
-        self._pub_count.publish(UInt32(data=1 if detected else 0))
-        locked = False
-        offset_msg = Point(x=0.0, y=0.0, z=0.0)
-        bbox: Optional[tuple[int, int, int, int]] = None
-        centroid_px: Optional[tuple[int, int]] = None
-
-        if detected:
-            ys, xs = np.nonzero(hot_mask)
-            # Weight centroid by thermal intensity so hotter core dominates
+        # Segment individual thermal blobs so multiple tanks do not average
+        # into a false centroid in the empty space between them.
+        clusters = []
+        for comp_id in range(1, num_features + 1):
+            ys, xs = np.nonzero(labeled == comp_id)
+            px_count = int(xs.size)
+            if px_count < min_pixels:
+                continue
             weights = gray[ys, xs].astype(np.float64)
             w_sum = float(weights.sum())
             u_c = float(np.dot(xs, weights) / w_sum)
@@ -183,21 +180,44 @@ class IrTargetDetector(Node):
             # Downward camera (pitch +90 deg):
             #   image top (-v)  = drone forward (+x in base_link)
             #   image left (-u) = drone left    (+y in base_link)
-            err_forward = (cy_img - v_c) / max(1.0, 0.5 * h)
-            err_left = (cx_img - u_c) / max(1.0, 0.5 * w)
-            area_ratio = float(hot_count) / float(h * w)
-
-            offset_msg.x = float(max(-1.0, min(1.0, err_forward)))
-            offset_msg.y = float(max(-1.0, min(1.0, err_left)))
-            offset_msg.z = area_ratio
-
-            radial_err = math.hypot(offset_msg.x, offset_msg.y)
-            locked = radial_err <= lock_tol or (
-                self._lock_active and radial_err <= lock_release_tol
+            err_forward = float(max(-1.0, min(1.0, (cy_img - v_c) / max(1.0, 0.5 * h))))
+            err_left = float(max(-1.0, min(1.0, (cx_img - u_c) / max(1.0, 0.5 * w))))
+            radial_err = math.hypot(err_forward, err_left)
+            clusters.append(
+                {
+                    "pixels": px_count,
+                    "err_x": err_forward,
+                    "err_y": err_left,
+                    "radial": radial_err,
+                    "area_ratio": float(px_count) / float(h * w),
+                    "bbox": (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())),
+                    "centroid": (int(round(u_c)), int(round(v_c))),
+                }
             )
 
-            bbox = (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
-            centroid_px = (int(round(u_c)), int(round(v_c)))
+        target_count = len(clusters)
+        detected = target_count > 0
+        self._pub_count.publish(UInt32(data=target_count))
+
+        locked = False
+        hot_count = 0
+        offset_msg = Point(x=0.0, y=0.0, z=0.0)
+        bbox: Optional[tuple[int, int, int, int]] = None
+        centroid_px: Optional[tuple[int, int]] = None
+
+        if detected:
+            # Prioritize the thermal target closest to the optical center.
+            best = min(clusters, key=lambda c: c["radial"])
+            hot_count = best["pixels"]
+            offset_msg.x = best["err_x"]
+            offset_msg.y = best["err_y"]
+            offset_msg.z = best["area_ratio"]
+
+            locked = best["radial"] <= lock_tol or (
+                self._lock_active and best["radial"] <= lock_release_tol
+            )
+            bbox = best["bbox"]
+            centroid_px = best["centroid"]
 
         self._lock_active = locked
 
@@ -209,7 +229,7 @@ class IrTargetDetector(Node):
         if state != self._last_state:
             self._last_state = state
             self.get_logger().info(
-                f"IR {state}: detected targets={1 if detected else 0}, "
+                f"IR {state}: detected targets={target_count}, "
                 f"hot pixels={hot_count}, offset=({offset_msg.x:.2f}, {offset_msg.y:.2f})"
             )
             if state == "LOCKED":

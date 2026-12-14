@@ -305,7 +305,7 @@
           </scan>
           <range>
             <min>0.20</min>
-            <max>35.0</max>
+            <max>55.0</max>
             <resolution>0.01</resolution>
           </range>
           <noise>
@@ -416,11 +416,11 @@
         <visualize>true</visualize>
         <camera>
           <camera_info_topic>ir_camera/camera_info</camera_info_topic>
-          <!-- 80 deg FOV facing straight down (-Z); tune horizontal_fov as needed -->
-          <horizontal_fov>1.3962634</horizontal_fov>
+          <!-- 95 deg wide FOV facing straight down (-Z) for high-altitude search -->
+          <horizontal_fov>1.6580628</horizontal_fov>
           <image>
-            <width>160</width>
-            <height>120</height>
+            <width>320</width>
+            <height>240</height>
             <format>L8</format>
           </image>
           <clip>
